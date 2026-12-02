@@ -385,6 +385,16 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         <div class="kpi"><b id="kpi-drafts">–</b><span>Con cambios sin publicar</span></div>
         <div class="kpi"><b id="kpi-hidden">–</b><span>Ocultos en la página</span></div>
       </div>
+      <div id="panel-biz" hidden>
+        <p class="note" style="margin:14px 0 8px"><b>Negocio</b></p>
+        <div class="kpis">
+          <div class="kpi"><b id="kpi-today">–</b><span>Citas hoy</span></div>
+          <div class="kpi"><b id="kpi-income">–</b><span>Ingresos del mes</span></div>
+          <div class="kpi"><b id="kpi-pending">–</b><span>Por confirmar</span></div>
+          <div class="kpi"><b id="kpi-done">–</b><span>Terminadas este mes</span></div>
+        </div>
+        <p class="note" id="panel-biz-note" hidden></p>
+      </div>
       <div class="card">
         <h3>Servicios y precios</h3>
         <div id="panel-services"></div>
@@ -1820,6 +1830,8 @@ function loadReservas() {
   adminReservas('list').then(function (data) {
     $('resv-loading').hidden = true;
     resvAll = (data && data.bookings) ? data.bookings : [];
+    bizKpisReady = true;
+    renderBizKpis(bizKpis(resvAll));
     renderResvChips();
     renderResvList();
   }).catch(function (err) {
@@ -2086,6 +2098,7 @@ function loadAll() {
     if (!fnServiceId && services.length) fnServiceId = services[0].id;
     if (!phServiceId && services.length) phServiceId = services[0].id;
     renderPanel(); renderServices();
+    loadBizKpis();
     flushPendingDrafts(); flushSvcDrafts();
     if (currentView === 'contenido') renderContenido();
   }).catch(function (err) {
@@ -2112,6 +2125,10 @@ function renderPanel() {
   $('kpi-blocks').textContent = blocks.length;
   $('kpi-drafts').textContent = withDraft;
   $('kpi-hidden').textContent = hiddenN;
+  /* Negocio: solo lo ve el dueño (las reservas también son solo del dueño).
+     Si las citas ya se cargaron, se vuelve a pintar desde esa lista. */
+  $('panel-biz').hidden = !isOwner;
+  if (isOwner && bizKpisReady) renderBizKpis(bizKpis(resvAll));
   $('panel-services').innerHTML = services.length ? services.map(function (s) {
     return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9"><span><b>' + esc(svcDraftValues(s).name || 'Sin nombre') + '</b><br><span class="note">' + esc(svcDraftValues(s).brand || '') + ' · ' + svcDraftFns(s).length + ' funciones · ' + svcDraftPhs(s).length + ' fotos' + (svcHasDraft(s) ? ' · borrador sin publicar' : '') + '</span></span><span class="price">' + esc(svcPriceLabelDraft(s)) + '</span></div>';
   }).join('') : '<p class="note">No hay servicios todavía.</p>';
@@ -2122,6 +2139,54 @@ function renderPanel() {
   var last = null;
   blocks.forEach(function (b) { if (b.updated_at && (!last || b.updated_at > last)) last = b.updated_at; });
   $('panel-updated').textContent = last ? 'Último cambio en contenido: ' + fmtDate(last) + '.' : '';
+}
+
+/* ---- KPIs de negocio (solo el dueño) ----
+   Se calculan de la misma lista de reservas que la pestaña Reservas
+   (función admin-reservas, que ya verifica que quien pide es el dueño).
+   "Citas hoy" cuenta cualquier cita de hoy menos las canceladas.
+   "Ingresos del mes" suma el monto cobrado real de las Terminadas del
+   mes en curso. Sin datos o con error, los valores se quedan en "–":
+   nunca se inventa un número. */
+var bizKpisStarted = false, bizKpisReady = false;
+function bizKpis(list) {
+  var today = resvLocalToday();
+  var month = today.slice(0, 7); /* AAAA-MM */
+  var k = { today: 0, income: 0, pending: 0, done: 0 };
+  (list || []).forEach(function (b) {
+    var e = resvNormEstado(b);
+    var f = String(b.fecha || '');
+    if (f === today && e !== 'Cancelada') k.today++;
+    if (e === 'Nuevo' || e === 'En proceso') k.pending++;
+    if (e === 'Terminado' && f.slice(0, 7) === month) {
+      k.done++;
+      k.income += Number(b.montoCobrado) || 0;
+    }
+  });
+  return k;
+}
+function renderBizKpis(k) {
+  if (!k) return;
+  $('kpi-today').textContent = k.today;
+  $('kpi-income').textContent = money(k.income) + ' MXN';
+  $('kpi-pending').textContent = k.pending;
+  $('kpi-done').textContent = k.done;
+  $('panel-biz-note').hidden = true;
+}
+function loadBizKpis() {
+  if (!isOwner || bizKpisStarted) return;
+  /* Una sola carga por sesión al entrar; la pestaña Reservas refresca
+     los números cada vez que pide la lista (ver loadReservas). */
+  bizKpisStarted = true;
+  adminReservas('list').then(function (data) {
+    resvAll = (data && data.bookings) ? data.bookings : [];
+    bizKpisReady = true;
+    renderBizKpis(bizKpis(resvAll));
+  }).catch(function () {
+    var n = $('panel-biz-note');
+    n.textContent = 'No se pudieron cargar las citas. Inténtalo desde la pestaña Reservas.';
+    n.hidden = false;
+  });
 }
 
 /* ================= SERVICIOS ================= */
