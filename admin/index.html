@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E2F52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zamcarlist Admin">
+<title>Zamcarlist Admin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FFF8EE; --naranja:#FF5A26; --azul:#1470C2; --marino:#0E2F52;
+  --amarillo:#FFB81C; --ink:#1c2430; --muted:#6b7280; --line:#e8ddcb;
+  --card:#ffffff; --ok:#1e7d46; --err:#b42318; --radius:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Barlow',system-ui,-apple-system,sans-serif;background:var(--papel);color:var(--ink);font-size:16px;line-height:1.45}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;letter-spacing:.01em}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+a{color:var(--azul)}
+[hidden]{display:none!important}
+
+/* ---------- botones y campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:13px 20px;border-radius:14px;border:0;font-weight:700;font-size:16px;text-decoration:none;width:100%}
+.btn-primary{background:var(--naranja);color:#fff}
+.btn-primary:disabled{opacity:.55;cursor:wait}
+.btn-dark{background:var(--marino);color:#fff}
+.btn-ghost{background:#fff;color:var(--marino);border:1.5px solid var(--line)}
+.btn-danger{background:#fff;color:var(--err);border:1.5px solid #f3c1bc}
+.btn-sm{min-height:42px;padding:8px 14px;font-size:14px;width:auto}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+label.f{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+label.f small{font-weight:400;color:var(--muted)}
+.inp{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+textarea.inp{min-height:96px;resize:vertical;line-height:1.5}
+.inp:focus{outline:2px solid var(--azul);outline-offset:1px;border-color:var(--azul)}
+select.inp{appearance:none}
+.note{font-size:13.5px;color:var(--muted);line-height:1.5}
+.note b{color:var(--ink)}
+.callout{background:#fff3ea;border:1px solid #ffd3bd;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin:14px 0}
+.callout.blue{background:#eef5fc;border-color:#c4dcf2}
+.err{background:#fdecea;border:1px solid #f3c1bc;color:var(--err);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin:12px 0}
+.okbox{background:#e9f6ee;border:1px solid #bfe3cb;color:var(--ok);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin:12px 0}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pill.pub{background:#e9f6ee;color:var(--ok)}
+.pill.draft{background:#fff3d6;color:#8a6100}
+.pill.type{background:#eef5fc;color:var(--marino)}
+.tag-last{font-size:11.5px;font-weight:700;color:var(--naranja);text-transform:uppercase;letter-spacing:.05em}
+
+/* ---------- skeleton (nunca un spinner como estado principal) ---------- */
+.sk{border-radius:12px;background:linear-gradient(90deg,#efe6d4 25%,#f8f1e2 50%,#efe6d4 75%);background-size:200% 100%;animation:sh 1.3s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+.sk-row{height:74px;margin-bottom:10px}
+.sk-line{height:16px;margin-bottom:8px}
+
+/* ---------- pantallas de acceso ---------- */
+.gate{min-height:100dvh;display:flex;flex-direction:column}
+.gate-login{background:#0b1c2e url('https://zamcarlist.com/img/img1.webp') center/cover no-repeat;color:#fff;position:relative}
+.gate-login::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,32,.82) 0%,rgba(6,18,32,.62) 45%,rgba(6,18,32,.92) 100%)}
+.gate-login>*{position:relative;z-index:1}
+.gate-inner{width:100%;max-width:480px;margin:0 auto;padding:28px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100dvh}
+.gate-top{margin-top:auto}
+.brand{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;line-height:1}
+.brand small{display:block;font-family:'Barlow',sans-serif;font-size:14px;font-weight:500;opacity:.85;margin-top:4px}
+.gate-card{background:rgba(255,255,255,.97);color:var(--ink);border-radius:20px;padding:20px;margin-top:18px}
+.gate-card h2{margin:0 0 4px;font-size:24px;color:var(--marino)}
+.gate-setup{background:var(--papel)}
+.gate-setup .gate-card{background:#fff;border:1px solid var(--line)}
+.gate-foot{margin-top:18px;text-align:center;font-size:13px;color:rgba(255,255,255,.85)}
+.gate-foot a{color:#fff;font-weight:600}
+.gate-setup .gate-foot{color:var(--muted)}
+.gate-setup .gate-foot a{color:var(--azul)}
+details.pw{margin-top:16px}
+details.pw summary{cursor:pointer;font-weight:700;color:var(--marino);padding:6px 0;font-size:15px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:18px 0 4px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- app ---------- */
+.appbar{position:sticky;top:0;z-index:20;background:var(--marino);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+.appbar h1{font-size:24px;margin:0;flex:1}
+.appbar .who{font-size:12.5px;opacity:.85;text-align:right;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;min-height:40px;padding:8px 12px;font-weight:700;font-size:13px}
+.view{max-width:720px;margin:0 auto;padding:16px 16px calc(110px + env(safe-area-inset-bottom))}
+.view h2{font-size:26px;color:var(--marino);margin:6px 0 4px}
+.view .sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:20px;color:var(--marino)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:30px;color:var(--marino);line-height:1}
+.kpi span{font-size:13px;color:var(--muted)}
+.price{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;color:var(--marino)}
+.price .cur{color:var(--amarillo);-webkit-text-stroke:.4px #8a6100}
+.rowitem{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;text-align:left;width:100%}
+.rowitem .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#eee;flex:none}
+.rowitem .body{flex:1;min-width:0}
+.rowitem h3{margin:0;font-size:19px;color:var(--marino);line-height:1.15}
+.rowitem p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.rowitem .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.eye{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-width:44px;min-height:44px;font-size:19px;flex:none}
+.eye.off{opacity:.45}
+.sect{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:700;color:var(--marino);margin:22px 2px 10px}
+.sect:first-of-type{margin-top:4px}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch .tr{position:absolute;inset:0;background:#d8cdb8;border-radius:999px;transition:.2s}
+.switch .tr::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked + .tr{background:var(--ok)}
+.switch input:checked + .tr::after{transform:translateX(22px)}
+.fnrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.fnrow span{flex:1;font-size:15px}
+.fnrow .mv{border:1.5px solid var(--line);background:#fff;border-radius:9px;min-width:40px;min-height:40px;font-size:16px}
+.fnrow .del{border:1.5px solid #f3c1bc;background:#fff;color:var(--err);border-radius:9px;min-width:40px;min-height:40px;font-size:16px}
+.phgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#eee}
+.ph img{width:100%;height:110px;object-fit:cover;display:block}
+.ph .cap{position:absolute;left:6px;bottom:6px;background:rgba(14,47,82,.9);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.ph .x{position:absolute;right:6px;top:6px;background:#fff;border:0;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:1}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.quick button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:600}
+.backlink{background:none;border:0;color:var(--azul);font-weight:700;font-size:15px;padding:6px 0;text-align:left}
+.editor-photo{width:100%;border-radius:14px;max-height:220px;object-fit:cover;display:block;margin-top:8px}
+.hist{border-top:1px dashed var(--line);margin-top:18px;padding-top:12px}
+.hist-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f3ead9;font-size:14px}
+.hist-item span{flex:1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar .btn{flex:1;min-width:140px}
+
+/* ---------- barra inferior: Liquid Glass solo aquí ---------- */
+.tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:6px;padding:8px;border-radius:24px;
+  background:rgba(255,248,238,.55);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 8px 28px rgba(14,47,82,.25)}
+.tabbar button{flex:1;border:0;background:transparent;border-radius:16px;min-height:52px;font-weight:700;font-size:14.5px;color:var(--marino);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tabbar button .ic{font-size:20px;line-height:1}
+.tabbar button.on{background:var(--marino);color:#fff}
+
+/* ---------- pulso de éxito ---------- */
+.pulse{animation:pulse .8s ease}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,125,70,.45)}100%{box-shadow:0 0 0 16px rgba(30,125,70,0)}}
+.saved{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
+@media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ============ CONFIGURACIÓN INICIAL ============ -->
+<section id="gate-setup" class="gate gate-setup" hidden>
+  <div class="gate-inner">
+    <div class="gate-top">
+      <div class="brand">Zamcarlist<small>Panel de administración</small></div>
+      <div class="gate-card">
+        <h2>Configuración inicial</h2>
+        <p class="note">Esto se hace <b>una sola vez en este teléfono</b>. Tu llave queda guardada solo en este dispositivo, nunca se envía a nadie más.</p>
+        <div class="callout"><b>El orden importa:</b> primero pega tu llave aquí abajo una sola vez en este teléfono; sin ella no se puede entrar. Después entra con tu correo y contraseña en la siguiente pantalla.</div>
+        <form id="setup-form" novalidate>
+          <label class="f" for="setup-url">Dirección del proyecto (URL)</label>
+          <input class="inp" id="setup-url" type="url" inputmode="url" autocomplete="off" value="https://nvndcwbrrsqfqzlhsrqn.supabase.co">
+          <label class="f" for="setup-key">Llave publicable <small>(publishable key — empieza con sb_publishable_)</small></label>
+          <input class="inp" id="setup-key" type="password" autocomplete="off" placeholder="sb_publishable_…" autocapitalize="off" spellcheck="false">
+          <p class="note">La llave publicable está en tu panel de Supabase: <b>Project Settings → API → Publishable key</b>. Nunca pegues aquí la llave secreta (service_role): esa llave nunca debe salir del servidor.</p>
+          <div class="err" id="setup-error" hidden></div>
+          <div style="height:14px"></div>
+          <button class="btn btn-primary" type="submit">Guardar y continuar</button>
+        </form>
+        <p class="note" style="margin-top:14px">¿Ya pegaste la llave en otro teléfono? En cada teléfono o computadora hay que pegarla una vez.</p>
+      </div>
+      <div class="gate-foot"><a href="https://zamcarlist.com/#/privacidad">Privacidad</a> · <a href="https://zamcarlist.com/#/terminos">Términos</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENTRAR ============ -->
+<section id="gate-login" class="gate gate-login" hidden>
+  <div class="gate-inner">
+    <div class="gate-top">
+      <div class="brand">Zamcarlist<small>Panel de administración</small></div>
+      <div class="gate-card">
+        <h2>Entrar</h2>
+        <p class="note">Entra con tu correo y contraseña. Tu sesión queda guardada en este teléfono unos 7 días; después te pedirá entrar de nuevo.</p>
+        <div class="callout blue"><b>Primero pega tu llave una sola vez en este teléfono</b> (pantalla anterior); sin ella no se puede entrar. Si ya la pegaste aquí, no hace falta repetirlo.</div>
+        <form id="pw-form" novalidate>
+          <label class="f" for="pw-email">Correo <span class="tag-last" id="pw-last" hidden>· Último usado</span></label>
+          <input class="inp" id="pw-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com">
+          <label class="f" for="pw-pass">Contraseña</label>
+          <input class="inp" id="pw-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+          <div style="height:12px"></div>
+          <button class="btn btn-primary" type="submit" id="pw-btn">Entrar</button>
+        </form>
+        <div class="err" id="pw-error" hidden></div>
+
+        <details class="pw" id="magic-box">
+          <summary>O entra con un enlace por correo <span class="tag-last" id="magic-last" hidden>· Último usado</span></summary>
+          <form id="magic-form" novalidate style="margin-top:6px">
+            <label class="f" for="magic-email">Tu correo</label>
+            <input class="inp" id="magic-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com">
+            <div style="height:12px"></div>
+            <button class="btn btn-dark" type="submit" id="magic-btn">Enviarme el enlace</button>
+          </form>
+          <div class="err" id="magic-error" hidden></div>
+          <div class="okbox" id="magic-ok" hidden>Si existe una cuenta con ese correo, te llegará un enlace para entrar. Si no llega en unos minutos, revisa la carpeta de spam o verifica el correo.</div>
+          <p class="note" style="margin-top:10px">¿Olvidaste tu contraseña? Pide el enlace aquí: al abrirlo podrás poner una nueva.</p>
+        </details>
+        <p class="note" style="margin-top:14px"><button class="backlink" id="change-key" type="button">Cambiar la llave guardada en este teléfono</button></p>
+      </div>
+      <div class="gate-foot"><a href="https://zamcarlist.com/#/privacidad">Privacidad</a> · <a href="https://zamcarlist.com/#/terminos">Términos</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NUEVA CONTRASEÑA (recuperación) ============ -->
+<section id="gate-recovery" class="gate gate-login" hidden>
+  <div class="gate-inner">
+    <div class="gate-top">
+      <div class="brand">Zamcarlist<small>Panel de administración</small></div>
+      <div class="gate-card">
+        <h2>Pon tu nueva contraseña</h2>
+        <p class="note">Llegaste con un enlace de recuperación. Escribe tu nueva contraseña dos veces.</p>
+        <form id="recovery-form" novalidate>
+          <label class="f" for="rec-pass1">Nueva contraseña</label>
+          <input class="inp" id="rec-pass1" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+          <label class="f" for="rec-pass2">Repite la nueva contraseña</label>
+          <input class="inp" id="rec-pass2" type="password" autocomplete="new-password" placeholder="Igual que la anterior">
+          <div class="err" id="rec-error" hidden></div>
+          <div style="height:12px"></div>
+          <button class="btn btn-primary" type="submit" id="rec-btn">Guardar nueva contraseña y entrar</button>
+        </form>
+      </div>
+      <div class="gate-foot"><a href="https://zamcarlist.com/#/privacidad">Privacidad</a> · <a href="https://zamcarlist.com/#/terminos">Términos</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="appbar">
+    <h1>Zamcarlist Admin</h1>
+    <span class="who" id="user-mail"></span>
+    <button class="iconbtn" id="logout-btn" type="button">Salir</button>
+  </header>
+
+  <!-- PANEL -->
+  <main class="view" id="view-panel">
+    <h2>Panel</h2>
+    <p class="sub">Resumen real de tu página y tus servicios. Nada aquí es de ejemplo.</p>
+    <div id="panel-skeleton">
+      <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-line" style="width:60%"></div>
+    </div>
+    <div class="err" id="panel-error" hidden></div>
+    <div id="panel-body" hidden>
+      <div class="kpis">
+        <div class="kpi"><b id="kpi-services">–</b><span>Servicios</span></div>
+        <div class="kpi"><b id="kpi-blocks">–</b><span>Bloques de contenido</span></div>
+        <div class="kpi"><b id="kpi-drafts">–</b><span>Con cambios sin publicar</span></div>
+        <div class="kpi"><b id="kpi-hidden">–</b><span>Ocultos en la página</span></div>
+      </div>
+      <div class="card">
+        <h3>Servicios y precios</h3>
+        <div id="panel-services"></div>
+      </div>
+      <div class="card">
+        <h3>Contenido</h3>
+        <p class="note" id="panel-blocks-note" style="margin:0"></p>
+        <p class="note" id="panel-updated" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <h3>Reservas</h3>
+        <p class="note" style="margin:0 0 12px">Las reservas viven en el sistema actual de citas, no aquí. Para verlas y gestionarlas, abre el panel de reservas.</p>
+        <a class="btn btn-dark" href="https://muse.ai/library/artifacts/zamcarlist-admin">Abrir panel de reservas</a>
+      </div>
+      <p class="note">Sesión: <span id="panel-user"></span><br>Proyecto: <span id="panel-project"></span></p>
+    </div>
+  </main>
+
+  <!-- SERVICIOS -->
+  <main class="view" id="view-servicios" hidden>
+    <h2>Servicios</h2>
+    <p class="sub">Los precios de aquí son los que ve el cliente en zamcarlist.com.</p>
+    <div id="svc-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    <div class="err" id="svc-error" hidden></div>
+    <div id="svc-list"></div>
+
+    <div id="svc-editor" hidden>
+      <button class="backlink" id="svc-back" type="button">← Volver a servicios</button>
+      <div class="card">
+        <h3 id="ed-title">Editar servicio</h3>
+        <label class="f" for="ed-name">Nombre</label>
+        <input class="inp" id="ed-name" type="text">
+        <label class="f" for="ed-brand">Marca</label>
+        <select class="inp" id="ed-brand"><option value="VAG">Grupo VAG</option><option value="BMW/MINI">BMW / MINI</option></select>
+        <label class="f" for="ed-price">Precio en pesos (MXN)</label>
+        <input class="inp" id="ed-price" type="number" inputmode="numeric" min="0" step="1">
+        <label class="f" for="ed-short">Descripción corta</label>
+        <textarea class="inp" id="ed-short"></textarea>
+        <label class="f" for="ed-desc">Descripción completa</label>
+        <textarea class="inp" id="ed-desc" style="min-height:130px"></textarea>
+        <label class="f" for="ed-order">Orden</label>
+        <input class="inp" id="ed-order" type="number" inputmode="numeric" step="1">
+        <label class="f" style="display:flex;align-items:center;gap:10px">Activo
+          <span class="switch"><input type="checkbox" id="ed-active"><span class="tr"></span></span>
+        </label>
+        <div class="err" id="editor-error" hidden></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-primary" id="ed-save" type="button">Guardar servicio</button>
+      </div>
+
+      <div class="card">
+        <h3>Funciones</h3>
+        <p class="note" style="margin:0 0 10px">Las funciones que se muestran en la lista del servicio.</p>
+        <div id="fn-list"></div>
+        <form id="fn-add" style="display:flex;gap:8px;margin-top:6px">
+          <input class="inp" id="fn-new" type="text" placeholder="Nueva función…" style="flex:1">
+          <button class="btn btn-dark btn-sm" type="submit" style="min-width:96px">Agregar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Fotos</h3>
+        <p class="note" style="margin:0 0 10px">La primera foto de la lista es la portada del servicio.</p>
+        <div class="phgrid" id="ph-list"></div>
+        <form id="ph-add" style="margin-top:12px">
+          <label class="f" for="ph-url">Agregar foto por enlace (URL de imagen)</label>
+          <input class="inp" id="ph-url" type="url" inputmode="url" placeholder="https://zamcarlist.com/img/img3.webp">
+          <div style="height:8px"></div>
+          <button class="btn btn-dark" type="submit">Agregar foto</button>
+        </form>
+        <p class="note" style="margin:14px 0 6px">Fotos que ya están en zamcarlist.com — toca una para agregarla:</p>
+        <div class="quick" id="quick-photos"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONTENIDO -->
+  <main class="view" id="view-contenido" hidden>
+    <h2>Contenido</h2>
+    <p class="sub">Cada texto de la página. <b>Guardar borrador</b> no cambia la página; <b>Publicar</b> sí, en aproximadamente 1 minuto.</p>
+    <div id="blk-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    <div class="err" id="blk-error" hidden></div>
+    <div id="blk-list"></div>
+
+    <div id="blk-editor" hidden>
+      <button class="backlink" id="blk-back" type="button">← Volver a contenido</button>
+      <div class="card">
+        <h3 id="blk-ed-title">Editar bloque</h3>
+        <p class="note" id="blk-ed-meta" style="margin:0"></p>
+        <div id="blk-photo-box" hidden>
+          <label class="f">Foto actual</label>
+          <img class="editor-photo" id="blk-photo-preview" src="" alt="Foto del bloque">
+          <label class="f" for="blk-photo-file">Cambiar foto <small>(imagen, máximo 5 MB)</small></label>
+          <input class="inp" id="blk-photo-file" type="file" accept="image/*">
+          <p class="note">Al subirla, la foto queda como borrador hasta que publiques el bloque.</p>
+          <p class="note" style="margin:12px 0 6px">O elige una foto que ya está en la página:</p>
+          <div class="quick" id="blk-quick-photos"></div>
+          <div class="err" id="blk-photo-error" hidden></div>
+        </div>
+        <div id="blk-fields"></div>
+        <p class="note" style="margin-top:14px">Los campos en inglés son opcionales y se guardan junto al texto en español. La página muestra el español por ahora.</p>
+        <div class="err" id="blk-ed-error" hidden></div>
+        <div class="toolbar">
+          <button class="btn btn-ghost" id="blk-save-draft" type="button">Guardar borrador</button>
+          <button class="btn btn-primary" id="blk-publish" type="button">Publicar</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="blk-discard" type="button">Descartar borrador</button>
+          <button class="btn btn-ghost btn-sm" id="blk-duplicate" type="button">Duplicar</button>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn btn-ghost btn-sm" id="blk-hide" type="button">Ocultar / Mostrar</button>
+          <button class="btn btn-danger btn-sm" id="blk-delete" type="button">Eliminar</button>
+        </div>
+        <div class="hist" id="blk-history" hidden>
+          <h3 style="font-size:19px">Historial</h3>
+          <p class="note">Versiones anteriores de este bloque. Restaurar la pone como borrador; luego Publicar la aplica.</p>
+          <div id="blk-history-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="blk-add" class="card" hidden>
+      <h3>Agregar bloque</h3>
+      <p class="note">Solo los tipos Bento, Paso del proceso y Pregunta se muestran como elementos nuevos en la página. Otros tipos necesitan un ajuste en la página: avísame antes de agregarlos.</p>
+      <label class="f" for="add-section">Sección</label>
+      <select class="inp" id="add-section">
+        <option value="navegacion">Navegación</option><option value="inicio">Inicio</option>
+        <option value="desbloqueo">Desbloqueo</option><option value="agenda">Agenda</option>
+        <option value="nosotros">Nosotros</option><option value="pie">Pie</option>
+      </select>
+      <label class="f" for="add-type">Tipo</label>
+      <select class="inp" id="add-type">
+        <option value="bento">Bento</option><option value="process_step">Paso del proceso</option>
+        <option value="faq">Pregunta</option><option value="section_head">Encabezado</option>
+        <option value="text">Texto</option><option value="list">Lista</option>
+        <option value="cta">Llamado a la acción</option><option value="richtext">Texto con foto</option>
+      </select>
+      <label class="f" for="add-title">Título en el panel</label>
+      <input class="inp" id="add-title" type="text" placeholder="Ej. Pregunta nueva">
+      <label class="f" for="add-key">Clave del bloque <small>(letras, números y guiones bajos)</small></label>
+      <input class="inp" id="add-key" type="text" placeholder="ej. faq_5" autocapitalize="off" spellcheck="false">
+      <div class="err" id="add-error" hidden></div>
+      <div style="height:12px"></div>
+      <button class="btn btn-primary" id="add-btn" type="button">Crear bloque</button>
+    </div>
+    <button class="btn btn-ghost" id="blk-add-toggle" type="button" style="margin-top:4px">+ Agregar bloque</button>
+  </main>
+
+  <!-- TEMA -->
+  <main class="view" id="view-tema" hidden>
+    <h2>Tema</h2>
+    <p class="sub">Los colores de toda la página. Elige un ambiente o ajusta los colores a tu gusto; <b>Guardar borrador</b> no cambia la página, <b>Publicar</b> sí, en aproximadamente 1 minuto.</p>
+    <div class="err" id="tema-error" hidden></div>
+    <div id="tema-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    <div id="tema-body" hidden>
+      <div class="card">
+        <h3>Ambientes</h3>
+        <p class="note" style="margin:0 0 12px">Toca uno para aplicar sus colores; después puedes ajustar cualquier color abajo.</p>
+        <div id="tema-presets"></div>
+      </div>
+      <div class="card">
+        <h3>Colores</h3>
+        <div id="tema-colors"></div>
+      </div>
+      <div class="card">
+        <h3>Vista previa</h3>
+        <div id="tema-preview" style="border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+          <div id="tema-pv-hero" style="padding:18px">
+            <div id="tema-pv-title" style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;line-height:1.1">Su vehículo incluye más funciones</div>
+            <p id="tema-pv-sub" style="margin:8px 0 0;font-size:14px">Nosotros las activamos.</p>
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <span id="tema-pv-btn" style="display:inline-block;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px">Agendar mi cita</span>
+              <span id="tema-pv-price" style="display:inline-block;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px">$800</span>
+            </div>
+          </div>
+          <div id="tema-pv-foot" style="padding:10px 18px;font-size:13px">HEB Sendero, General Escobedo, Nuevo León</div>
+        </div>
+        <p class="note" id="tema-state" style="margin:12px 0 0"></p>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-ghost" id="tema-save-draft" type="button">Guardar borrador</button>
+        <button class="btn btn-primary" id="tema-publish" type="button">Publicar</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-sm" id="tema-discard" type="button">Descartar borrador</button>
+      </div>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Secciones">
+    <button type="button" data-view="panel" class="on"><span class="ic">▦</span>Panel</button>
+    <button type="button" data-view="servicios"><span class="ic">✦</span>Servicios</button>
+    <button type="button" data-view="contenido"><span class="ic">✎</span>Contenido</button>
+    <button type="button" data-view="tema"><span class="ic">◐</span>Tema</button>
+  </nav>
+</div>
+
+<div class="saved" id="saved-toast" hidden>✓ Guardado</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+'use strict';
+
+/* ================= utilidades ================= */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n) { if (n == null || isNaN(n)) return 'Sin precio'; return '$' + Number(n).toLocaleString('es-MX'); }
+function fmtDate(s) { if (!s) return '—'; try { return new Date(s).toLocaleString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(s); } }
+function showErr(el, html) { el.innerHTML = html; el.hidden = false; }
+function hideErr(el) { el.hidden = true; el.innerHTML = ''; }
+function toast(msg) {
+  var t = $('saved-toast'); t.textContent = msg || '✓ Guardado'; t.hidden = false;
+  t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse');
+  setTimeout(function () { t.hidden = true; }, 2200);
+}
+function pulseEl(el) { if (!el) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function friendlyError(err) {
+  var m = (err && (err.message || err.msg || err.error_description)) ? String(err.message || err.msg || err.error_description) : '';
+  var code = err && err.code ? String(err.code) : '';
+  if (/42P01|does not exist|relation .* does not exist/i.test(m + ' ' + code)) {
+    return '<b>La tabla de contenido aún no existe en Supabase.</b> Hay que correr el archivo de creación de tablas en el panel de Supabase: SQL Editor → pegar el archivo create-page-content.sql → Run. Después recarga esta página.';
+  }
+  if (/bucket|BucketNotFound|storage/i.test(m) && /not (found|exist)/i.test(m)) {
+    return '<b>El depósito de fotos (page-photos) aún no existe.</b> Créalo en el panel de Supabase: Storage → New bucket → nombre <b>page-photos</b>, público. Después vuelve a intentarlo.';
+  }
+  if (/row-level security|42501|permission denied|JWT/i.test(m + ' ' + code)) {
+    return '<b>Supabase bloqueó este cambio por permisos.</b> Revisa que tu usuario tenga acceso y que las reglas (RLS) de la tabla permitan a usuarios autenticados escribir. Si acabas de crear el usuario, cierra sesión y vuelve a entrar.';
+  }
+  if (/Failed to fetch|NetworkError|network|offline/i.test(m)) {
+    return '<b>Sin conexión.</b> Revisa tu internet y vuelve a intentarlo.';
+  }
+  return '<b>No se pudo completar.</b> ' + esc(m || 'Error desconocido.');
+}
+
+/* ================= configuración guardada ================= */
+var CFG_KEY = 'zl_admin_cfg';
+var METHOD_KEY = 'zl_admin_last_method';
+var DEFAULT_URL = 'https://nvndcwbrrsqfqzlhsrqn.supabase.co';
+var REDIRECT_URL = 'https://zamcarlist.com/admin';
+var STORAGE_PUBLIC = '/storage/v1/object/public/page-photos/';
+var LOGIN_AT_KEY = 'zl_admin_login_at';
+var PW_FAIL_KEY = 'zl_admin_pw_fails';
+var SESSION_MAX_MS = 7 * 24 * 3600 * 1000; /* 7 días: pasado ese tiempo hay que volver a entrar */
+
+var cfg = null, sb = null, session = null;
+var services = [], functionsByService = {}, photosByService = {};
+var blocks = [];
+var currentView = 'panel';
+var editingServiceId = null, fnServiceId = null, phServiceId = null;
+var editingBlockId = null, editingBlock = null, editingDraft = null, editingDraftPhoto = null;
+var dataLoaded = false;
+
+function loadCfg() {
+  try {
+    var raw = localStorage.getItem(CFG_KEY);
+    if (!raw) return null;
+    var c = JSON.parse(raw);
+    if (!c || !c.url || !c.key) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function saveCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }
+function makeClient(c) {
+  if (!window.supabase || !window.supabase.createClient) return null;
+  return window.supabase.createClient(c.url, c.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+}
+function photoUrl(path) {
+  if (!path) return '';
+  var p = String(path);
+  if (/^https?:\/\//i.test(p)) return p;
+  var base = cfg ? cfg.url.replace(/\/+$/, '') : DEFAULT_URL;
+  if (p.charAt(0) === '/') p = p.slice(1);
+  if (p.indexOf('storage/v1/object/public/') === 0) return base + '/' + p;
+  return base + '/storage/v1/object/public/' + p;
+}
+function showGate(which) {
+  $('gate-setup').hidden = which !== 'setup';
+  $('gate-login').hidden = which !== 'login';
+  $('gate-recovery').hidden = which !== 'recovery';
+  $('app').hidden = which !== 'app';
+  window.scrollTo(0, 0);
+}
+function lastMethod() { try { return localStorage.getItem(METHOD_KEY); } catch (e) { return null; } }
+function setLastMethod(m) { try { localStorage.setItem(METHOD_KEY, m); } catch (e) {} }
+function noteLogin() { try { localStorage.setItem(LOGIN_AT_KEY, String(Date.now())); } catch (e) {} }
+function clearLoginAt() { try { localStorage.removeItem(LOGIN_AT_KEY); } catch (e) {} }
+function sessionExpired() {
+  var loginAt = 0;
+  try { loginAt = parseInt(localStorage.getItem(LOGIN_AT_KEY) || '0', 10) || 0; } catch (e) {}
+  if (!loginAt) { noteLogin(); return false; }
+  return (Date.now() - loginAt) > SESSION_MAX_MS;
+}
+function pwFailState() { try { var s = JSON.parse(localStorage.getItem(PW_FAIL_KEY) || 'null'); if (s && typeof s.count === 'number') return s; } catch (e) {} return { count: 0, until: 0 }; }
+function pwFailSave(s) { try { localStorage.setItem(PW_FAIL_KEY, JSON.stringify(s)); } catch (e) {} }
+
+/* ================= arranque ================= */
+function boot() {
+  var hash = window.location.hash || '';
+  var isRecovery = /type=recovery/.test(hash) && /access_token=/.test(hash);
+  var hasToken = /access_token=/.test(hash);
+  window.__zlRecovery = isRecovery;
+  window.__zlHasToken = hasToken;
+  cfg = loadCfg();
+  if (!cfg) {
+    showGate('setup');
+    if (hasToken) showErr($('setup-error'), '<b>Llegaste con un enlace de correo.</b> Para que el enlace pueda entrar, primero pega tu llave publicable aquí abajo (una sola vez en este teléfono) y guarda. Después el enlace se completará solo.');
+    return;
+  }
+  sb = makeClient(cfg);
+  if (!sb) {
+    showGate('setup');
+    showErr($('setup-error'), '<b>No se pudo cargar el cliente de Supabase.</b> Revisa tu conexión a internet y vuelve a intentarlo.');
+    return;
+  }
+  sb.auth.getSession().then(function (res) {
+    session = res.data && res.data.session ? res.data.session : null;
+    if (session && !window.__zlRecovery && sessionExpired()) {
+      sb.auth.signOut().catch(function () {});
+      clearLoginAt();
+      session = null;
+      showGate('login');
+      showErr($('pw-error'), '<b>Tu sesión de 7 días terminó.</b> Vuelve a entrar con tu correo y contraseña.');
+      markLastMethod();
+      return;
+    }
+    if (session) {
+      if (window.__zlRecovery) { showGate('recovery'); }
+      else { try { enterApp(); } catch (e) { showGate('login'); showErr($('pw-error'), '<b>No se pudo abrir el panel.</b> Recarga la página e inténtalo de nuevo.'); } }
+    } else {
+      if (hasToken) {
+        // El enlace llegó pero la sesión no se leyó (llave distinta o enlace vencido).
+        showGate('login');
+        $('magic-box').open = true;
+        showErr($('magic-error'), '<b>El enlace no se pudo completar.</b> Puede estar vencido o haberse pedido en otro teléfono. Pide un enlace nuevo abajo; recuerda que la llave debe estar guardada en <b>este</b> teléfono antes de pedirlo.');
+      } else showGate('login');
+    }
+    markLastMethod();
+  }).catch(function () { showGate('login'); markLastMethod(); });
+  sb.auth.onAuthStateChange(function (_evt, s) {
+    session = s;
+    if (_evt === 'SIGNED_IN') noteLogin();
+    if (!s) clearLoginAt();
+    if (s && $('app').hidden && $('gate-recovery').hidden) { try { enterApp(); } catch (e) {} }
+    if (!s && !$('app').hidden) showGate('login');
+  });
+}
+function markLastMethod() {
+  var m = lastMethod();
+  $('magic-last').hidden = m !== 'magic';
+  $('pw-last').hidden = m !== 'password';
+  if (m === 'magic') $('magic-box').open = true;
+}
+
+/* ================= configuración inicial ================= */
+$('setup-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  hideErr($('setup-error'));
+  var url = $('setup-url').value.trim().replace(/\/+$/, '');
+  var key = $('setup-key').value.trim();
+  if (!/^https:\/\//i.test(url)) { showErr($('setup-error'), '<b>La dirección del proyecto no es válida.</b> Debe empezar con https://'); return; }
+  if (!key) { showErr($('setup-error'), '<b>Falta la llave publicable.</b> Pégala en el campo de arriba.'); return; }
+  if (key.indexOf('sb_secret_') === 0) {
+    showErr($('setup-error'), '<b>Esa es una llave secreta, no la pegues aquí.</b> La llave secreta (service_role) nunca debe salir del servidor ni guardarse en un teléfono. Usa la <b>llave publicable</b>, que empieza con sb_publishable_, en Project Settings → API.');
+    return;
+  }
+  if (/^eyJ/.test(key)) {
+    showErr($('setup-error'), '<b>Esa llave parece ser la secreta (service_role).</b> No la uses aquí: usa la <b>llave publicable</b> (empieza con sb_publishable_) en Project Settings → API.');
+    return;
+  }
+  cfg = { url: url, key: key };
+  saveCfg(cfg);
+  toast('✓ Llave guardada');
+  boot();
+});
+$('change-key').addEventListener('click', function () {
+  try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+  cfg = null; sb = null;
+  showGate('setup');
+});
+
+/* ================= entrar: enlace mágico ================= */
+$('magic-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  hideErr($('magic-error')); hideErr($('magic-ok'));
+  var email = $('magic-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr($('magic-error'), '<b>Escribe un correo válido.</b>'); return; }
+  var btn = $('magic-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
+  sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: REDIRECT_URL } }).then(function (res) {
+    btn.disabled = false; btn.textContent = 'Enviarme el enlace';
+    if (res.error) {
+      var m = String(res.error.message || '');
+      if (/user not found|User not found|no user|Invalid login|invalid/i.test(m)) {
+        /* Genérico a propósito: nunca confirmar si el correo existe o no. */
+        hideErr($('magic-error'));
+        $('magic-ok').hidden = false;
+      } else showErr($('magic-error'), friendlyError(res.error));
+      return;
+    }
+    setLastMethod('magic'); markLastMethod();
+    $('magic-ok').hidden = false;
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = 'Enviarme el enlace';
+    showErr($('magic-error'), friendlyError(err));
+  });
+});
+
+/* ================= entrar: correo y contraseña ================= */
+$('pw-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  hideErr($('pw-error'));
+  var fail0 = pwFailState();
+  if (fail0.until && Date.now() < fail0.until) {
+    var secs0 = Math.ceil((fail0.until - Date.now()) / 1000);
+    showErr($('pw-error'), '<b>Demasiados intentos fallidos.</b> Espera ' + secs0 + ' segundos e inténtalo de nuevo.');
+    return;
+  }
+  var email = $('pw-email').value.trim();
+  var pass = $('pw-pass').value;
+  if (!email || !pass) { showErr($('pw-error'), '<b>Escribe tu correo y tu contraseña.</b>'); return; }
+  var btn = $('pw-btn'); btn.disabled = true; btn.textContent = 'Entrando…';
+  sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+    btn.disabled = false; btn.textContent = 'Entrar';
+    if (res.error) {
+      var m = String(res.error.message || '');
+      if (/Invalid login credentials|invalid login/i.test(m)) {
+        var f2 = pwFailState(); f2.count = (f2.count || 0) + 1;
+        var lockedNote = '';
+        if (f2.count >= 5) { var wait = Math.min(60 * Math.pow(2, f2.count - 5), 900); f2.until = Date.now() + wait * 1000; lockedNote = ' Por seguridad, espera un momento antes de intentarlo de nuevo.'; }
+        pwFailSave(f2);
+        showErr($('pw-error'), '<b>Correo o contraseña incorrectos.</b> Si olvidaste la contraseña, pide un enlace por correo abajo.' + lockedNote);
+      } else showErr($('pw-error'), friendlyError(res.error));
+      return;
+    }
+    try { localStorage.removeItem(PW_FAIL_KEY); } catch (e) {}
+    setLastMethod('password'); markLastMethod();
+    noteLogin();
+    session = res.data.session;
+    enterApp();
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = 'Entrar';
+    showErr($('pw-error'), friendlyError(err));
+  });
+});
+
+/* ================= recuperación: nueva contraseña ================= */
+$('recovery-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  hideErr($('rec-error'));
+  var p1 = $('rec-pass1').value, p2 = $('rec-pass2').value;
+  if (!p1 || p1.length < 6) { showErr($('rec-error'), '<b>La contraseña debe tener al menos 6 caracteres.</b>'); return; }
+  if (p1 !== p2) { showErr($('rec-error'), '<b>Las contraseñas no coinciden.</b> Escríbelas igual en los dos campos.'); return; }
+  var btn = $('rec-btn'); btn.disabled = true; btn.textContent = 'Guardando…';
+  sb.auth.updateUser({ password: p1 }).then(function (res) {
+    btn.disabled = false; btn.textContent = 'Guardar nueva contraseña y entrar';
+    if (res.error) { showErr($('rec-error'), friendlyError(res.error)); return; }
+    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+    window.__zlRecovery = false;
+    noteLogin();
+    toast('✓ Contraseña actualizada');
+    enterApp();
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = 'Guardar nueva contraseña y entrar';
+    showErr($('rec-error'), friendlyError(err));
+  });
+});
+
+/* ================= salir ================= */
+$('logout-btn').addEventListener('click', function () {
+  if (sb) sb.auth.signOut().catch(function () {});
+  session = null;
+  clearLoginAt();
+  showGate('login');
+});
+
+/* ================= entrar a la app ================= */
+function enterApp() {
+  showGate('app');
+  var mail = session && session.user ? (session.user.email || '') : '';
+  $('user-mail').textContent = mail;
+  $('panel-user').textContent = mail;
+  $('panel-project').textContent = cfg ? cfg.url : '';
+  buildQuickPhotos();
+  switchView('panel');
+  loadAll();
+}
+function switchView(v) {
+  currentView = v;
+  ['panel', 'servicios', 'contenido', 'tema'].forEach(function (k) { $('view-' + k).hidden = k !== v; });
+  document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
+  if (v === 'contenido' && dataLoaded) renderBlocks();
+  if (v === 'tema') loadTheme();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabbar button').forEach(function (b) {
+  b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
+});
+
+/* ================= carga de datos ================= */
+function loadAll() {
+  if (!sb) return;
+  showSkeleton(true);
+  var blocksP = sb.from('page_blocks').select('*').order('sort_order', { ascending: true })
+    .then(function (res) {
+      if (res.error) throw res.error;
+      blocks = res.data || [];
+    });
+  var svcP = sb.from('services').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+    .then(function (res) {
+      if (res.error) throw res.error;
+      services = res.data || [];
+      var ids = services.map(function (s) { return s.id; });
+      if (!ids.length) { functionsByService = {}; photosByService = {}; return null; }
+      return Promise.all([
+        sb.from('service_functions').select('*').in('service_id', ids).order('sort_order', { ascending: true }),
+        sb.from('service_photos').select('*').in('service_id', ids).order('sort_order', { ascending: true })
+      ]).then(function (rs) {
+        functionsByService = {}; photosByService = {};
+        ids.forEach(function (id) { functionsByService[id] = []; photosByService[id] = []; });
+        if (!rs[0].error) (rs[0].data || []).forEach(function (f) { if (functionsByService[f.service_id]) functionsByService[f.service_id].push(f); });
+        if (!rs[1].error) (rs[1].data || []).forEach(function (p) { if (photosByService[p.service_id]) photosByService[p.service_id].push(p); });
+      });
+    });
+  Promise.all([blocksP, svcP]).then(function () {
+    dataLoaded = true;
+    showSkeleton(false);
+    if (!fnServiceId && services.length) fnServiceId = services[0].id;
+    if (!phServiceId && services.length) phServiceId = services[0].id;
+    renderPanel(); renderServices();
+    if (currentView === 'contenido') renderBlocks();
+  }).catch(function (err) {
+    showSkeleton(false);
+    var msg = friendlyError(err);
+    showErr($('panel-error'), msg); showErr($('svc-error'), msg); showErr($('blk-error'), msg);
+  });
+}
+function showSkeleton(on) {
+  $('panel-skeleton').hidden = !on;
+  $('svc-skeleton').hidden = !on;
+  $('blk-skeleton').hidden = !on;
+  if (on) { $('panel-body').hidden = true; $('svc-list').innerHTML = ''; $('blk-list').innerHTML = ''; }
+}
+
+/* ================= PANEL ================= */
+function renderPanel() {
+  $('panel-body').hidden = false;
+  hideErr($('panel-error'));
+  var withDraft = blocks.filter(function (b) { return b.draft_body || b.draft_photo_url; }).length;
+  var hiddenN = blocks.filter(function (b) { return b.visible === false; }).length;
+  $('kpi-services').textContent = services.length;
+  $('kpi-blocks').textContent = blocks.length;
+  $('kpi-drafts').textContent = withDraft;
+  $('kpi-hidden').textContent = hiddenN;
+  $('panel-services').innerHTML = services.length ? services.map(function (s) {
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9"><span><b>' + esc(s.name || 'Sin nombre') + '</b><br><span class="note">' + esc(s.brand || '') + ' · ' + ((functionsByService[s.id] || []).length) + ' funciones · ' + ((photosByService[s.id] || []).length) + ' fotos</span></span><span class="price">' + esc(money(s.price_mxn)) + '</span></div>';
+  }).join('') : '<p class="note">No hay servicios todavía.</p>';
+  var pub = blocks.length - withDraft;
+  $('panel-blocks-note').textContent = blocks.length
+    ? blocks.length + ' bloques en total · ' + pub + ' publicados al día · ' + withDraft + ' con cambios sin publicar · ' + hiddenN + ' ocultos en la página.'
+    : 'Aún no hay bloques de contenido. Hay que correr el archivo de creación de tablas en Supabase (SQL Editor → create-page-content.sql).';
+  var last = null;
+  blocks.forEach(function (b) { if (b.updated_at && (!last || b.updated_at > last)) last = b.updated_at; });
+  $('panel-updated').textContent = last ? 'Último cambio en contenido: ' + fmtDate(last) + '.' : '';
+}
+
+/* ================= SERVICIOS ================= */
+function serviceById(id) { for (var i = 0; i < services.length; i++) if (services[i].id === id) return services[i]; return null; }
+function coverFor(id) { var ph = photosByService[id] || []; return ph.length ? photoUrl(ph[0].storage_path) : ''; }
+
+function renderServices() {
+  hideErr($('svc-error'));
+  $('svc-list').innerHTML = '';
+  $('svc-editor').hidden = true;
+  if (!services.length) { $('svc-list').innerHTML = '<div class="card"><p class="note" style="margin:0">No hay servicios todavía.</p></div>'; return; }
+  services.forEach(function (s) {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'rowitem';
+    var cover = coverFor(s.id);
+    btn.innerHTML =
+      (cover ? '<img class="thumb" src="' + esc(cover) + '" alt="">' : '<span class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:24px">✦</span>') +
+      '<span class="body"><h3>' + esc(s.name || 'Sin nombre') + '</h3>' +
+      '<p>' + esc(s.brand || '') + ' · ' + ((functionsByService[s.id] || []).length) + ' funciones · ' + ((photosByService[s.id] || []).length) + ' fotos</p>' +
+      '<span class="meta"><span class="price">' + esc(money(s.price_mxn)) + '</span>' +
+      (s.active === false ? '<span class="pill draft">Inactivo</span>' : '<span class="pill pub">Activo</span>') + '</span></span>' +
+      '<span aria-hidden="true">›</span>';
+    btn.addEventListener('click', function () { openServiceEditor(s.id); });
+    $('svc-list').appendChild(btn);
+  });
+}
+function openServiceEditor(id) {
+  editingServiceId = id; fnServiceId = id; phServiceId = id;
+  var s = serviceById(id); if (!s) return;
+  $('svc-list').innerHTML = '';
+  $('svc-editor').hidden = false;
+  $('ed-title').textContent = 'Editar: ' + (s.name || 'Servicio');
+  $('ed-name').value = s.name || '';
+  $('ed-brand').value = s.brand || 'VAG';
+  $('ed-price').value = s.price_mxn != null ? s.price_mxn : '';
+  $('ed-short').value = s.short_description || '';
+  $('ed-desc').value = s.description || '';
+  $('ed-order').value = s.sort_order != null ? s.sort_order : '';
+  $('ed-active').checked = s.active !== false;
+  hideErr($('editor-error'));
+  renderFunctions(); renderPhotos();
+  window.scrollTo(0, 0);
+}
+$('svc-back').addEventListener('click', function () { renderServices(); window.scrollTo(0, 0); });
+$('ed-save').addEventListener('click', function () {
+  hideErr($('editor-error'));
+  var price = parseInt($('ed-price').value, 10);
+  if (isNaN(price) || price < 0) { showErr($('editor-error'), '<b>Precio inválido.</b> Escribe el precio en pesos, sin centavos.'); return; }
+  var payload = {
+    name: $('ed-name').value.trim(),
+    brand: $('ed-brand').value,
+    price_mxn: price,
+    short_description: $('ed-short').value.trim(),
+    description: $('ed-desc').value.trim(),
+    sort_order: parseInt($('ed-order').value, 10) || 0,
+    active: $('ed-active').checked
+  };
+  var btn = $('ed-save'); btn.disabled = true;
+  sb.from('services').update(payload).eq('id', editingServiceId).select('*').then(function (res) {
+    btn.disabled = false;
+    if (res.error) { showErr($('editor-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) {
+      for (var i = 0; i < services.length; i++) if (services[i].id === editingServiceId) services[i] = res.data[0];
+    }
+    pulseEl($('ed-save')); toast('✓ Servicio guardado'); renderPanel();
+  }).catch(function (err) { btn.disabled = false; showErr($('editor-error'), friendlyError(err)); });
+});
+
+/* ---- funciones ---- */
+function renderFunctions() {
+  var list = $('fn-list'); list.innerHTML = '';
+  var fns = functionsByService[fnServiceId] || [];
+  if (!fns.length) list.innerHTML = '<p class="note">Sin funciones todavía.</p>';
+  fns.forEach(function (f, idx) {
+    var row = document.createElement('div'); row.className = 'fnrow';
+    var span = document.createElement('span'); span.textContent = f.name || '';
+    var up = document.createElement('button'); up.type = 'button'; up.className = 'mv'; up.textContent = '↑'; up.title = 'Subir';
+    var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Bajar';
+    var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'mv'; ed.textContent = '✎'; ed.title = 'Editar';
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.title = 'Eliminar';
+    up.disabled = idx === 0; dn.disabled = idx === fns.length - 1;
+    up.addEventListener('click', function () { moveFn(f, -1); });
+    dn.addEventListener('click', function () { moveFn(f, 1); });
+    ed.addEventListener('click', function () {
+      var nuevo = prompt('Editar función:', f.name || '');
+      if (nuevo == null) return;
+      nuevo = nuevo.trim(); if (!nuevo) return;
+      sb.from('service_functions').update({ name: nuevo }).eq('id', f.id).select('*').then(function (res) {
+        if (res.error) { alert('No se pudo guardar.'); return; }
+        f.name = nuevo; renderFunctions(); renderPanel();
+      });
+    });
+    del.addEventListener('click', function () {
+      if (!confirm('¿Eliminar la función "' + (f.name || '') + '"?')) return;
+      sb.from('service_functions').delete().eq('id', f.id).then(function (res) {
+        if (res.error) { alert('No se pudo eliminar.'); return; }
+        functionsByService[fnServiceId] = fns.filter(function (x) { return x.id !== f.id; });
+        renderFunctions(); renderPanel(); renderServices();
+      });
+    });
+    row.appendChild(span); row.appendChild(up); row.appendChild(dn); row.appendChild(ed); row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+function moveFn(f, dir) {
+  var fns = functionsByService[fnServiceId] || [];
+  var i = fns.indexOf(f); var j = i + dir;
+  if (i < 0 || j < 0 || j >= fns.length) return;
+  var a = fns[i], b = fns[j];
+  var sa = a.sort_order, sbv = b.sort_order;
+  Promise.all([
+    sb.from('service_functions').update({ sort_order: sbv }).eq('id', a.id),
+    sb.from('service_functions').update({ sort_order: sa }).eq('id', b.id)
+  ]).then(function () {
+    a.sort_order = sbv; b.sort_order = sa;
+    fns.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
+    renderFunctions();
+  });
+}
+$('fn-add').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var name = $('fn-new').value.trim(); if (!name) return;
+  var fns = functionsByService[fnServiceId] || [];
+  var next = fns.length ? Math.max.apply(null, fns.map(function (f) { return f.sort_order || 0; })) + 10 : 10;
+  sb.from('service_functions').insert({ service_id: fnServiceId, name: name, sort_order: next }).select('*').then(function (res) {
+    if (res.error) { alert('No se pudo agregar la función.'); return; }
+    if (res.data && res.data[0]) fns.push(res.data[0]);
+    $('fn-new').value = '';
+    renderFunctions(); renderPanel();
+  });
+});
+
+/* ---- fotos del servicio ---- */
+function renderPhotos() {
+  var list = $('ph-list'); list.innerHTML = '';
+  var phs = photosByService[phServiceId] || [];
+  if (!phs.length) list.innerHTML = '<p class="note">Sin fotos todavía.</p>';
+  phs.forEach(function (p, idx) {
+    var d = document.createElement('div'); d.className = 'ph';
+    d.innerHTML = '<img src="' + esc(photoUrl(p.storage_path)) + '" alt="' + esc(p.alt_text || '') + '">' +
+      (idx === 0 ? '<span class="cap">Portada</span>' : '') +
+      '<button class="x" type="button" title="Eliminar">✕</button>';
+    d.querySelector('.x').addEventListener('click', function () {
+      if (!confirm('¿Eliminar esta foto del servicio?')) return;
+      sb.from('service_photos').delete().eq('id', p.id).then(function (res) {
+        if (res.error) { alert('No se pudo eliminar la foto.'); return; }
+        photosByService[phServiceId] = phs.filter(function (x) { return x.id !== p.id; });
+        renderPhotos(); renderPanel();
+      });
+    });
+    d.querySelector('img').addEventListener('click', function () {
+      if (idx === 0) return;
+      setCoverPhoto(p, phs);
+    });
+    list.appendChild(d);
+  });
+}
+function setCoverPhoto(p, phs) {
+  var min = Math.min.apply(null, phs.map(function (x) { return x.sort_order || 0; }));
+  sb.from('service_photos').update({ sort_order: min - 10 }).eq('id', p.id).then(function (res) {
+    if (res.error) { alert('No se pudo cambiar la portada.'); return; }
+    p.sort_order = min - 10;
+    phs.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
+    renderPhotos(); toast('✓ Portada actualizada');
+  });
+}
+/* ================= CONTENIDO: bloques ================= */
+var SECTION_NAMES = { navegacion: 'Navegación', inicio: 'Inicio', desbloqueo: 'Desbloqueo', agenda: 'Agenda', nosotros: 'Nosotros', pie: 'Pie' };
+var TYPE_NAMES = { nav: 'Menú', hero: 'Hero', bento: 'Bento', section_head: 'Encabezado', service_card: 'Tarjeta de servicio', list: 'Lista', process_step: 'Paso del proceso', faq: 'Pregunta', cta: 'Llamado a la acción', richtext: 'Texto con foto', text: 'Texto', footer: 'Pie' };
+var FIELD_DEFS = {
+  nav: ['inicio', 'desbloqueo', 'agenda', 'nosotros', 'cta'],
+  hero: ['eyebrow', 'title', 'subtitle', 'cta_book', 'card_vag', 'card_rev_title', 'card_rev', 'card_bmw', 'card_note'],
+  bento: ['title', 'text', 'cta'],
+  section_head: ['label', 'title', 'lead'],
+  service_card: ['caption', 'note', 'cta'],
+  list: [],
+  process_step: ['step', 'title', 'text'],
+  faq: ['q', 'a'],
+  cta: ['title', 'lead', 'go', 'wa'],
+  richtext: ['title', 'p1', 'p2', 'p3', 'lead', 'more', 'map_title', 'map_text', 'map_cta'],
+  text: ['title', 'text', 'vag', 'bmw'],
+  footer: ['line1', 'line3', 'link_priv', 'link_terms', 'link_cookies', 'link_cookie_cfg']
+};
+var FIELD_LABELS = {
+  inicio: 'Menú: Inicio', desbloqueo: 'Menú: Desbloqueo', agenda: 'Menú: Agenda', nosotros: 'Menú: Nosotros',
+  cta: 'Botón del menú', eyebrow: 'Texto superior', title: 'Título', subtitle: 'Subtítulo', cta_book: 'Botón principal',
+  card_vag: 'Tarjeta VAG', card_rev_title: 'Título de revisión', card_rev: 'Texto de revisión', card_bmw: 'Tarjeta BMW / MINI',
+  card_note: 'Nota', text: 'Texto', label: 'Etiqueta', lead: 'Texto introductorio', caption: 'Texto superior',
+  note: 'Nota', step: 'Paso', q: 'Pregunta', a: 'Respuesta', go: 'Botón principal', wa: 'Botón de WhatsApp',
+  p1: 'Párrafo 1', p2: 'Párrafo 2', p3: 'Párrafo 3', more: 'Texto ampliado', map_title: 'Título del mapa',
+  map_text: 'Texto del mapa', map_cta: 'Botón del mapa', vag: 'Título VAG', bmw: 'Título BMW / MINI',
+  line1: 'Línea 1', line3: 'Línea 3', link_priv: 'Enlace: Aviso de Privacidad', link_terms: 'Enlace: Términos',
+  link_cookies: 'Enlace: Política de Cookies', link_cookie_cfg: 'Enlace: Configurar cookies'
+};
+var PHOTO_BLOCKS = ['hero', 'about_intro'];
+function fieldLabel(k) { return FIELD_LABELS[k] || k; }
+function isLong(v) { return String(v || '').length > 80 || /</.test(String(v || '')); }
+function blockById(id) { for (var i = 0; i < blocks.length; i++) if (blocks[i].id === id) return blocks[i]; return null; }
+function hasDraft(b) { return !!(b.draft_body || b.draft_photo_url); }
+function effBody(b) { return b.draft_body || b.body || {}; }
+function effPhoto(b) { return b.draft_photo_url || b.photo_url || ''; }
+
+function renderBlocks() {
+  hideErr($('blk-error'));
+  $('blk-list').innerHTML = '';
+  $('blk-editor').hidden = true;
+  $('blk-add').hidden = true;
+  $('blk-add-toggle').hidden = false;
+  if (!blocks.length) {
+    $('blk-list').innerHTML = '<div class="card"><p class="note" style="margin:0">Aún no hay bloques de contenido. Hay que correr el archivo de creación de tablas en Supabase (SQL Editor → create-page-content.sql) para crear las 33 piezas de la página.</p></div>';
+    return;
+  }
+  var order = ['navegacion', 'inicio', 'desbloqueo', 'agenda', 'nosotros', 'pie'];
+  order.forEach(function (sec) {
+    var list = blocks.filter(function (b) { return b.section === sec && b.block_key !== 'theme'; }); /* el tema se edita en su propia pestaña */
+    if (!list.length) return;
+    var h = document.createElement('div'); h.className = 'sect'; h.textContent = SECTION_NAMES[sec] || sec;
+    $('blk-list').appendChild(h);
+    list.forEach(function (b) {
+      var row = document.createElement('div');
+      row.style.display = 'flex'; row.style.gap = '8px'; row.style.marginBottom = '10px';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'rowitem'; btn.style.flex = '1'; btn.style.marginBottom = '0';
+      btn.innerHTML = '<span class="body"><h3>' + esc(b.title || b.block_key) + '</h3>' +
+        '<p>' + esc(b.block_key || '') + '</p>' +
+        '<span class="meta"><span class="pill type">' + esc(TYPE_NAMES[b.block_type] || b.block_type) + '</span>' +
+        (hasDraft(b) ? '<span class="pill draft">Borrador sin publicar</span>' : '<span class="pill pub">Publicado</span>') +
+        (b.visible === false ? '<span class="pill draft">Oculto</span>' : '') + '</span></span>' +
+        '<span aria-hidden="true">›</span>';
+      btn.addEventListener('click', function () { openBlockEditor(b.id); });
+      var eye = document.createElement('button');
+      eye.type = 'button'; eye.className = 'eye' + (b.visible === false ? ' off' : '');
+      eye.textContent = b.visible === false ? '🙈' : '👁'; eye.title = b.visible === false ? 'Mostrar en la página' : 'Ocultar en la página';
+      eye.setAttribute('aria-label', eye.title);
+      eye.addEventListener('click', function () { toggleBlockVisible(b, eye); });
+      row.appendChild(btn); row.appendChild(eye);
+      $('blk-list').appendChild(row);
+    });
+  });
+}
+function toggleBlockVisible(b, eyeBtn) {
+  var nuevo = b.visible === false;
+  sb.from('page_blocks').update({ visible: nuevo, updated_at: new Date().toISOString() }).eq('id', b.id).select('*').then(function (res) {
+    if (res.error) { alert('No se pudo cambiar la visibilidad. ' + (res.error.message || '')); return; }
+    if (res.data && res.data[0]) b.visible = res.data[0].visible;
+    renderBlocks(); renderPanel();
+    toast(nuevo ? '✓ Bloque visible' : '✓ Bloque oculto');
+  });
+}
+
+/* ---- editor de bloque ---- */
+function openBlockEditor(id) {
+  var b = blockById(id); if (!b) return;
+  editingBlockId = id; editingBlock = b;
+  editingDraft = JSON.parse(JSON.stringify(effBody(b)));
+  editingDraftPhoto = effPhoto(b);
+  $('blk-list').innerHTML = '';
+  $('blk-add-toggle').hidden = true;
+  $('blk-editor').hidden = false;
+  $('blk-ed-title').textContent = b.title || b.block_key;
+  $('blk-ed-meta').textContent = (SECTION_NAMES[b.section] || b.section) + ' · ' + (TYPE_NAMES[b.block_type] || b.block_type) + ' · clave: ' + b.block_key + (hasDraft(b) ? ' · tiene cambios sin publicar' : ' · publicado al día');
+  hideErr($('blk-ed-error'));
+  var hasPhoto = PHOTO_BLOCKS.indexOf(b.block_key) !== -1 || b.block_type === 'image' || b.photo_url || b.draft_photo_url;
+  $('blk-photo-box').hidden = !hasPhoto;
+  if (hasPhoto) {
+    var ph = effPhoto(b);
+    $('blk-photo-preview').src = ph ? photoUrl(ph) : '';
+    $('blk-photo-preview').style.display = ph ? '' : 'none';
+    $('blk-photo-file').value = '';
+    hideErr($('blk-photo-error'));
+  }
+  buildBlockFields(b);
+  if (hasPhoto) buildBlockQuickPhotos();
+  loadBlockHistory(b.block_key);
+  window.scrollTo(0, 0);
+}
+function buildBlockQuickPhotos() {
+  var box = $('blk-quick-photos'); if (!box) return; box.innerHTML = '';
+  var pics = [['img1.webp', 'Foto principal (hero)'], ['img7.webp', 'Tablero VW'], ['img8.webp', 'Tablero BMW M'], ['img9.webp', 'Tablero Alpina'], ['img10.webp', 'Pantalla Alpina'], ['img14.webp', 'BMW Serie 3']];
+  pics.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = p[0]; b.title = p[1];
+    b.addEventListener('click', function () {
+      var url = 'https://zamcarlist.com/img/' + p[0];
+      editingDraftPhoto = url;
+      $('blk-photo-preview').src = url; $('blk-photo-preview').style.display = '';
+      toast('✓ Foto elegida — guárdala como borrador o publica');
+    });
+    box.appendChild(b);
+  });
+}
+function buildBlockFields(b) {
+  var box = $('blk-fields'); box.innerHTML = '';
+  var body = editingDraft;
+  var defs = FIELD_DEFS[b.block_type] || Object.keys(body).filter(function (k) { return k !== 'en'; });
+  if (b.block_type === 'list') { buildListFields(box, body); return; }
+  defs.forEach(function (key) {
+    var val = body[key] != null ? body[key] : '';
+    if (typeof val === 'object') return;
+    var wrap = document.createElement('div');
+    var lab = document.createElement('label'); lab.className = 'f'; lab.textContent = fieldLabel(key);
+    var inp;
+    if (isLong(val)) { inp = document.createElement('textarea'); inp.className = 'inp'; }
+    else { inp = document.createElement('input'); inp.className = 'inp'; inp.type = 'text'; }
+    inp.value = val; inp.setAttribute('data-field', key);
+    inp.addEventListener('focus', function () { setTimeout(function () { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250); });
+    var enLab = document.createElement('label'); enLab.className = 'f'; enLab.style.marginTop = '6px';
+    enLab.innerHTML = '<small>Inglés (opcional) — ' + esc(fieldLabel(key)) + '</small>';
+    var enInp = document.createElement('input'); enInp.className = 'inp'; enInp.type = 'text';
+    enInp.value = (body.en && body.en[key]) || ''; enInp.setAttribute('data-field-en', key);
+    enInp.placeholder = 'English (optional)';
+    wrap.appendChild(lab); wrap.appendChild(inp); wrap.appendChild(enLab); wrap.appendChild(enInp);
+    box.appendChild(wrap);
+  });
+  if (!defs.length) {
+    box.innerHTML = '<p class="note">Este bloque no tiene campos de texto editables.</p>';
+  }
+}
+function buildListFields(box, body) {
+  var items = Array.isArray(body.items) ? body.items : [];
+  var listEl = document.createElement('div'); listEl.id = 'blk-list-items';
+  function draw() {
+    listEl.innerHTML = '';
+    items.forEach(function (it, idx) {
+      var card = document.createElement('div');
+      card.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px';
+      var head = document.createElement('div');
+      head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px';
+      head.innerHTML = '<b>Elemento ' + (idx + 1) + '</b>';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
+      del.addEventListener('click', function () { items.splice(idx, 1); draw(); });
+      head.appendChild(del); card.appendChild(head);
+      if (typeof it === 'string') {
+        var inp = document.createElement('input'); inp.className = 'inp'; inp.type = 'text'; inp.value = it;
+        inp.addEventListener('input', function () { items[idx] = inp.value; });
+        card.appendChild(inp);
+      } else {
+        ['kicker', 'title', 'text', 'cta'].forEach(function (k) {
+          if (it[k] === undefined && k !== 'title') return;
+          var lab = document.createElement('label'); lab.className = 'f'; lab.style.marginTop = '8px';
+          lab.textContent = { kicker: 'Etiqueta', title: 'Título', text: 'Texto', cta: 'Botón' }[k];
+          var f = isLong(it[k]) ? document.createElement('textarea') : document.createElement('input');
+          f.className = 'inp'; if (f.tagName === 'INPUT') f.type = 'text';
+          f.value = it[k] || '';
+          f.addEventListener('input', function () { it[k] = f.value; });
+          card.appendChild(lab); card.appendChild(f);
+        });
+      }
+      listEl.appendChild(card);
+    });
+  }
+  draw();
+  box.appendChild(listEl);
+  var add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-ghost btn-sm';
+  add.textContent = '+ Agregar elemento';
+  add.addEventListener('click', function () {
+    var first = items[0];
+    if (typeof first === 'string' || !items.length) items.push('');
+    else { var n = {}; Object.keys(first).forEach(function (k) { n[k] = ''; }); items.push(n); }
+    draw();
+  });
+  box.appendChild(add);
+  box._getItems = function () { return items; };
+}
+function collectDraftBody() {
+  var b = editingBlock;
+  var body = JSON.parse(JSON.stringify(editingDraft));
+  if (b.block_type === 'list') {
+    var box = $('blk-fields');
+    if (box._getItems) body.items = box._getItems();
+  } else {
+    document.querySelectorAll('#blk-fields [data-field]').forEach(function (inp) {
+      body[inp.getAttribute('data-field')] = inp.value;
+    });
+    var en = {};
+    document.querySelectorAll('#blk-fields [data-field-en]').forEach(function (inp) {
+      if (inp.value.trim()) en[inp.getAttribute('data-field-en')] = inp.value;
+    });
+    if (Object.keys(en).length) body.en = en; else delete body.en;
+  }
+  return body;
+}
+$('blk-back').addEventListener('click', function () { renderBlocks(); window.scrollTo(0, 0); });
+
+function saveBlockDraft() {
+  hideErr($('blk-ed-error'));
+  var body = collectDraftBody();
+  var payload = { draft_body: body, updated_at: new Date().toISOString() };
+  if (editingDraftPhoto !== effPhoto(editingBlock)) payload.draft_photo_url = editingDraftPhoto || null;
+  return sb.from('page_blocks').update(payload).eq('id', editingBlockId).select('*').then(function (res) {
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return null; }
+    if (res.data && res.data[0]) {
+      var i = blocks.findIndex(function (x) { return x.id === editingBlockId; });
+      if (i >= 0) blocks[i] = res.data[0];
+      editingBlock = res.data[0];
+      editingDraft = JSON.parse(JSON.stringify(effBody(editingBlock)));
+    }
+    pulseEl($('blk-save-draft')); toast('✓ Borrador guardado');
+    renderPanel();
+    return res.data && res.data[0];
+  });
+}
+$('blk-save-draft').addEventListener('click', function () { saveBlockDraft(); });
+$('blk-publish').addEventListener('click', function () {
+  hideErr($('blk-ed-error'));
+  var body = collectDraftBody();
+  var photo = editingDraftPhoto || null;
+  var btn = $('blk-publish'); btn.disabled = true; btn.textContent = 'Publicando…';
+  sb.from('page_blocks').update({ body: body, photo_url: photo, draft_body: null, draft_photo_url: null, updated_at: new Date().toISOString() }).eq('id', editingBlockId).select('*').then(function (res) {
+    btn.disabled = false; btn.textContent = 'Publicar';
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) {
+      var i = blocks.findIndex(function (x) { return x.id === editingBlockId; });
+      if (i >= 0) blocks[i] = res.data[0];
+      editingBlock = res.data[0];
+      editingDraft = JSON.parse(JSON.stringify(effBody(editingBlock)));
+      editingDraftPhoto = effPhoto(editingBlock);
+    }
+    pulseEl($('blk-publish')); toast('✓ Publicado — la página se actualiza en ~1 min');
+    openBlockEditor(editingBlockId); renderPanel();
+  }).catch(function (err) { btn.disabled = false; btn.textContent = 'Publicar'; showErr($('blk-ed-error'), friendlyError(err)); });
+});
+$('blk-discard').addEventListener('click', function () {
+  if (!hasDraft(editingBlock)) { toast('No hay borrador que descartar'); return; }
+  if (!confirm('¿Descartar los cambios sin publicar de este bloque?')) return;
+  sb.from('page_blocks').update({ draft_body: null, draft_photo_url: null, updated_at: new Date().toISOString() }).eq('id', editingBlockId).select('*').then(function (res) {
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) {
+      var i = blocks.findIndex(function (x) { return x.id === editingBlockId; });
+      if (i >= 0) blocks[i] = res.data[0];
+    }
+    toast('✓ Borrador descartado'); openBlockEditor(editingBlockId); renderPanel();
+  });
+});
+$('blk-duplicate').addEventListener('click', function () {
+  var b = editingBlock;
+  var baseKey = b.block_key + '_copia';
+  var key = baseKey, n = 2;
+  while (blocks.some(function (x) { return x.block_key === key; })) { key = baseKey + '_' + n; n++; }
+  var maxOrder = 0;
+  blocks.forEach(function (x) { if (x.section === b.section && (x.sort_order || 0) > maxOrder) maxOrder = x.sort_order; });
+  var body = collectDraftBody();
+  sb.from('page_blocks').insert({ block_key: key, section: b.section, block_type: b.block_type, title: (b.title || b.block_key) + ' (copia)', body: body, photo_url: editingDraftPhoto || null, sort_order: maxOrder + 10, visible: true }).select('*').then(function (res) {
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) blocks.push(res.data[0]);
+    toast('✓ Bloque duplicado'); renderBlocks(); renderPanel();
+  });
+});
+$('blk-hide').addEventListener('click', function () {
+  var b = editingBlock;
+  var nuevo = b.visible === false;
+  sb.from('page_blocks').update({ visible: nuevo, updated_at: new Date().toISOString() }).eq('id', b.id).select('*').then(function (res) {
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) b.visible = res.data[0].visible;
+    toast(nuevo ? '✓ Bloque visible' : '✓ Bloque oculto');
+    openBlockEditor(editingBlockId); renderPanel();
+  });
+});
+$('blk-delete').addEventListener('click', function () {
+  var b = editingBlock;
+  if (!confirm('¿Eliminar el bloque "' + (b.title || b.block_key) + '"? El historial guarda una copia de su contenido.')) return;
+  sb.from('page_blocks').delete().eq('id', b.id).then(function (res) {
+    if (res.error) { showErr($('blk-ed-error'), friendlyError(res.error)); return; }
+    blocks = blocks.filter(function (x) { return x.id !== b.id; });
+    toast('✓ Bloque eliminado'); renderBlocks(); renderPanel();
+  });
+});
+
+/* ---- foto del bloque ---- */
+$('blk-photo-file').addEventListener('change', function () {
+  var file = $('blk-photo-file').files && $('blk-photo-file').files[0];
+  if (!file) return;
+  hideErr($('blk-photo-error'));
+  if (!/^image\//.test(file.type)) { showErr($('blk-photo-error'), '<b>Ese archivo no es una imagen.</b> Elige una foto (JPG, PNG o WebP).'); return; }
+  if (file.size > 5 * 1024 * 1024) { showErr($('blk-photo-error'), '<b>La foto pesa más de 5 MB.</b> Elige una foto más ligera.'); return; }
+  var ext = (file.name.split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
+  var path = editingBlock.block_key + '-' + Date.now() + '.' + ext;
+  sb.storage.from('page-photos').upload(path, file, { upsert: false }).then(function (res) {
+    if (res.error) {
+      var m = String(res.error.message || '');
+      if (/bucket|not found|No such/i.test(m)) {
+        showErr($('blk-photo-error'), '<b>El depósito de fotos (page-photos) aún no existe.</b> Créalo en el panel de Supabase: Storage → New bucket → nombre <b>page-photos</b>, público. Después vuelve a intentarlo.');
+      } else showErr($('blk-photo-error'), friendlyError(res.error));
+      return;
+    }
+    var url = (cfg.url.replace(/\/+$/, '')) + STORAGE_PUBLIC + path;
+    editingDraftPhoto = url;
+    $('blk-photo-preview').src = url; $('blk-photo-preview').style.display = '';
+    toast('✓ Foto subida — guárdala como borrador o publica');
+  }).catch(function (err) { showErr($('blk-photo-error'), friendlyError(err)); });
+});
+
+/* ---- historial ---- */
+function loadBlockHistory(blockKey) {
+  var box = $('blk-history'); var list = $('blk-history-list');
+  box.hidden = true; list.innerHTML = '';
+  sb.from('page_block_history').select('*').eq('block_key', blockKey).order('created_at', { ascending: false }).limit(10).then(function (res) {
+    if (res.error || !res.data || !res.data.length) return;
+    box.hidden = false;
+    res.data.forEach(function (h) {
+      var item = document.createElement('div'); item.className = 'hist-item';
+      var span = document.createElement('span');
+      span.textContent = fmtDate(h.created_at) + ' — ' + (h.title || blockKey);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm'; btn.textContent = 'Restaurar';
+      btn.addEventListener('click', function () {
+        if (!confirm('¿Restaurar esta versión como borrador? Después tendrás que Publicar para aplicarla.')) return;
+        sb.from('page_blocks').update({ draft_body: h.body || {}, draft_photo_url: h.photo_url || null, updated_at: new Date().toISOString() }).eq('id', editingBlockId).select('*').then(function (r2) {
+          if (r2.error) { showErr($('blk-ed-error'), friendlyError(r2.error)); return; }
+          if (r2.data && r2.data[0]) {
+            var i = blocks.findIndex(function (x) { return x.id === editingBlockId; });
+            if (i >= 0) blocks[i] = r2.data[0];
+          }
+          toast('✓ Versión restaurada como borrador'); openBlockEditor(editingBlockId); renderPanel();
+        });
+      });
+      item.appendChild(span); item.appendChild(btn);
+      list.appendChild(item);
+    });
+  }).catch(function () { /* sin historial disponible: no se muestra */ });
+}
+
+/* ---- agregar bloque ---- */
+$('blk-add-toggle').addEventListener('click', function () {
+  $('blk-add').hidden = false;
+  $('blk-add-toggle').hidden = true;
+  $('add-title').focus();
+});
+$('add-btn').addEventListener('click', function () {
+  hideErr($('add-error'));
+  var section = $('add-section').value, type = $('add-type').value;
+  var title = $('add-title').value.trim();
+  var key = $('add-key').value.trim();
+  if (!title) { showErr($('add-error'), '<b>Escribe un título para el panel.</b>'); return; }
+  if (!/^[a-z0-9_]+$/.test(key)) { showErr($('add-error'), '<b>La clave solo puede tener letras minúsculas, números y guiones bajos.</b> Ej. faq_5'); return; }
+  if (blocks.some(function (x) { return x.block_key === key; })) { showErr($('add-error'), '<b>Ya existe un bloque con esa clave.</b> Elige otra.'); return; }
+  if (key === 'theme') { showErr($('add-error'), '<b>La clave "theme" está reservada para el Tema.</b> El tema se edita en la pestaña Tema.'); return; }
+  var maxOrder = 0;
+  blocks.forEach(function (x) { if (x.section === section && (x.sort_order || 0) > maxOrder) maxOrder = x.sort_order; });
+  var body = {};
+  if (type === 'list') body = { items: [{ title: 'Nuevo elemento', text: '' }] };
+  else if (type === 'faq') body = { q: 'Pregunta nueva', a: '' };
+  else if (type === 'process_step') body = { step: 'PASO', title: 'Nuevo paso', text: '' };
+  else if (type === 'bento') body = { title: title, text: '' };
+  else if (type === 'section_head') body = { title: title };
+  else if (type === 'cta') body = { title: title, lead: '', go: '', wa: '' };
+  else if (type === 'richtext') body = { title: title };
+  else if (type === 'text') body = { title: title, text: '' };
+  sb.from('page_blocks').insert({ block_key: key, section: section, block_type: type, title: title, body: body, sort_order: maxOrder + 10, visible: true }).select('*').then(function (res) {
+    if (res.error) { showErr($('add-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) blocks.push(res.data[0]);
+    $('add-title').value = ''; $('add-key').value = '';
+    toast('✓ Bloque creado'); renderBlocks(); renderPanel();
+  });
+});
+
+/* ================= TEMA ================= */
+var THEME_PRESETS = {
+  calido:    { nombre: 'Cálido',    fondo: '#fff8ee', principal: '#ff5a26', azul: '#1470c2', oscuro: '#221812', dorado: '#ffb81c' },
+  obsidiana: { nombre: 'Obsidiana', fondo: '#101215', principal: '#ff5a26', azul: '#4da3e8', oscuro: '#f2eee8', dorado: '#ffb81c' },
+  azul:      { nombre: 'Azul',      fondo: '#eef4fb', principal: '#ff5a26', azul: '#1470c2', oscuro: '#0e2f52', dorado: '#ffb81c' },
+  bosque:    { nombre: 'Bosque',    fondo: '#f2f5ec', principal: '#2e7d32', azul: '#1470c2', oscuro: '#1c2b18', dorado: '#ffb81c' }
+};
+var THEME_FIELDS = [
+  { key: 'fondo', label: 'Fondo de la página' },
+  { key: 'principal', label: 'Color principal (botones)' },
+  { key: 'azul', label: 'Azul BMW' },
+  { key: 'oscuro', label: 'Color oscuro (títulos)' },
+  { key: 'dorado', label: 'Dorado (precios)' }
+];
+var themeRow = null, themeWorking = null;
+function themeDefaults() { return { preset: 'calido', fondo: '#fff8ee', principal: '#ff5a26', azul: '#1470c2', oscuro: '#221812', dorado: '#ffb81c' }; }
+function themeEffBody(row) { return row ? (row.draft_body || row.body || {}) : {}; }
+function syncThemeRow(row) {
+  themeRow = row;
+  var i = blocks.findIndex(function (x) { return x.id === row.id; });
+  if (i >= 0) blocks[i] = row; else blocks.push(row);
+}
+function loadTheme() {
+  hideErr($('tema-error'));
+  $('tema-skeleton').hidden = false; $('tema-body').hidden = true;
+  if (!sb) { $('tema-skeleton').hidden = true; return; }
+  sb.from('page_blocks').select('*').eq('block_key', 'theme').limit(1).then(function (res) {
+    $('tema-skeleton').hidden = true;
+    if (res.error) { showErr($('tema-error'), friendlyError(res.error)); return; }
+    themeRow = (res.data && res.data[0]) || null;
+    themeWorking = Object.assign(themeDefaults(), themeEffBody(themeRow));
+    if (!THEME_PRESETS[themeWorking.preset]) themeWorking.preset = 'calido';
+    buildThemeUI();
+    $('tema-body').hidden = false;
+  }).catch(function (err) { $('tema-skeleton').hidden = true; showErr($('tema-error'), friendlyError(err)); });
+}
+function buildThemeUI() {
+  var pr = $('tema-presets'); pr.innerHTML = '';
+  Object.keys(THEME_PRESETS).forEach(function (key) {
+    var p = THEME_PRESETS[key];
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rowitem'; b.style.alignItems = 'center';
+    b.innerHTML = '<span class="body"><h3>' + esc(p.nombre) + '</h3><p>' + (themeWorking.preset === key ? 'Aplicado ahora' : 'Toca para aplicar') + '</p></span>' +
+      '<span style="display:flex;gap:5px">' + [p.fondo, p.principal, p.azul, p.oscuro, p.dorado].map(function (c) {
+        return '<span style="width:22px;height:22px;border-radius:50%;background:' + esc(c) + ';border:1.5px solid var(--line);display:inline-block"></span>';
+      }).join('') + '</span>';
+    if (themeWorking.preset === key) b.style.outline = '2px solid var(--naranja)';
+    b.addEventListener('click', function () {
+      var p2 = THEME_PRESETS[key];
+      themeWorking.preset = key;
+      ['fondo', 'principal', 'azul', 'oscuro', 'dorado'].forEach(function (k) { themeWorking[k] = p2[k]; });
+      buildThemeUI(); paintThemePreview();
+    });
+    pr.appendChild(b);
+  });
+  var col = $('tema-colors'); col.innerHTML = '';
+  THEME_FIELDS.forEach(function (f) {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3ead9';
+    var lab = document.createElement('label'); lab.className = 'f'; lab.style.cssText = 'flex:1;margin:0'; lab.textContent = f.label;
+    var pick = document.createElement('input');
+    pick.type = 'color'; pick.value = themeWorking[f.key] || '#ffffff';
+    pick.style.cssText = 'width:52px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:2px';
+    pick.setAttribute('data-theme-field', f.key);
+    var hex = document.createElement('input');
+    hex.type = 'text'; hex.className = 'inp'; hex.value = themeWorking[f.key] || '';
+    hex.style.cssText = 'width:96px;min-height:44px;text-align:center';
+    hex.setAttribute('data-theme-hex', f.key);
+    hex.maxLength = 7;
+    pick.addEventListener('input', function () { themeWorking[f.key] = pick.value; hex.value = pick.value; paintThemePreview(); });
+    hex.addEventListener('change', function () {
+      var v = hex.value.trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(v)) { hex.value = themeWorking[f.key]; return; }
+      themeWorking[f.key] = v.toLowerCase(); pick.value = themeWorking[f.key]; paintThemePreview();
+    });
+    wrap.appendChild(lab); wrap.appendChild(pick); wrap.appendChild(hex);
+    col.appendChild(wrap);
+  });
+  paintThemePreview();
+  $('tema-state').textContent = themeRow
+    ? (themeRow.draft_body ? 'Tienes cambios sin publicar en el tema.' : 'Tema publicado al día.')
+    : 'Aún no has guardado un tema: la página muestra el ambiente Cálido.';
+}
+function paintThemePreview() {
+  var w = themeWorking; if (!w) return;
+  $('tema-pv-hero').style.background = w.fondo;
+  $('tema-pv-title').style.color = w.oscuro;
+  $('tema-pv-sub').style.color = w.oscuro;
+  $('tema-pv-btn').style.background = w.principal; $('tema-pv-btn').style.color = '#fff';
+  $('tema-pv-price').style.background = w.dorado; $('tema-pv-price').style.color = w.oscuro;
+  $('tema-pv-foot').style.background = w.oscuro; $('tema-pv-foot').style.color = w.fondo;
+}
+function themeBody() {
+  return { preset: themeWorking.preset, fondo: themeWorking.fondo, principal: themeWorking.principal, azul: themeWorking.azul, oscuro: themeWorking.oscuro, dorado: themeWorking.dorado };
+}
+function saveThemeDraft() {
+  hideErr($('tema-error'));
+  var body = themeBody();
+  var done = function (res) {
+    if (res.error) { showErr($('tema-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) syncThemeRow(res.data[0]);
+    toast('✓ Borrador del tema guardado'); buildThemeUI(); renderPanel();
+  };
+  if (themeRow) {
+    sb.from('page_blocks').update({ draft_body: body, updated_at: new Date().toISOString() }).eq('id', themeRow.id).select('*').then(done);
+  } else {
+    sb.from('page_blocks').insert({ block_key: 'theme', section: 'inicio', block_type: 'theme', title: 'Tema de la página', body: {}, draft_body: body, sort_order: 5, visible: true }).select('*').then(done);
+  }
+}
+function publishTheme() {
+  hideErr($('tema-error'));
+  var body = themeBody();
+  var btn = $('tema-publish'); btn.disabled = true; btn.textContent = 'Publicando…';
+  var done = function (res) {
+    btn.disabled = false; btn.textContent = 'Publicar';
+    if (res.error) { showErr($('tema-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) syncThemeRow(res.data[0]);
+    toast('✓ Tema publicado — la página se actualiza en ~1 min');
+    buildThemeUI(); renderPanel();
+  };
+  if (themeRow) {
+    sb.from('page_blocks').update({ body: body, draft_body: null, draft_photo_url: null, updated_at: new Date().toISOString() }).eq('id', themeRow.id).select('*').then(done);
+  } else {
+    sb.from('page_blocks').insert({ block_key: 'theme', section: 'inicio', block_type: 'theme', title: 'Tema de la página', body: body, draft_body: null, sort_order: 5, visible: true }).select('*').then(done);
+  }
+}
+$('tema-save-draft').addEventListener('click', function () { saveThemeDraft(); });
+$('tema-publish').addEventListener('click', function () { publishTheme(); });
+$('tema-discard').addEventListener('click', function () {
+  if (!themeRow || !themeRow.draft_body) { toast('No hay borrador que descartar'); return; }
+  if (!confirm('¿Descartar los cambios sin publicar del tema?')) return;
+  sb.from('page_blocks').update({ draft_body: null, updated_at: new Date().toISOString() }).eq('id', themeRow.id).select('*').then(function (res) {
+    if (res.error) { showErr($('tema-error'), friendlyError(res.error)); return; }
+    if (res.data && res.data[0]) syncThemeRow(res.data[0]);
+    themeWorking = Object.assign(themeDefaults(), themeEffBody(themeRow));
+    toast('✓ Borrador descartado'); buildThemeUI(); renderPanel();
+  });
+});
+
+/* ---- el teclado nunca tapa el campo ---- */
+document.addEventListener('focusin', function (ev) {
+  var t = ev.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
+    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 300);
+  }
+});
+
+/* ---- service worker ---- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+
+function addServicePhoto(url) {
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) { alert('Pega una dirección completa que empiece con https://'); return; }
+  var phs = photosByService[phServiceId] || [];
+  var next = phs.length ? Math.max.apply(null, phs.map(function (p) { return p.sort_order || 0; })) + 10 : 10;
+  sb.from('service_photos').insert({ service_id: phServiceId, storage_path: url, alt_text: '', sort_order: next }).select('*').then(function (res) {
+    if (res.error) { alert('No se pudo agregar la foto.'); return; }
+    if (res.data && res.data[0]) phs.push(res.data[0]);
+    $('ph-url').value = '';
+    renderPhotos(); renderPanel(); toast('✓ Foto agregada');
+  });
+}
+function buildQuickPhotos() {
+  var box = $('quick-photos'); box.innerHTML = '';
+  for (var i = 1; i <= 14; i++) {
+    (function (n) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'img' + n + '.webp';
+      b.addEventListener('click', function () { addServicePhoto('https://zamcarlist.com/img/img' + n + '.webp'); });
+      box.appendChild(b);
+    })(i);
+  }
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
