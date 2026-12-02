@@ -9,10 +9,18 @@
 .skel *{visibility:hidden}
 .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);animation:zam-skel 1.2s infinite;transform:translateX(-100%)}
 @keyframes zam-skel{to{transform:translateX(100%)}}
-/* v2: galería deslizable (deslizar con el dedo o el ratón, sin trabar el scroll vertical) */
-.gal-slider{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:thin}
-.gal-slider .gal-card{flex:0 0 78%;scroll-snap-align:start}
-@media(min-width:700px){.gal-slider .gal-card{flex-basis:46%}}
+/* v3: galería deslizable (deslizar con el dedo o el ratón, sin trabar el scroll vertical).
+   Selector .gal-grid.gal-slider para ganarle en especificidad a .gal-grid (regla posterior). */
+.gal-grid.gal-slider{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:thin}
+.gal-grid.gal-slider .gal-card{flex:0 0 78%;scroll-snap-align:start}
+@media(min-width:700px){.gal-grid.gal-slider .gal-card{flex-basis:46%}}
+/* v3: formas exactas del skeleton del catálogo */
+.skel-price{height:48px;width:min(180px,60%)}
+.skel-row{height:22px;border-radius:8px}
+.skel-row::before{content:none!important}
+.cat-error{margin:0 0 22px;padding:22px 24px;border-radius:16px;background:#fdeee7;border:1px solid #f3c9b8;color:#5b2a16;font-weight:600;line-height:1.55}
+.cat-error b{display:block;font-family:"Archivo",sans-serif;font-weight:900;font-size:1.05rem;margin-bottom:6px;color:#3d1c0e}
+.cat-error .btn{margin-top:14px}
 </style>
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#fff8ee" />
@@ -822,11 +830,13 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <div class="sec-head"><span class="label">Desbloqueo Premium de funciones</span><h1>Desbloqueo Premium</h1><p>Tu auto ya trae funciones de fábrica que vienen apagadas. Las activamos frente a ti, con respaldo previo y sin modificar el hardware.</p></div>
     </div>
 
+    <div id="catError" class="cat-error" hidden><b>No pudimos cargar los precios y funciones en este momento</b>Revisa tu conexión e inténtalo de nuevo. La agenda sigue disponible, pero los precios y las funciones se confirman al cargar el catálogo.<br><button type="button" class="btn btn-gold" id="catRetry">Reintentar</button></div>
+
     <div class="unlock-grid">
       <article class="unlock-card">
         <h2 class="u-brand">Grupo <em>VAG</em></h2>
         <p class="u-models">Volkswagen · SEAT · Cupra · Audi</p>
-        <div class="u-price">$800</div>
+        <div class="u-price skel skel-price" aria-hidden="true"></div>
         <p class="u-price-cap">Completo · Modelos 2023 y anteriores</p>
         <p class="u-note"><b>¿Tu VAG es 2024 o más nuevo?</b> Solo revisión en persona: pagas únicamente por lo que sí quede activado. Si nada queda, no pagas.</p>
         <div class="panel-ctas">
@@ -837,7 +847,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <article class="unlock-card">
         <h2 class="u-brand"><em class="steel">BMW / MINI</em></h2>
         <p class="u-models">Serie 1 a 7 · X1 a X7 · Cooper · Countryman</p>
-        <div class="u-price">$1,800</div>
+        <div class="u-price skel skel-price" aria-hidden="true"></div>
         <p class="u-price-cap">Completo · Precio fijo</p>
         <p class="u-note">Se hace en <b>una sola visita</b>, con cita previa. Antes de confirmar, te decimos qué funciones sí aplican a tu modelo y año.</p>
         <div class="panel-ctas">
@@ -861,23 +871,23 @@ window.__ZAM_LOAD_PIXEL__=function(){
         <div class="fs-card">
           <h3>Grupo <span class="vag-c">VAG</span></h3>
           <ul>
-            <li><span>Respuesta directa del acelerador</span></li>
-            <li><span>Barrido de agujas<small>Solo en tableros analógicos.</small></span></li>
-            <li><span>Espejos que bajan en reversa</span></li>
-            <li><span>Ventanas con el control remoto</span></li>
-            <li><span>Cierre automático al arrancar</span></li>
-            <li><span>Sonidos de bloqueo y desbloqueo</span></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
           </ul>
         </div>
         <div class="fs-card steel">
           <h3><span class="bmw-c">BMW / MINI</span></h3>
           <ul>
-            <li><span>Tablero estilo M o Alpina</span></li>
-            <li><span>Pantalla de bienvenida</span></li>
-            <li><span>Luces de bienvenida</span></li>
-            <li><span>Ventanas con el control remoto</span></li>
-            <li><span>Cierre automático al arrancar</span></li>
-            <li><span>CarPlay en pantalla completa<small>Solo en sistemas compatibles; se confirma con tu auto antes de la cita.</small></span></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
+            <li class="skel skel-row" aria-hidden="true"></li>
           </ul>
         </div>
       </div>
@@ -887,10 +897,9 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <h2>Trabajos reales</h2>
       <p class="lead">Fotos de autos atendidos por Zamcarlist, sin fotos de catálogo.</p>
       <div class="gal-grid">
-        <figure class="gal-card"><div class="ph"><img src="img/img7.webp" alt="Tablero digital de un Volkswagen con la barra de revoluciones activada en la parte superior, estilo Golf R" width="900" height="1200" loading="lazy" decoding="async" style="object-position:center 58%" /></div><figcaption><b>Volkswagen — Revoluciones estilo Golf R</b><span>Barra de revoluciones en la parte superior del tablero digital.</span></figcaption></figure>
-        <figure class="gal-card"><div class="ph"><img src="img/img8.webp" alt="Tablero digital de un BMW con la vista estilo M activada" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>BMW — Tablero estilo M</b><span>Vista deportiva del tablero digital.</span></figcaption></figure>
-        <figure class="gal-card"><div class="ph"><img src="img/img9.webp" alt="Tablero digital de un BMW con el diseño Alpina en azul" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>BMW — Tablero estilo Alpina</b><span>Diseño Alpina en azul, con el modo Sport Plus activo.</span></figcaption></figure>
-        <figure class="gal-card"><div class="ph"><img src="img/img10.webp" alt="Pantalla central de un BMW mostrando el emblema Alpina al encender" width="900" height="1200" loading="lazy" decoding="async" style="object-position:center 55%" /></div><figcaption><b>BMW — Bienvenida Alpina</b><span>La pantalla central muestra el emblema Alpina al encender.</span></figcaption></figure>
+        <figure class="gal-card skel" aria-hidden="true"><div class="ph"></div><figcaption><b>&nbsp;</b><span>&nbsp;</span></figcaption></figure>
+        <figure class="gal-card skel" aria-hidden="true"><div class="ph"></div><figcaption><b>&nbsp;</b><span>&nbsp;</span></figcaption></figure>
+        <figure class="gal-card skel" aria-hidden="true"><div class="ph"></div><figcaption><b>&nbsp;</b><span>&nbsp;</span></figcaption></figure>
       </div>
     </div>
 
@@ -1409,66 +1418,75 @@ window.__ZAM_LOAD_PIXEL__=function(){
 
 <script>
 (function(){
-  /* Catálogo desde Supabase (solo lectura pública, RLS).
-     La llave publicable es segura en el navegador por diseño de Supabase;
-     nunca se usa la llave secreta aquí. Si Supabase no responde, la página
-     conserva su contenido fijo (precios, funciones y fotos) y sigue
-     funcionando completa, incluida la agenda. */
-  var SUPABASE_URL='https://nvndcwbrrsqfqzlhsrqn.supabase.co';
-  var SUPABASE_KEY='sb_publishable_cCFGP8puLjD6Pp8wMxKvhw_KeJnsGDh';
+  /* v3 — Catálogo desde Supabase SIN llave en la página.
+     La página llama a la Edge Function /functions/v1/catalog, que guarda la
+     llave anon solo en el servidor. El catálogo arranca en skeleton (las
+     formas ya vienen en el HTML); si Supabase no responde, se muestra un
+     mensaje claro con Reintentar. Nunca hay precios inventados en el código. */
+(function(){
+  var CATALOG_URL='https://nvndcwbrrsqfqzlhsrqn.supabase.co/functions/v1/catalog';
   var priceEls=document.querySelectorAll('.unlock-card .u-price');
   var funcLists=document.querySelectorAll('.func-simple .fs-card ul');
   var gal=document.querySelector('.gal-grid');
-  var skels=[];
-  priceEls.forEach(function(e){e.classList.add('skel');skels.push(e);});
-  funcLists.forEach(function(e){e.classList.add('skel');skels.push(e);});
-  if(gal){gal.classList.add('skel');skels.push(gal);}
-  function clearSkel(){skels.forEach(function(e){e.classList.remove('skel');});}
+  var err=document.getElementById('catError');
+  var retry=document.getElementById('catRetry');
+  function clearSkel(){
+    document.querySelectorAll('.skel').forEach(function(e){e.classList.remove('skel');});
+  }
+  function showError(){
+    clearSkel();
+    if(err)err.hidden=false;
+  }
+  function hideError(){ if(err)err.hidden=true; }
   function money(n){return '$'+Number(n).toLocaleString('es-MX');}
-  function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  var ctrl=null;
-  try{ctrl=new AbortController();}catch(e){}
-  var timer=setTimeout(function(){if(ctrl)ctrl.abort();},6000);
-  var headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
-  var opts={headers:headers};
-  if(ctrl)opts.signal=ctrl.signal;
-  fetch(SUPABASE_URL+'/rest/v1/services?select=*,service_functions(name,note,sort_order),service_photos(storage_path,alt_text,sort_order)&active=eq.true&order=sort_order',opts)
-  .then(function(r){if(!r.ok)throw new Error('supabase '+r.status);return r.json();})
-  .then(function(rows){
-    clearTimeout(timer);
-    if(!rows||!rows.length){clearSkel();return;}
-    var cards=document.querySelectorAll('.unlock-card');
-    rows.forEach(function(svc,idx){
-      var card=cards[idx];
-      if(card){
-        var p=card.querySelector('.u-price');
-        if(p&&svc.price_mxn!=null)p.textContent=money(svc.price_mxn);
-      }
-      var fns=(svc.service_functions||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
-      var ul=funcLists[idx];
-      if(ul&&fns.length){
-        ul.innerHTML=fns.map(function(f){
-          var note=f.note?'<small>'+esc(f.note)+'</small>':'';
-          return '<li><span>'+esc(f.name)+note+'</span></li>';
+  function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}
+  function load(){
+    hideError();
+    var ctrl=null;
+    try{ctrl=new AbortController();}catch(e){}
+    var timer=setTimeout(function(){if(ctrl)ctrl.abort();},8000);
+    var opts={};
+    if(ctrl)opts.signal=ctrl.signal;
+    fetch(CATALOG_URL,opts)
+    .then(function(r){if(!r.ok)throw new Error('catalog '+r.status);return r.json();})
+    .then(function(rows){
+      clearTimeout(timer);
+      if(!rows||!rows.length){showError();return;}
+      var cards=document.querySelectorAll('.unlock-card');
+      rows.forEach(function(svc,idx){
+        var card=cards[idx];
+        if(card){
+          var p=card.querySelector('.u-price');
+          if(p&&svc.price_mxn!=null){p.textContent=money(svc.price_mxn);p.classList.remove('skel');}
+        }
+        var fns=(svc.service_functions||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
+        var ul=funcLists[idx];
+        if(ul&&fns.length){
+          ul.innerHTML=fns.map(function(f){
+            var note=f.note?'<small>'+esc(f.note)+'</small>':'';
+            return '<li><span>'+esc(f.name)+note+'</span></li>';
+          }).join('');
+        }
+      });
+      var photos=[];
+      rows.forEach(function(svc){
+        (svc.service_photos||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);}).forEach(function(ph){
+          photos.push({src:ph.storage_path,alt:ph.alt_text||'',brand:svc.brand});
+        });
+      });
+      if(gal&&photos.length){
+        gal.classList.add('gal-slider');
+        gal.innerHTML=photos.map(function(ph){
+          var cap=ph.brand==='VAG'?'Grupo VAG — Trabajo realizado':'BMW / MINI — Trabajo realizado';
+          return '<figure class="gal-card"><div class="ph"><img src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>'+cap+'</b><span>'+esc(ph.alt)+'</span></figcaption></figure>';
         }).join('');
       }
-    });
-    var photos=[];
-    rows.forEach(function(svc){
-      (svc.service_photos||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);}).forEach(function(ph){
-        photos.push({src:ph.storage_path,alt:ph.alt_text||'',brand:svc.brand});
-      });
-    });
-    if(gal&&photos.length){
-      gal.classList.add('gal-slider');
-      gal.innerHTML=photos.map(function(ph){
-        var cap=ph.brand==='VAG'?'Grupo VAG — Trabajo realizado':'BMW / MINI — Trabajo realizado';
-        return '<figure class="gal-card"><div class="ph"><img src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>'+cap+'</b><span>'+esc(ph.alt)+'</span></figcaption></figure>';
-      }).join('');
-    }
-    clearSkel();
-  })
-  .catch(function(){clearTimeout(timer);clearSkel();});
+      clearSkel();
+    })
+    .catch(function(){clearTimeout(timer);showError();});
+  }
+  if(retry)retry.addEventListener('click',load);
+  load();
 })();
 </script>
 <script>
@@ -2063,7 +2081,8 @@ window.__ZAM_LOAD_PIXEL__=function(){
      reportado: al dar Siguiente en el Paso 1 había que scrollear abajo). */
   function scrollPanelIntoView(panel){
     if(!panel)return;
-    var rect=panel.getBoundingClientRect();
+    var wiz=panel.closest('.wizard')||panel;
+    var rect=wiz.getBoundingClientRect();
     var offset=76;
     if(rect.top<offset||rect.top>window.innerHeight-140){
       window.scrollTo({top:window.scrollY+rect.top-offset,behavior:'smooth'});
