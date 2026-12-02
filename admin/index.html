@@ -248,6 +248,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,125,70,.45)}100%{box-shadow:0 0 0 16px rgba(30,125,70,0)}}
 .saved{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px)}
 .saved[hidden]{display:none}
+.saved.err{background:var(--err);white-space:normal;text-align:center}
 #toast-undo{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14px}
 #toast-link{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
 @media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
@@ -359,7 +360,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
       <div class="cmdrow">
         <button type="button" class="cmdbtn" id="cmd-back" aria-label="Volver al panel">← Panel</button>
         <span class="savestate" id="save-state">Sin cambios</span>
-        <button type="button" class="cmdbtn" id="cmd-undo" disabled>Deshacer publicación</button>
+        <button type="button" class="cmdbtn" id="cmd-undo" disabled title="No hay nada que deshacer">Deshacer publicación</button>
       </div>
       <div class="cmdrow">
         <button type="button" class="btn btn-ghost cmd-action" id="cmd-save-draft">Guardar borrador</button>
@@ -524,12 +525,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         </details>
         <div class="err" id="editor-error" hidden></div>
         <div style="height:12px"></div>
-        <div class="btn-row">
-          <button class="btn btn-ghost" id="ed-save-draft" type="button">Guardar borrador</button>
-          <button class="btn btn-primary" id="ed-publish" type="button">Publicar</button>
-        </div>
-        <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:16px" class="btn-row">
+        <p class="note" style="margin:0 0 12px">Los cambios se guardan solos como borrador. Para que se vean en la página, usa <b>Publicar</b> en la barra de arriba.</p>
+        <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:16px" class="btn-row">
           <button class="btn btn-ghost btn-sm" id="ed-duplicate" type="button">Duplicar</button>
+          <button class="btn btn-ghost btn-sm" id="ed-discard" type="button" hidden>Descartar borrador</button>
           <button class="btn btn-danger btn-sm" id="ed-delete" type="button" hidden>Quitar servicio</button>
         </div>
       </div>
@@ -752,6 +751,7 @@ function showErr(el, html) { el.innerHTML = html; el.hidden = false; }
 function hideErr(el) { el.hidden = true; el.innerHTML = ''; }
 function toast(msg, opts) {
   var t = $('saved-toast');
+  t.classList.toggle('err', !!(opts && opts.error));
   $('saved-toast-text').textContent = msg || '✓ Guardado';
   var u = $('toast-undo');
   if (opts && opts.undo) {
@@ -766,7 +766,8 @@ function toast(msg, opts) {
   t.hidden = false;
   t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse');
   clearTimeout(t._timer);
-  t._timer = setTimeout(function () { t.hidden = true; }, (opts && opts.seconds ? opts.seconds : 2.2) * 1000);
+  var secs = (opts && opts.seconds) ? opts.seconds : ((opts && opts.error) ? 5 : 2.2);
+  t._timer = setTimeout(function () { t.hidden = true; }, secs * 1000);
 }
 function fmtTime(d) { try { return new Date(d).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function isOfflineError(err) {
@@ -803,6 +804,9 @@ function friendlyError(err) {
   var code = err && err.code ? String(err.code) : '';
   if (/42P01|does not exist|relation .* does not exist/i.test(m + ' ' + code)) {
     return '<b>La tabla de contenido aún no existe en Supabase.</b> Hay que correr el archivo de creación de tablas en el panel de Supabase: SQL Editor → pegar el archivo create-page-content.sql → Run. Después recarga esta página.';
+  }
+  if (/42703|column .*draft_.* does not exist/i.test(m + ' ' + code)) {
+    return '<b>Falta actualizar la base de datos.</b> Las columnas de borrador de servicios aún no existen. Hay que correr el archivo draft-services-migration.sql en el panel de Supabase y después recarga esta página.';
   }
   if (/bucket|BucketNotFound|storage/i.test(m) && /not (found|exist)/i.test(m)) {
     return '<b>El depósito de fotos (page-photos) aún no existe.</b> Créalo en el panel de Supabase: Storage → New bucket → nombre <b>page-photos</b>, público. Después vuelve a intentarlo.';
@@ -845,6 +849,10 @@ var LAST_SAVED_KEY = 'zl_admin_last_saved_at';
 var svcMode = 'edit'; /* edit | create */
 var stagingFns = []; /* nombres de funciones en creación de servicio */
 var stagingPhs = []; /* urls de fotos en creación de servicio */
+var workingFns = []; /* copia de trabajo (borrador) de las funciones del servicio en edición: {name, sort_order, note} */
+var workingPhs = []; /* copia de trabajo (borrador) de las fotos del servicio en edición: {storage_path, alt_text, sort_order} */
+var SVC_DRAFT_KEY = 'zl_admin_svc_drafts'; /* borradores de servicio sin conexión, por id */
+var svcPublishBlocked = []; /* servicios con borrador que NO se pueden publicar (validación), para el resumen */
 var svcPriceType = 'fijo'; /* fijo | desde | revision */
 var sheetOpen = false;
 var dragBlockId = null;
@@ -1141,16 +1149,24 @@ function enterApp() {
   loadAll();
 }
 var EDITING_VIEWS = ['contenido', 'tema'];
+/* UNA sola barra de acción para toda el admin. Se ve en Contenido y Tema,
+   y en Servicios SOLO cuando hay un servicio abierto en el editor (en la
+   lista no hay nada que guardar ni publicar). Todo lo demás — Panel,
+   Reservas, Usuarios, lista de servicios — no tiene barra. */
+function updateCmdbar() {
+  var editing = EDITING_VIEWS.indexOf(currentView) !== -1 ||
+    (currentView === 'servicios' && !$('svc-editor').hidden);
+  document.body.classList.toggle('editing', editing);
+  $('cmdbar').hidden = !editing;
+  if (editing) { setSaveState(pendingDraftCount() ? 'unsaved' : (lastSavedAt ? 'saved' : 'clean')); updatePendingUI(); }
+  else $('pend-pill').hidden = true;
+}
 function switchView(v) {
   currentView = v;
   if (sheetOpen) closeSheet(false);
   ['panel', 'reservas', 'servicios', 'contenido', 'tema', 'usuarios'].forEach(function (k) { var el = $('view-' + k); if (el) el.hidden = k !== v; });
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
-  var editing = EDITING_VIEWS.indexOf(v) !== -1;
-  document.body.classList.toggle('editing', editing);
-  $('cmdbar').hidden = !editing;
-  if (editing) { setSaveState(pendingDraftCount() ? 'unsaved' : (lastSavedAt ? 'saved' : 'clean')); updatePendingUI(); }
-  else $('pend-pill').hidden = true;
+  updateCmdbar();
   if (v === 'contenido' && dataLoaded) renderContenido();
   if (v === 'tema') loadTheme();
   if (v === 'usuarios') loadUsers();
@@ -1168,6 +1184,7 @@ function setSaveState(state) {
   if (state === 'saving') el.textContent = 'Guardando…';
   else if (state === 'saved') el.textContent = 'Guardado ' + fmtTime(lastSavedAt || Date.now());
   else if (state === 'clean') el.textContent = 'Sin cambios';
+  else if (state === 'error') { el.textContent = 'No se pudo guardar — revisa tu conexión'; el.classList.add('off'); }
   else if (state === 'offline') { el.textContent = 'Sin conexión — cambios guardados en este dispositivo'; el.classList.add('off'); }
   else el.textContent = 'Sin guardar';
 }
@@ -1202,6 +1219,13 @@ function themeWorkingDiffers() {
 function pendingDraftCount() {
   var n = blocks.filter(function (b) { return b.block_key !== 'theme' && draftDiffers(b); }).length;
   if (themeDraftDiffers() || themeWorkingDiffers()) n += 1;
+  /* Servicios: cada servicio con borrador cuenta 1; si el editor abierto
+     tiene cambios sin guardar, cuenta 1 (aunque ya tenga borrador). */
+  var openId = (!$('svc-editor').hidden && editingServiceId) ? editingServiceId : null;
+  services.forEach(function (s) {
+    if (openId === s.id) { if (svcEditorDiffers() || svcHasDraft(s)) n += 1; }
+    else if (svcHasDraft(s)) n += 1;
+  });
   return n;
 }
 function updatePendingUI() {
@@ -1234,7 +1258,7 @@ function flushPendingDrafts() {
     });
   });
 }
-window.addEventListener('online', function () { flushPendingDrafts(); });
+window.addEventListener('online', function () { flushPendingDrafts(); flushSvcDrafts(); });
 
 /* ---- guardado de borrador de bloque (con/sin red) ---- */
 function saveBlockDraftRaw(blockId, body, photo) {
@@ -1283,12 +1307,29 @@ function saveBlockNow() {
   });
 }
 var doAutosaveBlock = debounce(function () { saveBlockNow(); }, 900);
+function saveServiceDraftNow() {
+  /* Guardar borrador del servicio abierto en el editor (botón de la barra). */
+  if ($('svc-editor').hidden || !editingServiceId) return Promise.resolve(true);
+  return ensureSvcDraft({ loud: true }).then(function (row) {
+    if (row) { markSaved(); updatePendingUI(); renderPanel(); return true; }
+    return false;
+  });
+}
 function saveAllDrafts() {
+  /* El ÚNICO "Guardar borrador" (barra de arriba): guarda lo que esté en
+     pantalla — bloque, tema o servicio — y lo confirma. */
   var jobs = [];
   if (sheetOpen && editingBlockId) jobs.push(saveBlockNow());
   if (themeWorking && themeRow && themeWorkingDiffers()) jobs.push(flushThemeNow());
+  var svcDirty = !$('svc-editor').hidden && editingServiceId &&
+    (svcMode === 'create' ? !!(svcFormValues().name || svcFormValues().price_mxn) : svcEditorDiffers());
+  if (svcDirty) jobs.push(saveServiceDraftNow());
   if (!jobs.length) { toast('No hay cambios que guardar'); return; }
-  Promise.all(jobs).then(function () { toast('✓ Borrador guardado'); });
+  Promise.all(jobs).then(function (rs) {
+    var ok = rs.every(function (r) { return r !== false; });
+    if (ok) toast('✓ Borrador guardado');
+    else toast('No se pudo guardar — revisa tu conexión', { error: true });
+  });
 }
 
 /* ---- guardado de borrador del tema ---- */
@@ -1327,12 +1368,22 @@ function publishTargets() {
   });
   if (themeRow && themeDraftDiffers()) list.push({ kind: 'theme', block: themeRow });
   else if (themeRow && themeWorking && themeWorkingDiffers()) list.push({ kind: 'theme', block: themeRow });
+  /* Servicios con borrador: solo los que pasan la validación se publican.
+     Los que no, quedan en borrador y se avisan en el resumen. */
+  svcPublishBlocked = [];
+  services.forEach(function (s) {
+    if (!svcHasDraft(s)) return;
+    var errs = validateServiceDraft(svcDraftValues(s), svcDraftFns(s), svcDraftPhs(s));
+    if (errs.length) { svcPublishBlocked.push({ service: s, errs: errs }); return; }
+    list.push({ kind: 'service', service: s });
+  });
   return list;
 }
 function publishSummaryText(targets) {
   if (!targets.length) return 'No hay cambios sin publicar.';
   var names = targets.map(function (t) {
     if (t.kind === 'theme') return 'Tema (colores de la página)';
+    if (t.kind === 'service') return 'Servicio "' + (svcDraftValues(t.service).name || 'Sin nombre') + '"';
     var b = t.block;
     var body = b.draft_body || b.body || {};
     var name = String(body.title || body.q || body.label || b.title || '').trim();
@@ -1341,7 +1392,13 @@ function publishSummaryText(targets) {
     return name;
   });
   var n = targets.length;
-  return 'Vas a publicar ' + n + (n === 1 ? ' cambio' : ' cambios') + ': ' + names.join(', ') + '.';
+  var out = 'Vas a publicar ' + n + (n === 1 ? ' cambio' : ' cambios') + ': ' + names.join(', ') + '.';
+  if (svcPublishBlocked.length) {
+    out += ' No se puede publicar todavía: ' + svcPublishBlocked.map(function (x) {
+      return '"' + (svcDraftValues(x.service).name || 'Sin nombre') + '" (' + x.errs[0] + ')';
+    }).join('; ') + ' — queda en borrador.';
+  }
+  return out;
 }
 var publishConfirmHandler = null;
 function openPublishConfirm() {
@@ -1357,14 +1414,22 @@ function doPublishAll() {
   var flushes = [];
   if (sheetOpen && editingBlockId) flushes.push(saveBlockNow());
   if (themeWorking && themeWorkingDiffers()) flushes.push(flushThemeNow());
+  if (!$('svc-editor').hidden && editingServiceId) flushes.push(ensureSvcDraft());
   Promise.all(flushes).then(function () {
     var targets = publishTargets();
     if (!targets.length) { toast('No hay cambios sin publicar'); return; }
     var snaps = targets.map(function (t) {
+      if (t.kind === 'service') {
+        var snap = snapshotService(t.service);
+        return { kind: 'service', id: t.service.id, live: snap.live, draft: snap.draft, fns: snap.fns, phs: snap.phs };
+      }
       var b = t.block;
       return { kind: t.kind, id: b.id, body: JSON.parse(JSON.stringify(b.body || {})), photo: b.photo_url || null, visible: b.visible };
     });
     var jobs = targets.map(function (t) {
+      if (t.kind === 'service') {
+        return publishServiceRow(t.service).then(function (r) { return { ok: r.ok, error: r.error }; });
+      }
       var b = t.block, upd;
       if (t.kind === 'theme') {
         upd = { body: themeBody(), draft_body: null, draft_photo_url: null, updated_at: new Date().toISOString() };
@@ -1386,24 +1451,42 @@ function doPublishAll() {
     });
     Promise.all(jobs).then(function (rs) {
       var failed = rs.filter(function (r) { return !r.ok; }).length;
-      if (failed) { toast('No se pudo publicar todo — revisa tu conexión'); updatePendingUI(); return; }
+      if (failed) {
+        var msg = rs.filter(function (r) { return !r.ok; })[0];
+        toast('No se pudo publicar todo — ' + (msg && msg.error ? friendlyError(msg.error).replace(/<[^>]+>/g, '') : 'revisa tu conexión'), { error: true });
+        updatePendingUI(); renderServices(); return;
+      }
       publishUndoStack.push({ at: Date.now(), snaps: snaps });
-      markSaved(); updatePendingUI(); renderPanel();
+      markSaved(); updatePendingUI(); renderPanel(); renderServices();
+      if (!$('svc-editor').hidden && editingServiceId) openServiceEditor(editingServiceId);
       if (currentView === 'contenido') renderContenido();
       if (currentView === 'tema') buildThemeUI();
       toast('✓ Publicado — la página se actualiza en ~1 min', { undo: undoLastPublish, seconds: 10, link: 'https://zamcarlist.com/' });
     });
   });
 }
+function restoreServiceSnap(snap) {
+  /* Devuelve un servicio publicado a su estado anterior (vivo + borrador
+     + funciones/fotos vivas). Devuelve Promise<boolean>. */
+  var id = snap.id;
+  var upd = {};
+  Object.keys(snap.live || {}).forEach(function (k) { upd[k] = snap.live[k]; });
+  Object.keys(snap.draft || {}).forEach(function (k) { upd[k] = snap.draft[k]; });
+  upd.updated_at = new Date().toISOString();
+  return sb.from('services').update(upd).eq('id', id).select('*').then(function (res) {
+    if (res.error || !res.data || !res.data[0]) return false;
+    for (var i = 0; i < services.length; i++) if (services[i].id === id) services[i] = res.data[0];
+    return replaceServiceChildren(id, snap.fns || [], snap.phs || []).then(function (r) { return r.ok; });
+  }).catch(function () { return false; });
+}
 function undoLastPublish() {
   var entry = publishUndoStack.pop();
   if (!entry) return;
   updatePendingUI();
-  if (entry.kind === 'service') {
-    unpublishService(entry.serviceId);
-    return;
-  }
-  var jobs = entry.snaps.map(function (s) {
+  var snaps = entry.snaps || [];
+  var svcSnaps = snaps.filter(function (s) { return s.kind === 'service'; });
+  var blkSnaps = snaps.filter(function (s) { return s.kind !== 'service'; });
+  var jobs = blkSnaps.map(function (s) {
     var upd = { body: s.body, photo_url: s.photo, visible: s.visible, draft_body: null, draft_photo_url: null, updated_at: new Date().toISOString() };
     return sb.from('page_blocks').update(upd).eq('id', s.id).select('*').then(function (res) {
       if (res.data && res.data[0]) {
@@ -1411,14 +1494,22 @@ function undoLastPublish() {
         if (i >= 0) blocks[i] = res.data[0];
         if (s.kind === 'theme') syncThemeRow(res.data[0]);
       }
-      return { ok: !res.error };
-    }).catch(function () { return { ok: false }; });
+      return { ok: !res.error, name: null };
+    }).catch(function () { return { ok: false, name: null }; });
   });
-  Promise.all(jobs).then(function () {
-    updatePendingUI(); renderPanel();
+  svcSnaps.forEach(function (s) {
+    jobs.push(restoreServiceSnap(s).then(function (ok) { return { ok: ok, name: (s.live && s.live.name) || 'servicio' }; }));
+  });
+  if (!jobs.length) return;
+  Promise.all(jobs).then(function (rs) {
+    var failed = rs.filter(function (r) { return !r.ok; }).length;
+    updatePendingUI(); renderPanel(); renderServices();
+    if (!$('svc-editor').hidden && editingServiceId) openServiceEditor(editingServiceId);
     if (currentView === 'contenido') renderContenido();
     if (currentView === 'tema') buildThemeUI();
-    toast('✓ Cambios deshechos');
+    if (failed) { toast('No se pudo deshacer todo — revisa tu conexión', { error: true }); return; }
+    var names = rs.map(function (r) { return r.name; }).filter(Boolean);
+    toast(names.length ? '✓ Se deshizo la publicación de ' + names.join(', ') + ' — volvió a como estaba' : '✓ Cambios deshechos');
   });
 }
 $('cmd-back').addEventListener('click', function () { if (sheetOpen) closeSheet(true); switchView('panel'); });
@@ -1995,7 +2086,7 @@ function loadAll() {
     if (!fnServiceId && services.length) fnServiceId = services[0].id;
     if (!phServiceId && services.length) phServiceId = services[0].id;
     renderPanel(); renderServices();
-    flushPendingDrafts();
+    flushPendingDrafts(); flushSvcDrafts();
     if (currentView === 'contenido') renderContenido();
   }).catch(function (err) {
     showSkeleton(false);
@@ -2014,14 +2105,15 @@ function showSkeleton(on) {
 function renderPanel() {
   $('panel-body').hidden = false;
   hideErr($('panel-error'));
-  var withDraft = blocks.filter(function (b) { return draftDiffers(b); }).length;
+  var withDraft = blocks.filter(function (b) { return draftDiffers(b); }).length +
+    services.filter(function (s) { return svcHasDraft(s); }).length;
   var hiddenN = blocks.filter(function (b) { return b.visible === false; }).length;
   $('kpi-services').textContent = services.length;
   $('kpi-blocks').textContent = blocks.length;
   $('kpi-drafts').textContent = withDraft;
   $('kpi-hidden').textContent = hiddenN;
   $('panel-services').innerHTML = services.length ? services.map(function (s) {
-    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9"><span><b>' + esc(s.name || 'Sin nombre') + '</b><br><span class="note">' + esc(s.brand || '') + ' · ' + ((functionsByService[s.id] || []).length) + ' funciones · ' + ((photosByService[s.id] || []).length) + ' fotos</span></span><span class="price">' + esc(svcPriceLabel(s)) + '</span></div>';
+    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9"><span><b>' + esc(svcDraftValues(s).name || 'Sin nombre') + '</b><br><span class="note">' + esc(svcDraftValues(s).brand || '') + ' · ' + svcDraftFns(s).length + ' funciones · ' + svcDraftPhs(s).length + ' fotos' + (svcHasDraft(s) ? ' · borrador sin publicar' : '') + '</span></span><span class="price">' + esc(svcPriceLabelDraft(s)) + '</span></div>';
   }).join('') : '<p class="note">No hay servicios todavía.</p>';
   var pub = blocks.length - withDraft;
   $('panel-blocks-note').textContent = blocks.length
@@ -2033,29 +2125,140 @@ function renderPanel() {
 }
 
 /* ================= SERVICIOS ================= */
+/* ---- borradores reales de servicio (columnas draft_*) ----
+   El formulario NUNCA escribe en las columnas vivas: solo en draft_*.
+   draft_updated_at es el marcador: NULL = sin borrador (se muestra lo
+   vivo), con fecha = hay borrador (se muestra el borrador). Publicar
+   copia draft_* -> vivo, limpia draft_* y reemplaza las funciones/fotos
+   vivas con las del borrador. Igual que page_blocks.draft_body. */
+var DRAFT_COLS = ['draft_name', 'draft_brand', 'draft_price_mxn', 'draft_short_description', 'draft_description', 'draft_active', 'draft_sort_order', 'draft_functions', 'draft_photos', 'draft_updated_at'];
+var LIVE_COLS = ['name', 'brand', 'price_mxn', 'short_description', 'description', 'sort_order', 'active'];
+function svcHasDraft(s) { return !!(s && s.draft_updated_at); }
+function svcDraftFns(s) {
+  if (!s) return [];
+  if (svcHasDraft(s) && s.draft_functions) {
+    try { var d = typeof s.draft_functions === 'string' ? JSON.parse(s.draft_functions) : s.draft_functions; return Array.isArray(d) ? d : []; } catch (e) { return []; }
+  }
+  return (functionsByService[s.id] || []).map(function (f) { return { name: f.name, sort_order: f.sort_order, note: f.note || null }; });
+}
+function svcDraftPhs(s) {
+  if (!s) return [];
+  if (svcHasDraft(s) && s.draft_photos) {
+    try { var d = typeof s.draft_photos === 'string' ? JSON.parse(s.draft_photos) : s.draft_photos; return Array.isArray(d) ? d : []; } catch (e) { return []; }
+  }
+  return (photosByService[s.id] || []).map(function (p) { return { storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order }; });
+}
+function svcDraftValues(s) {
+  /* Valores efectivos para el formulario: borrador si lo hay, si no lo vivo. */
+  var has = svcHasDraft(s);
+  var desc = (has && s.draft_description != null) ? s.draft_description : (s.description || '');
+  var ex = unpackServiceExtra(desc);
+  return {
+    name: (has && s.draft_name != null) ? s.draft_name : (s.name || ''),
+    brand: (has && s.draft_brand != null) ? s.draft_brand : (s.brand || ''),
+    price_mxn: (has && s.draft_price_mxn != null) ? s.draft_price_mxn : (s.price_mxn || 0),
+    short_description: (has && s.draft_short_description != null) ? s.draft_short_description : (s.short_description || ''),
+    description: packServiceExtra(ex.larga, ex),
+    larga: ex.larga, tag: ex.tag, note: ex.note, cta: ex.cta, ptype: ex.ptype,
+    active: (has && s.draft_active != null) ? s.draft_active : (s.active !== false),
+    sort_order: (has && s.draft_sort_order != null) ? s.draft_sort_order : (s.sort_order || 0)
+  };
+}
+function svcPriceLabelDraft(s) {
+  if (!s) return 'Sin precio';
+  var d = svcDraftValues(s);
+  if (d.ptype === 'revision' || !d.price_mxn) return 'Revisión';
+  return (d.ptype === 'desde' ? 'Desde ' : '') + money(d.price_mxn);
+}
+function svcDraftPayload(v) {
+  /* Lo que escribe el formulario: SOLO columnas draft_*. */
+  return {
+    draft_name: v.name,
+    draft_brand: v.brand,
+    draft_price_mxn: v.price_mxn,
+    draft_short_description: v.short_description,
+    draft_description: packServiceExtra(v.larga, { ptype: v.ptype, tag: v.tag, note: v.note, cta: v.cta }),
+    draft_active: v.active,
+    draft_sort_order: v.sort_order,
+    draft_functions: workingFns.map(function (f) { return { name: f.name, sort_order: f.sort_order, note: f.note || null }; }),
+    draft_photos: workingPhs.map(function (p) { return { storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order }; }),
+    draft_updated_at: new Date().toISOString()
+  };
+}
+function svcEditorDiffers() {
+  /* ¿El formulario tiene cambios sin guardar (vs borrador guardado o vivo)? */
+  if ($('svc-editor').hidden || !editingServiceId) return false;
+  var s = serviceById(editingServiceId); if (!s) return false;
+  var v = svcFormValues(), d = svcDraftValues(s);
+  if (v.name !== (d.name || '') || v.brand !== (d.brand || '') || v.price_mxn !== (d.price_mxn || 0) ||
+      v.short_description !== (d.short_description || '') || v.larga !== (d.larga || '') ||
+      v.tag !== (d.tag || '') || v.note !== (d.note || '') || v.cta !== (d.cta || '') ||
+      v.ptype !== (d.ptype || 'fijo') || v.active !== (d.active !== false) || v.sort_order !== (d.sort_order || 0)) return true;
+  var fns = svcDraftFns(s), phs = svcDraftPhs(s);
+  if (workingFns.length !== fns.length || workingPhs.length !== phs.length) return true;
+  for (var i = 0; i < workingFns.length; i++) if (workingFns[i].name !== fns[i].name || (workingFns[i].note || null) !== (fns[i].note || null)) return true;
+  for (var j = 0; j < workingPhs.length; j++) if (workingPhs[j].storage_path !== phs[j].storage_path) return true;
+  return false;
+}
+function validateServiceDraft(v, fns, phs) {
+  var errs = [];
+  if (!(phs && phs.length)) errs.push('Falta la foto principal.');
+  if (!v.name) errs.push('Falta el nombre del servicio.');
+  if (v.name.length > 40) errs.push('El nombre no puede pasar de 40 caracteres.');
+  if ((v.tag || '').length > 60) errs.push('La etiqueta no puede pasar de 60 caracteres.');
+  if (v.ptype !== 'revision' && !(v.price_mxn > 0)) errs.push('Escribe un precio mayor a 0, o elige Revisión.');
+  if (!v.short_description) errs.push('Falta la descripción corta.');
+  if ((v.short_description || '').length > 140) errs.push('La descripción corta no puede pasar de 140 caracteres.');
+  if (!fns || fns.length < 3) errs.push('Agrega al menos 3 funciones (llevas ' + (fns ? fns.length : 0) + ').');
+  if (fns && fns.length > 12) errs.push('Máximo 12 funciones.');
+  return errs;
+}
+function slugifyServiceName(name) {
+  var s = String(name || 'servicio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return s || 'servicio';
+}
+function nextServiceSlug(name) {
+  var base = slugifyServiceName(name), slug = base, n = 2, taken = {};
+  services.forEach(function (s) { taken[s.slug] = true; });
+  while (taken[slug]) { slug = base + '-' + n; n++; }
+  return slug;
+}
+function snapshotService(s) {
+  var live = {}, draft = {};
+  LIVE_COLS.forEach(function (k) { live[k] = s[k]; });
+  DRAFT_COLS.forEach(function (k) { draft[k] = s[k]; });
+  return {
+    live: live, draft: draft,
+    fns: (functionsByService[s.id] || []).map(function (f) { return { name: f.name, sort_order: f.sort_order, note: f.note || null }; }),
+    phs: (photosByService[s.id] || []).map(function (p) { return { storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order }; })
+  };
+}
 function serviceById(id) { for (var i = 0; i < services.length; i++) if (services[i].id === id) return services[i]; return null; }
-function coverFor(id) { var ph = photosByService[id] || []; return ph.length ? photoUrl(ph[0].storage_path) : ''; }
+function coverFor(id) { var s = serviceById(id); var phs = s ? svcDraftPhs(s) : []; return phs.length ? photoUrl(phs[0].storage_path) : ''; }
 
 function renderServices() {
   hideErr($('svc-error'));
   $('svc-list').innerHTML = '';
   $('svc-editor').hidden = true;
   $('svc-add-btn').hidden = false;
+  updateCmdbar();
   if (!services.length) { $('svc-list').innerHTML = '<div class="card"><p class="note" style="margin:0">No hay servicios todavía.</p></div>'; return; }
   services.forEach(function (s) {
     var card = document.createElement('div');
     card.className = 'card';
     card.style.padding = '14px';
     var cover = coverFor(s.id);
-    var isDraft = s.active === false;
+    var d = svcDraftValues(s);
+    var hasSvcDraft = svcHasDraft(s);
+    var badge = s.active === false ? '<span class="pill borrador">Borrador</span>' : (hasSvcDraft ? '<span class="pill borrador">Modificado</span>' : '<span class="pill pub">Publicado</span>');
     var head = document.createElement('button');
     head.type = 'button'; head.className = 'rowitem'; head.style.border = '0'; head.style.padding = '0'; head.style.marginBottom = '10px';
     head.innerHTML =
       (cover ? '<img class="thumb" src="' + esc(cover) + '" alt="">' : '<span class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:24px">✦</span>') +
-      '<span class="body"><h3>' + esc(s.name || 'Sin nombre') + '</h3>' +
-      '<p>' + esc(s.brand || '') + ' · ' + ((functionsByService[s.id] || []).length) + ' funciones · ' + ((photosByService[s.id] || []).length) + ' fotos</p>' +
-      '<span class="meta"><span class="price">' + esc(svcPriceLabel(s)) + '</span>' +
-      (isDraft ? '<span class="pill borrador">Borrador</span>' : '<span class="pill pub">Publicado</span>') + '</span></span>' +
+      '<span class="body"><h3>' + esc(d.name || 'Sin nombre') + '</h3>' +
+      '<p>' + esc(d.brand || '') + ' · ' + svcDraftFns(s).length + ' funciones · ' + svcDraftPhs(s).length + ' fotos</p>' +
+      '<span class="meta"><span class="price">' + esc(svcPriceLabelDraft(s)) + '</span>' +
+      badge + '</span></span>' +
       '<span aria-hidden="true">›</span>';
     head.addEventListener('click', function () { openServiceEditor(s.id); });
     card.appendChild(head);
@@ -2065,7 +2268,7 @@ function renderServices() {
     ed.type = 'button'; ed.className = 'btn btn-ghost btn-sm'; ed.textContent = 'Editar';
     ed.addEventListener('click', function () { openServiceEditor(s.id); });
     row.appendChild(ed);
-    if (isDraft) {
+    if (hasSvcDraft) {
       var pub = document.createElement('button');
       pub.type = 'button'; pub.className = 'btn btn-primary btn-sm'; pub.textContent = 'Publicar';
       pub.addEventListener('click', function () { publishService(s.id); });
@@ -2083,35 +2286,42 @@ function openServiceEditor(id) {
   svcMode = id ? 'edit' : 'create';
   editingServiceId = id || null; fnServiceId = id || null; phServiceId = id || null;
   stagingFns = []; stagingPhs = [];
+  workingFns = []; workingPhs = [];
   $('svc-list').innerHTML = '';
   $('svc-add-btn').hidden = true;
   $('svc-editor').hidden = false;
   hideErr($('editor-error')); hideErr($('svc-photo-error'));
   if (id) {
     var s = serviceById(id); if (!s) return;
-    var ex = unpackServiceExtra(s.description || '');
-    $('ed-title').textContent = 'Editar: ' + (s.name || 'Servicio');
+    /* El formulario muestra el BORRADOR si lo hay; si no, lo publicado. */
+    var d = svcDraftValues(s);
+    workingFns = svcDraftFns(s);
+    workingPhs = svcDraftPhs(s);
+    $('ed-title').textContent = 'Editar: ' + (d.name || 'Servicio');
     if (s.active === false) {
       $('ed-state-note').textContent = 'Borrador — no se ve en la página hasta que lo publiques.';
       $('ed-state-note').className = 'note';
-    } else {
-      $('ed-state-note').textContent = 'Los cambios en un servicio publicado se ven de inmediato en la página.';
+    } else if (svcHasDraft(s)) {
+      $('ed-state-note').textContent = 'Tienes cambios sin publicar en este servicio. Se guardan como borrador; usa Publicar en la barra de arriba para que se vean en la página.';
       $('ed-state-note').className = 'callout';
+    } else {
+      $('ed-state-note').textContent = 'Los cambios se guardan solos como borrador. Para que se vean en la página, usa Publicar en la barra de arriba.';
+      $('ed-state-note').className = 'note';
     }
-    $('ed-name').value = s.name || '';
-    $('ed-brand').value = s.brand || 'VAG';
-    $('ed-tag').value = ex.tag || '';
-    setSvcPriceType(ex.ptype);
-    $('ed-price').value = s.price_mxn != null && s.price_mxn > 0 ? s.price_mxn : '';
-    $('ed-short').value = s.short_description || '';
-    $('ed-desc').value = ex.larga || '';
-    $('ed-note').value = ex.note || '';
-    $('ed-cta').value = ex.cta || '';
-    $('ed-order').value = s.sort_order != null ? s.sort_order : '';
-    $('ed-active').checked = s.active !== false;
+    $('ed-name').value = d.name || '';
+    $('ed-brand').value = d.brand || 'VAG';
+    $('ed-tag').value = d.tag || '';
+    setSvcPriceType(d.ptype || 'fijo');
+    $('ed-price').value = d.price_mxn != null && d.price_mxn > 0 ? d.price_mxn : '';
+    $('ed-short').value = d.short_description || '';
+    $('ed-desc').value = d.larga || '';
+    $('ed-note').value = d.note || '';
+    $('ed-cta').value = d.cta || '';
+    $('ed-order').value = d.sort_order != null ? d.sort_order : '';
+    $('ed-active').checked = d.active !== false;
     $('ed-delete').hidden = false;
     $('ed-duplicate').hidden = false;
-    $('ed-save-draft').textContent = s.active === false ? 'Guardar borrador' : 'Guardar cambios';
+    $('ed-discard').hidden = !svcHasDraft(s);
   } else {
     $('ed-title').textContent = 'Agregar servicio';
     $('ed-state-note').textContent = 'Nuevo servicio — nace como borrador. Se publica solo cuando tú lo publiques.';
@@ -2123,9 +2333,10 @@ function openServiceEditor(id) {
     $('ed-active').checked = true;
     $('ed-delete').hidden = true;
     $('ed-duplicate').hidden = true;
-    $('ed-save-draft').textContent = 'Guardar borrador';
+    $('ed-discard').hidden = true;
   }
   renderFunctions(); renderPhotos(); buildSvcPhotoLib(); updateServicePreview(); updateCounters();
+  updateCmdbar();
   window.scrollTo(0, 0);
 }
 function updateCounters() {
@@ -2174,22 +2385,7 @@ function svcPayload(v, activeOverride) {
     active: activeOverride !== undefined ? activeOverride : v.active
   };
 }
-function svcFormErrors(v, forPublish) {
-  var errs = [];
-  if (!forPublish) return errs;
-  var photos = svcMode === 'create' ? stagingPhs : (photosByService[editingServiceId] || []);
-  if (!photos.length) errs.push('Falta la foto principal.');
-  if (!v.name) errs.push('Falta el nombre del servicio.');
-  if (v.name.length > 40) errs.push('El nombre no puede pasar de 40 caracteres.');
-  if (v.tag.length > 60) errs.push('La etiqueta no puede pasar de 60 caracteres.');
-  if (v.ptype !== 'revision' && !(v.price_mxn > 0)) errs.push('Escribe un precio mayor a 0, o elige Revisión.');
-  if (!v.short_description) errs.push('Falta la descripción corta.');
-  if (v.short_description.length > 140) errs.push('La descripción corta no puede pasar de 140 caracteres.');
-  var fns = svcMode === 'create' ? stagingFns : (functionsByService[editingServiceId] || []);
-  if (fns.length < 3) errs.push('Agrega al menos 3 funciones (llevas ' + fns.length + ').');
-  if (fns.length > 12) errs.push('Máximo 12 funciones.');
-  return errs;
-}
+/* ---- inserción de funciones/fotos hijas (crear / duplicar / restaurar) ---- */
 function insertServiceChildren(serviceId, fns, phs) {
   var jobs = [];
   (fns || []).forEach(function (f, idx) {
@@ -2210,8 +2406,12 @@ function insertServiceChildren(serviceId, fns, phs) {
     });
   });
 }
-/* Crea el borrador (o actualiza el servicio) sin exigir nada: nunca se pierde trabajo. */
-function ensureSvcDraft() {
+/* El formulario escribe SOLO en draft_* (borrador). Nada toca lo vivo.
+   opts.loud = true: avisa con mensaje cuando falla (botón explícito);
+   el guardado automático solo muestra el error en el formulario y en la
+   barra, para no molestar a cada tecla. */
+function ensureSvcDraft(opts) {
+  var loud = !!(opts && opts.loud);
   hideErr($('editor-error'));
   var v = svcFormValues();
   if (svcMode === 'create' && !v.name && !v.price_mxn) return Promise.resolve(null);
@@ -2219,34 +2419,152 @@ function ensureSvcDraft() {
     var maxOrder = services.length ? Math.max.apply(null, services.map(function (s) { return s.sort_order || 0; })) : 0;
     var payload = svcPayload(v, false);
     payload.sort_order = maxOrder + 10;
+    payload.slug = nextServiceSlug(v.name);
+    /* Las funciones/fotos de la creación viven en el borrador (JSONB);
+       las filas hijas vivas se crean solo al publicar. */
+    workingFns = stagingFns.map(function (n, i) { return { name: n, sort_order: (i + 1) * 10, note: null }; });
+    workingPhs = stagingPhs.map(function (u, i) { return { storage_path: u, alt_text: '', sort_order: (i + 1) * 10 }; });
+    var draft0 = svcDraftPayload(v);
+    Object.keys(draft0).forEach(function (k) { payload[k] = draft0[k]; });
     return sb.from('services').insert(payload).select('*').then(function (res) {
-      if (res.error) { showErr($('editor-error'), friendlyError(res.error)); return null; }
+      if (res.error) { svcDraftSaveFailed(res.error, null, loud); return null; }
       var row = res.data && res.data[0];
       if (!row) return null;
       services.push(row);
       editingServiceId = row.id; fnServiceId = row.id; phServiceId = row.id;
       functionsByService[row.id] = []; photosByService[row.id] = [];
       svcMode = 'edit';
-      var fns = stagingFns.slice(), phs = stagingPhs.slice();
       stagingFns = []; stagingPhs = [];
-      return insertServiceChildren(row.id, fns, phs).then(function () {
-        $('ed-title').textContent = 'Editar: ' + (row.name || 'Servicio');
-        $('ed-delete').hidden = false;
-        $('ed-duplicate').hidden = false;
-        $('ed-state-note').textContent = 'Borrador — no se ve en la página hasta que lo publiques.';
-        renderFunctions(); renderPhotos(); buildSvcPhotoLib(); updateServicePreview(); renderPanel();
-        return row;
-      });
-    }).catch(function (err) { showErr($('editor-error'), friendlyError(err)); return null; });
+      $('ed-title').textContent = 'Editar: ' + (row.name || 'Servicio');
+      $('ed-delete').hidden = false;
+      $('ed-duplicate').hidden = false;
+      $('ed-discard').hidden = true;
+      $('ed-state-note').textContent = 'Borrador — no se ve en la página hasta que lo publiques.';
+      renderFunctions(); renderPhotos(); buildSvcPhotoLib(); updateServicePreview(); renderPanel();
+      return row;
+    }).catch(function (err) { svcDraftSaveFailed(err, null, loud); return null; });
   }
-  return sb.from('services').update(svcPayload(v)).eq('id', editingServiceId).select('*').then(function (res) {
-    if (res.error) { showErr($('editor-error'), friendlyError(res.error)); return null; }
+  var draft = svcDraftPayload(v);
+  return sb.from('services').update(draft).eq('id', editingServiceId).select('*').then(function (res) {
+    if (res.error) { svcDraftSaveFailed(res.error, draft, loud); return null; }
     if (res.data && res.data[0]) {
       for (var i = 0; i < services.length; i++) if (services[i].id === editingServiceId) services[i] = res.data[0];
     }
+    $('ed-discard').hidden = false;
     renderPanel();
     return res.data && res.data[0];
-  }).catch(function (err) { showErr($('editor-error'), friendlyError(err)); return null; });
+  }).catch(function (err) { svcDraftSaveFailed(err, draft, loud); return null; });
+}
+function svcDraftSaveFailed(err, draft, loud) {
+  /* Nada en silencio: el error se ve en el formulario Y en la barra. */
+  showErr($('editor-error'), friendlyError(err));
+  setSaveState(isOfflineError(err) ? 'offline' : 'error');
+  if (isOfflineError(err) && draft && editingServiceId) stashSvcDraft(editingServiceId, draft);
+  if (loud) toast(friendlyError(err).replace(/<[^>]+>/g, ''), { error: true });
+}
+function replaceServiceChildren(id, fns, phs) {
+  /* Reemplaza las funciones/fotos VIVAS con las del borrador. */
+  function del(table) { return sb.from(table).delete().eq('service_id', id).then(function (r) { return r.error || null; }); }
+  return Promise.all([del('service_functions'), del('service_photos')]).then(function (delErrs) {
+    if (delErrs[0] || delErrs[1]) return { ok: false, error: delErrs[0] || delErrs[1] };
+    var ins = [];
+    (fns || []).forEach(function (f, idx) { ins.push(sb.from('service_functions').insert({ service_id: id, name: f.name, sort_order: f.sort_order || (idx + 1) * 10, note: f.note || null }).select('*')); });
+    (phs || []).forEach(function (p, idx) { ins.push(sb.from('service_photos').insert({ service_id: id, storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order || (idx + 1) * 10 }).select('*')); });
+    return Promise.all(ins).then(function (rs) {
+      var err = null, newFns = [], newPhs = [];
+      rs.forEach(function (r) {
+        if (r.error) err = err || r.error;
+        else if (r.data && r.data[0]) { var d = r.data[0]; if (d.storage_path !== undefined) newPhs.push(d); else newFns.push(d); }
+      });
+      if (err) return { ok: false, error: err };
+      functionsByService[id] = newFns; photosByService[id] = newPhs;
+      return { ok: true };
+    });
+  }).catch(function (err) { return { ok: false, error: err }; });
+}
+function publishServiceRow(s) {
+  /* Copia draft_* -> vivo, limpia el borrador y reemplaza las hijas.
+     Devuelve {ok, error, snap}. NO valida: quien llama ya validó. */
+  var snap = snapshotService(s);
+  var v = svcDraftValues(s), fns = svcDraftFns(s), phs = svcDraftPhs(s);
+  var live = { name: v.name, brand: v.brand, price_mxn: v.price_mxn, short_description: v.short_description, description: v.description, sort_order: v.sort_order, active: v.active, updated_at: new Date().toISOString() };
+  DRAFT_COLS.forEach(function (k) { live[k] = null; });
+  return sb.from('services').update(live).eq('id', s.id).select('*').then(function (res) {
+    if (res.error) return { ok: false, error: res.error, snap: snap };
+    if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === s.id) services[i] = res.data[0]; }
+    return replaceServiceChildren(s.id, fns, phs).then(function (r) {
+      if (!r.ok) return { ok: false, error: r.error, snap: snap };
+      return { ok: true, snap: snap };
+    });
+  }).catch(function (err) { return { ok: false, error: err, snap: snap }; });
+}
+function doPublishService(id) {
+  /* Publica UN servicio (desde su tarjeta o desde su editor): primero
+     guarda el borrador si el editor está abierto, valida, y publica. */
+  var s = serviceById(id); if (!s) return Promise.resolve(false);
+  var flush = (editingServiceId === id && !$('svc-editor').hidden) ? ensureSvcDraft({ loud: true }) : Promise.resolve(s);
+  return flush.then(function () {
+    s = serviceById(id); if (!s) return false;
+    if (editingServiceId === id && !$('svc-editor').hidden && svcEditorDiffers()) {
+      toast('No se pudo guardar el borrador — revisa tu conexión', { error: true });
+      return false;
+    }
+    if (!svcHasDraft(s)) { toast('No hay cambios que publicar en este servicio'); return false; }
+    var v = svcDraftValues(s), fns = svcDraftFns(s), phs = svcDraftPhs(s);
+    var errs = validateServiceDraft(v, fns, phs);
+    if (errs.length) {
+      showErr($('svc-editor').hidden ? $('svc-error') : $('editor-error'), '<b>Para publicar falta:</b><br>· ' + errs.join('<br>· '));
+      toast('No se pudo publicar: falta completar el servicio', { error: true });
+      return false;
+    }
+    return publishServiceRow(s).then(function (r) {
+      if (!r.ok) {
+        showErr($('svc-editor').hidden ? $('svc-error') : $('editor-error'), friendlyError(r.error));
+        toast('No se pudo publicar — revisa tu conexión', { error: true });
+        return false;
+      }
+      publishUndoStack.push({ at: Date.now(), snaps: [{ kind: 'service', id: id, live: r.snap.live, draft: r.snap.draft, fns: r.snap.fns, phs: r.snap.phs }] });
+      markSaved(); updatePendingUI(); renderPanel(); renderServices();
+      if (!$('svc-editor').hidden && editingServiceId === id) openServiceEditor(id);
+      if (v.active) toast('✓ Servicio publicado — ya se ve en la página', { undo: undoLastPublish, seconds: 10 });
+      else toast('✓ Cambios guardados — el servicio sigue oculto porque "Visible" está apagado');
+      return true;
+    });
+  });
+}
+function discardServiceDraft(id) {
+  var s = serviceById(id); if (!s || !svcHasDraft(s)) return;
+  if (!confirm('¿Descartar los cambios sin publicar de "' + (svcDraftValues(s).name || 'Sin nombre') + '"? Volverá a como está publicado.')) return;
+  var clear = {};
+  DRAFT_COLS.forEach(function (k) { clear[k] = null; });
+  sb.from('services').update(clear).eq('id', id).select('*').then(function (res) {
+    if (res.error) { showErr($('editor-error'), friendlyError(res.error)); toast('No se pudo descartar el borrador', { error: true }); return; }
+    if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === id) services[i] = res.data[0]; }
+    clearSvcDraft(id);
+    openServiceEditor(id);
+    markSaved(); updatePendingUI(); renderPanel();
+    toast('✓ Borrador descartado — volvió a lo publicado');
+  });
+}
+/* ---- borradores de servicio sin conexión: se guardan en este dispositivo ---- */
+function loadSvcDrafts() { try { return JSON.parse(localStorage.getItem(SVC_DRAFT_KEY) || '{}'); } catch (e) { return {}; } }
+function saveSvcDrafts(p) { try { localStorage.setItem(SVC_DRAFT_KEY, JSON.stringify(p)); } catch (e) {} }
+function stashSvcDraft(id, draft) { var p = loadSvcDrafts(); p[id] = { draft: draft, at: Date.now() }; saveSvcDrafts(p); }
+function clearSvcDraft(id) { var p = loadSvcDrafts(); if (p[id]) { delete p[id]; saveSvcDrafts(p); } }
+function flushSvcDrafts() {
+  var p = loadSvcDrafts();
+  var ids = Object.keys(p);
+  if (!ids.length || !sb) return;
+  ids.forEach(function (id) {
+    var s = serviceById(id);
+    if (!s) { clearSvcDraft(id); return; }
+    sb.from('services').update(p[id].draft).eq('id', id).select('*').then(function (res) {
+      if (res.error) return;
+      if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === id) services[i] = res.data[0]; }
+      clearSvcDraft(id); updatePendingUI(); renderPanel();
+      if (!$('svc-editor').hidden && editingServiceId === id) openServiceEditor(id);
+    });
+  });
 }
 var scheduleSvcAutosave = debounce(function () {
   if ($('svc-editor').hidden) return;
@@ -2254,67 +2572,31 @@ var scheduleSvcAutosave = debounce(function () {
 }, 1200);
 function updateServicePreview() {
   var v = svcFormValues();
-  var cover = svcMode === 'create' ? (stagingPhs[0] || '') : coverFor(editingServiceId);
+  var cover = svcMode === 'create' ? (stagingPhs[0] || '') : ((workingPhs[0] && workingPhs[0].storage_path) || '');
   var img = $('ed-pv-photo');
   if (cover) { img.src = photoUrl(cover); img.style.display = ''; } else img.style.display = 'none';
   $('ed-pv-name').textContent = v.name || 'Sin nombre';
   $('ed-pv-tag').textContent = v.tag || '';
   $('ed-pv-price').textContent = v.ptype === 'revision' ? 'Revisión — sin precio fijo' : ((v.ptype === 'desde' ? 'Desde ' : '') + (v.price_mxn > 0 ? money(v.price_mxn) : 'Sin precio'));
   $('ed-pv-short').textContent = v.short_description || '';
-  var fns = svcMode === 'create' ? stagingFns.slice() : (functionsByService[editingServiceId] || []).map(function (f) { return f.name; });
+  var fns = svcMode === 'create' ? stagingFns.slice() : workingFns.map(function (f) { return f.name; });
   $('ed-pv-fns').textContent = fns.length ? fns.length + (fns.length === 1 ? ' función: ' : ' funciones: ') + fns.slice(0, 3).join(' · ') + (fns.length > 3 ? '…' : '') : '';
   $('ed-pv-note').textContent = v.note || '';
   $('ed-pv-cta').textContent = v.cta || 'Agendar';
   var fc = $('ed-fn-count');
   if (fc) fc.textContent = fns.length + (fns.length === 1 ? ' función' : ' funciones');
 }
-function publishServiceForm() {
-  hideErr($('editor-error'));
-  var v = svcFormValues();
-  var errs = svcFormErrors(v, true);
-  if (errs.length) { showErr($('editor-error'), '<b>Para publicar falta:</b><br>· ' + errs.join('<br>· ')); return; }
-  var label = v.ptype === 'revision' ? 'Revisión (sin precio)' : (v.ptype === 'desde' ? 'Desde ' + money(v.price_mxn) : money(v.price_mxn));
-  var nFns = svcMode === 'create' ? stagingFns.length : (functionsByService[editingServiceId] || []).length;
-  $('publish-summary').textContent = 'Vas a publicar el servicio "' + (v.name || 'Sin nombre') + '" — ' + label + ', ' + nFns + ' funciones. Se verá en la página y en el catálogo.';
-  $('publish-backdrop').hidden = false; $('publish-modal').hidden = false;
-  publishConfirmHandler = function () {
-    closePublishConfirm();
-    ensureSvcDraft().then(function (row) {
-      if (!row) row = serviceById(editingServiceId);
-      if (!row) return;
-      var active = $('ed-active').checked;
-      sb.from('services').update({ active: active }).eq('id', row.id).select('*').then(function (res) {
-        if (res.error) { showErr($('editor-error'), friendlyError(res.error)); return; }
-        if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === row.id) services[i] = res.data[0]; }
-        publishUndoStack.push({ kind: 'service', at: Date.now(), serviceId: row.id, prevActive: false });
-        markSaved(); updatePendingUI(); renderPanel();
-        if (active) toast('✓ Servicio publicado', { undo: function () { unpublishService(row.id); }, seconds: 10 });
-        else toast('✓ Guardado como borrador — sigue oculto porque "Visible" está apagado');
-        renderServices();
-      });
-    });
-  };
-}
 function publishService(id) {
+  /* Publicar desde la tarjeta del servicio: la MISMA confirmación. */
   var s = serviceById(id); if (!s) return;
-  $('publish-summary').textContent = 'Vas a publicar el servicio "' + (s.name || 'Sin nombre') + '" — ' + svcPriceLabel(s) + '. Se verá en la página y en el catálogo.';
+  if (!svcHasDraft(s)) { toast('No hay cambios que publicar en este servicio'); return; }
+  var d = svcDraftValues(s);
+  $('publish-summary').textContent = 'Vas a publicar el servicio "' + (d.name || 'Sin nombre') + '" — ' + svcPriceLabelDraft(s) + ', ' + svcDraftFns(s).length + ' funciones. Se verá en la página y en el catálogo.';
   $('publish-backdrop').hidden = false; $('publish-modal').hidden = false;
   publishConfirmHandler = function () {
     closePublishConfirm();
-    sb.from('services').update({ active: true }).eq('id', id).select('*').then(function (res) {
-      if (res.error) { showErr($('svc-error'), friendlyError(res.error)); return; }
-      if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === id) services[i] = res.data[0]; }
-      publishUndoStack.push({ kind: 'service', at: Date.now(), serviceId: id, prevActive: false });
-      markSaved(); updatePendingUI(); renderPanel(); renderServices();
-      toast('✓ Servicio publicado', { undo: function () { unpublishService(id); }, seconds: 10 });
-    });
+    doPublishService(id);
   };
-}
-function unpublishService(id) {
-  sb.from('services').update({ active: false }).eq('id', id).select('*').then(function (res) {
-    if (res.data && res.data[0]) { for (var i = 0; i < services.length; i++) if (services[i].id === id) services[i] = res.data[0]; }
-    renderPanel(); renderServices(); toast('✓ Publicación deshecha');
-  });
 }
 function deleteService(id) {
   var s = serviceById(id); if (!s) return;
@@ -2339,7 +2621,8 @@ function deleteService(id) {
 }
 function restoreService(snap) {
   var s = snap.service;
-  var payload = { name: s.name, brand: s.brand, price_mxn: s.price_mxn, short_description: s.short_description, description: s.description, sort_order: s.sort_order, active: s.active };
+  var payload = { name: s.name, brand: s.brand, price_mxn: s.price_mxn, short_description: s.short_description, description: s.description, sort_order: s.sort_order, active: s.active, slug: s.slug || nextServiceSlug(s.name) };
+  DRAFT_COLS.forEach(function (k) { payload[k] = s[k] != null ? s[k] : null; });
   sb.from('services').insert(payload).select('*').then(function (res) {
     if (res.error || !res.data || !res.data[0]) { toast('No se pudo deshacer'); return; }
     var row = res.data[0];
@@ -2353,14 +2636,22 @@ function restoreService(snap) {
 function duplicateService(id) {
   var s = serviceById(id); if (!s) return;
   var maxOrder = services.length ? Math.max.apply(null, services.map(function (x) { return x.sort_order || 0; })) : 0;
-  var payload = { name: (s.name || 'Servicio') + ' (copia)', brand: s.brand, price_mxn: s.price_mxn, short_description: s.short_description, description: s.description, sort_order: maxOrder + 10, active: false };
+  /* La copia hereda los valores efectivos (borrador si lo hay) como su
+     propio borrador, y nace oculta. */
+  var d = svcDraftValues(s);
+  var payload = { name: (d.name || 'Servicio') + ' (copia)', brand: d.brand, price_mxn: d.price_mxn, short_description: d.short_description, description: d.description, sort_order: maxOrder + 10, active: false, slug: nextServiceSlug((d.name || 'Servicio') + ' (copia)') };
+  payload.draft_name = payload.name; payload.draft_brand = d.brand; payload.draft_price_mxn = d.price_mxn;
+  payload.draft_short_description = d.short_description; payload.draft_description = d.description;
+  payload.draft_active = false; payload.draft_sort_order = maxOrder + 10;
+  payload.draft_updated_at = new Date().toISOString();
+  var fns = svcDraftFns(s);
+  var phs = svcDraftPhs(s);
+  payload.draft_functions = fns; payload.draft_photos = phs;
   sb.from('services').insert(payload).select('*').then(function (res) {
     if (res.error) { showErr($('editor-error'), friendlyError(res.error)); return; }
     var row = res.data && res.data[0]; if (!row) return;
     services.push(row);
     functionsByService[row.id] = []; photosByService[row.id] = [];
-    var fns = (functionsByService[id] || []).map(function (f) { return { name: f.name, sort_order: f.sort_order, note: f.note || null }; });
-    var phs = (photosByService[id] || []).map(function (p) { return { storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order }; });
     insertServiceChildren(row.id, fns, phs).then(function () {
       renderPanel();
       toast('✓ Copia creada como borrador');
@@ -2370,10 +2661,7 @@ function duplicateService(id) {
 }
 $('svc-back').addEventListener('click', function () { renderServices(); renderPanel(); window.scrollTo(0, 0); });
 $('svc-add-btn').addEventListener('click', function () { openServiceEditor(null); });
-$('ed-save-draft').addEventListener('click', function () {
-  ensureSvcDraft().then(function (row) { if (row) { markSaved(); toast('✓ Borrador guardado'); } });
-});
-$('ed-publish').addEventListener('click', function () { publishServiceForm(); });
+$('ed-discard').addEventListener('click', function () { if (editingServiceId) discardServiceDraft(editingServiceId); });
 $('ed-delete').addEventListener('click', function () { if (editingServiceId) deleteService(editingServiceId); });
 $('ed-duplicate').addEventListener('click', function () { if (editingServiceId) duplicateService(editingServiceId); });
 document.querySelectorAll('#ed-price-type button').forEach(function (b) {
@@ -2405,7 +2693,9 @@ $('svc-photo-file').addEventListener('change', function () {
 function renderFunctions() {
   var list = $('fn-list'); list.innerHTML = '';
   var isCreate = svcMode === 'create';
-  var items = isCreate ? stagingFns : (functionsByService[fnServiceId] || []);
+  /* En edición, la lista es la copia de trabajo (borrador): nada toca la
+     tabla viva hasta publicar. En creación, stagingFns. */
+  var items = isCreate ? stagingFns : workingFns;
   if (!items.length) list.innerHTML = '<p class="note">Sin funciones todavía.</p>';
   items.forEach(function (f, idx) {
     var name = isCreate ? f : (f.name || '');
@@ -2423,10 +2713,8 @@ function renderFunctions() {
       if (nuevo == null) return;
       nuevo = nuevo.trim(); if (!nuevo || nuevo.length > 60) return;
       if (isCreate) { stagingFns[idx] = nuevo; renderFunctions(); return; }
-      sb.from('service_functions').update({ name: nuevo }).eq('id', f.id).select('*').then(function (res) {
-        if (res.error) { alert('No se pudo guardar.'); return; }
-        f.name = nuevo; renderFunctions(); renderPanel(); updateServicePreview();
-      });
+      workingFns[idx].name = nuevo;
+      renderFunctions(); scheduleSvcAutosave();
     });
     del.addEventListener('click', function () {
       if (!confirm('¿Eliminar la función "' + name + '"?')) return;
@@ -2436,21 +2724,9 @@ function renderFunctions() {
         toast('✓ Función eliminada', { undo: function () { stagingFns.splice(idx, 0, removedFn); renderFunctions(); }, seconds: 10 });
         return;
       }
-      var snapFn = { name: f.name, sort_order: f.sort_order, note: f.note || null };
-      sb.from('service_functions').delete().eq('id', f.id).then(function (res) {
-        if (res.error) { alert('No se pudo eliminar.'); return; }
-        functionsByService[fnServiceId] = (functionsByService[fnServiceId] || []).filter(function (x) { return x.id !== f.id; });
-        renderFunctions(); renderPanel(); updateServicePreview();
-        toast('✓ Función eliminada', { undo: function () {
-          sb.from('service_functions').insert({ service_id: fnServiceId, name: snapFn.name, sort_order: snapFn.sort_order, note: snapFn.note }).select('*').then(function (r2) {
-            if (r2.error || !r2.data || !r2.data[0]) { toast('No se pudo deshacer'); return; }
-            var arr = functionsByService[fnServiceId] || [];
-            arr.push(r2.data[0]);
-            arr.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
-            renderFunctions(); renderPanel(); updateServicePreview(); toast('✓ Función recuperada');
-          });
-        }, seconds: 10 });
-      });
+      var removed = workingFns.splice(idx, 1)[0];
+      renderFunctions(); scheduleSvcAutosave();
+      toast('✓ Función eliminada', { undo: function () { workingFns.splice(idx, 0, removed); renderFunctions(); scheduleSvcAutosave(); }, seconds: 10 });
     });
     row.appendChild(span); row.appendChild(up); row.appendChild(dn); row.appendChild(ed); row.appendChild(del);
     list.appendChild(row);
@@ -2464,24 +2740,13 @@ function moveFnItem(idx, dir) {
     var tmp = stagingFns[idx]; stagingFns[idx] = stagingFns[j]; stagingFns[j] = tmp;
     renderFunctions(); return;
   }
-  var fns = functionsByService[fnServiceId] || [];
-  var f = fns[idx]; if (!f) return;
-  moveFn(f, dir);
-}
-function moveFn(f, dir) {
-  var fns = functionsByService[fnServiceId] || [];
-  var i = fns.indexOf(f); var j = i + dir;
-  if (i < 0 || j < 0 || j >= fns.length) return;
-  var a = fns[i], b = fns[j];
-  var sa = a.sort_order, sbv = b.sort_order;
-  Promise.all([
-    sb.from('service_functions').update({ sort_order: sbv }).eq('id', a.id),
-    sb.from('service_functions').update({ sort_order: sa }).eq('id', b.id)
-  ]).then(function () {
-    a.sort_order = sbv; b.sort_order = sa;
-    fns.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
-    renderFunctions();
-  });
+  /* En edición el orden es parte del borrador: se reordena en la copia
+     de trabajo y el guardado automático lo escribe en draft_functions. */
+  var k = idx + dir;
+  if (k < 0 || k >= workingFns.length) return;
+  var t = workingFns[idx]; workingFns[idx] = workingFns[k]; workingFns[k] = t;
+  workingFns.forEach(function (f, i) { f.sort_order = (i + 1) * 10; });
+  renderFunctions(); scheduleSvcAutosave();
 }
 $('fn-add').addEventListener('submit', function (ev) {
   ev.preventDefault();
@@ -2494,22 +2759,20 @@ $('fn-add').addEventListener('submit', function (ev) {
     renderFunctions();
     return;
   }
-  var fns = functionsByService[fnServiceId] || [];
+  var fns = workingFns;
   if (fns.length >= 12) { alert('Máximo 12 funciones.'); return; }
   var next = fns.length ? Math.max.apply(null, fns.map(function (f) { return f.sort_order || 0; })) + 10 : 10;
-  sb.from('service_functions').insert({ service_id: fnServiceId, name: name, sort_order: next }).select('*').then(function (res) {
-    if (res.error) { alert('No se pudo agregar la función.'); return; }
-    if (res.data && res.data[0]) fns.push(res.data[0]);
-    $('fn-new').value = '';
-    renderFunctions(); renderPanel(); updateServicePreview();
-  });
+  fns.push({ name: name, sort_order: next, note: null });
+  $('fn-new').value = '';
+  renderFunctions(); scheduleSvcAutosave();
 });
 
 /* ---- fotos del servicio ---- */
 function renderPhotos() {
   var list = $('ph-list'); list.innerHTML = '';
   var isCreate = svcMode === 'create';
-  var phs = isCreate ? stagingPhs : (photosByService[phServiceId] || []);
+  /* En edición, las fotos son la copia de trabajo (borrador). */
+  var phs = isCreate ? stagingPhs : workingPhs;
   if (!phs.length) list.innerHTML = '<p class="note">Sin fotos todavía.</p>';
   phs.forEach(function (p, idx) {
     var url = isCreate ? p : p.storage_path;
@@ -2525,21 +2788,9 @@ function renderPhotos() {
         toast('✓ Foto eliminada', { undo: function () { stagingPhs.splice(idx, 0, removedPh); renderPhotos(); buildSvcPhotoLib(); }, seconds: 10 });
         return;
       }
-      var snapPh = { storage_path: p.storage_path, alt_text: p.alt_text || '', sort_order: p.sort_order };
-      sb.from('service_photos').delete().eq('id', p.id).then(function (res) {
-        if (res.error) { alert('No se pudo eliminar la foto.'); return; }
-        photosByService[phServiceId] = (photosByService[phServiceId] || []).filter(function (x) { return x.id !== p.id; });
-        renderPhotos(); renderPanel(); buildSvcPhotoLib(); updateServicePreview();
-        toast('✓ Foto eliminada', { undo: function () {
-          sb.from('service_photos').insert({ service_id: phServiceId, storage_path: snapPh.storage_path, alt_text: snapPh.alt_text, sort_order: snapPh.sort_order }).select('*').then(function (r2) {
-            if (r2.error || !r2.data || !r2.data[0]) { toast('No se pudo deshacer'); return; }
-            var arr = photosByService[phServiceId] || [];
-            arr.push(r2.data[0]);
-            arr.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
-            renderPhotos(); renderPanel(); buildSvcPhotoLib(); updateServicePreview(); toast('✓ Foto recuperada');
-          });
-        }, seconds: 10 });
-      });
+      var removed = workingPhs.splice(idx, 1)[0];
+      renderPhotos(); buildSvcPhotoLib(); scheduleSvcAutosave();
+      toast('✓ Foto eliminada', { undo: function () { workingPhs.splice(idx, 0, removed); renderPhotos(); buildSvcPhotoLib(); scheduleSvcAutosave(); }, seconds: 10 });
     });
     d.querySelector('img').addEventListener('click', function () {
       if (idx === 0) return;
@@ -2551,13 +2802,13 @@ function renderPhotos() {
   updateServicePreview();
 }
 function setCoverPhoto(p, phs) {
-  var min = Math.min.apply(null, phs.map(function (x) { return x.sort_order || 0; }));
-  sb.from('service_photos').update({ sort_order: min - 10 }).eq('id', p.id).then(function (res) {
-    if (res.error) { alert('No se pudo cambiar la portada.'); return; }
-    p.sort_order = min - 10;
-    phs.sort(function (x, y) { return (x.sort_order || 0) - (y.sort_order || 0); });
-    renderPhotos(); toast('✓ Portada actualizada');
-  });
+  /* La portada es la primera foto del borrador: se mueve al inicio en la
+     copia de trabajo; el guardado automático la escribe en draft_photos. */
+  var i = phs.indexOf(p); if (i <= 0) return;
+  phs.splice(i, 1); phs.unshift(p);
+  phs.forEach(function (x, idx) { x.sort_order = (idx + 1) * 10; });
+  renderPhotos(); buildSvcPhotoLib(); scheduleSvcAutosave();
+  toast('✓ Portada actualizada');
 }
 /* ================= CONTENIDO: bloques ================= */
 var SECTION_NAMES = { navegacion: 'Navegación', inicio: 'Inicio', desbloqueo: 'Desbloqueo', agenda: 'Agenda', nosotros: 'Nosotros', pie: 'Pie' };
@@ -3374,13 +3625,12 @@ function addServicePhoto(url) {
     renderPhotos(); buildSvcPhotoLib(); updateServicePreview();
     return;
   }
-  var phs = photosByService[phServiceId] || [];
+  var phs = workingPhs;
+  if (phs.some(function (p) { return p.storage_path === url; })) return;
   var next = phs.length ? Math.max.apply(null, phs.map(function (p) { return p.sort_order || 0; })) + 10 : 10;
-  sb.from('service_photos').insert({ service_id: phServiceId, storage_path: url, alt_text: '', sort_order: next }).select('*').then(function (res) {
-    if (res.error) { alert('No se pudo agregar la foto.'); return; }
-    if (res.data && res.data[0]) phs.push(res.data[0]);
-    renderPhotos(); renderPanel(); buildSvcPhotoLib(); updateServicePreview(); toast('✓ Foto agregada');
-  });
+  phs.push({ storage_path: url, alt_text: '', sort_order: next });
+  renderPhotos(); buildSvcPhotoLib(); updateServicePreview(); scheduleSvcAutosave();
+  toast('✓ Foto agregada');
 }
 
 boot();
