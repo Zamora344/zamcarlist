@@ -727,30 +727,6 @@ html.perf-lite .hero-in,html.perf-lite .page.active{animation:none}
 html.perf-lite .btn,html.perf-lite .shortcut,html.perf-lite .social-card,html.perf-lite .map-card,html.perf-lite .wa-float{transition:none}
 
 /* ============ v4 — Laboratorio de efectos (aprobado 2 Dic 2026) ============ */
-/* --- Ajustes: tema oscuro --- */
-[data-theme="dark"]{
-  --bg:#0f1418; --paper:#151b21; --tint:#18222b; --tint-2:#1f2d3a;
-  --surface:#171e25; --surface-warm:#1b2530;
-  --line:#2a3644; --line-strong:#3d4e61;
-  --ink:#f2eee8; --ink-2:#d9d3c7; --ink-3:#b9b1a3;
-  --gold-dim:rgba(255,90,38,.16); --steel-dim:rgba(20,112,194,.18);
-  --glass-bg:rgba(16,21,27,.72); --glass-line:rgba(255,255,255,.14);
-  color-scheme:dark;
-}
-[data-theme="dark"] .hero .shade{background:linear-gradient(90deg,rgba(15,20,24,.96) 0%,rgba(15,20,24,.82) 42%,rgba(15,20,24,.25) 70%,rgba(15,20,24,0) 100%),linear-gradient(180deg,rgba(255,180,80,.08) 0%,rgba(15,20,24,0) 34%,rgba(15,20,24,0) 60%,var(--bg) 100%)}
-[data-theme="dark"] .w-fields input,[data-theme="dark"] .w-fields select{background:var(--surface);color:var(--ink)}
-[data-theme="dark"] .w-fields input.bad,[data-theme="dark"] .w-fields select.bad{background:#3a1f1a}
-[data-theme="dark"] .btn-line{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.25)}
-[data-theme="dark"] .cookie-banner{background:#171e25;color:#f2eee8}
-[data-theme="dark"] .cookie-banner p{color:#cfc8ba}
-[data-theme="dark"] .skel{background:#232d37}
-[data-theme="dark"] .skel::after{background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 100%)}
-[data-theme="dark"] .sum-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-[data-theme="dark"] .wiz-step{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
-/* --- Ajustes: acento (recolorea el dorado principal) --- */
-[data-accent="azul"]{--gold:#0f5fa8;--gold-bright:#0d4e8a;--gold-soft:#1470c2;--gold-dim:rgba(20,112,194,.10)}
-[data-accent="amarillo"]{--gold:#d9930d;--gold-bright:#b87a06;--gold-soft:#ffb81c;--gold-dim:rgba(255,184,28,.14)}
-[data-accent="verde"]{--gold:#128a3e;--gold-bright:#0f6f32;--gold-soft:#16a34a;--gold-dim:rgba(22,163,74,.10)}
 /* --- Liquid Glass: brillo especular que sigue el dedo/puntero --- */
 .hero-card.glass,.wizard.glass{position:relative}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px 190px at var(--gx,30%) -10%,rgba(255,255,255,var(--shine,.22)),rgba(255,255,255,0) 62%)}
@@ -789,28 +765,6 @@ html.perf-lite .btn,html.perf-lite .shortcut,html.perf-lite .social-card,html.pe
   .gal-grid.gal-slider .gal-card:nth-child(3n+2) .ph{aspect-ratio:16/10}
   .gal-grid.gal-slider .gal-card:nth-child(3n) .ph{aspect-ratio:4/3}
 }
-/* --- Ajustes (página) --- */
-.set-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 26px 22px;box-shadow:0 18px 40px rgba(146,84,20,.08)}
-.set-row{padding:18px 0;border-top:1px solid var(--line)}
-.set-row:first-child{border-top:none;padding-top:4px}
-.set-row h3{font-size:1.05rem}
-.set-row p{margin-top:4px;font-size:.92rem;font-weight:500;color:var(--ink-3)}
-.set-seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.set-seg button{min-height:2.75rem;padding:8px 16px;border-radius:12px;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.set-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.set-swatches{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-.set-swatch{width:52px;height:52px;min-height:52px;border-radius:16px;border:3px solid transparent;position:relative;padding:0;cursor:pointer}
-.set-swatch[aria-pressed="true"]{border-color:var(--ink)}
-.set-range{width:100%;accent-color:var(--gold-soft);min-height:2.75rem;margin:8px 0 0;cursor:pointer}
-.set-range-out{font-variant-numeric:tabular-nums;color:var(--gold-bright);font-weight:800}
-.set-preview{margin-top:18px;border:1px dashed var(--line-strong);border-radius:14px;padding:16px}
-.set-preview .pv-card{background:var(--surface-warm);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.set-preview .pv-card b{font-family:"Archivo",sans-serif;font-size:1.3rem;font-weight:900}
-.set-preview .pv-card span{font-size:.9rem;font-weight:600;color:var(--ink-2)}
-.set-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.set-note{margin-top:14px;font-size:.88rem;font-weight:600;color:var(--ink-3)}
-.nav-gear{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);text-decoration:none;flex:none}
-.nav-gear:hover{border-color:var(--gold-soft);color:var(--gold-bright)}
 /* --- Teclado: el campo activo nunca queda tapado --- */
 .w-fields input,.w-fields select{scroll-margin-top:140px}
 @media (prefers-reduced-motion: reduce){
@@ -865,10 +819,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
 };
 </script>
 
-<script>
-/* v4 — Ajustes antes del primer pintado: sin parpadeo al recargar. */
-(function(){try{var s=JSON.parse(localStorage.getItem('zam-settings-v4')||'null');if(!s)return;var d=document.documentElement;if(s.theme)d.setAttribute('data-theme',s.theme);if(s.accent)d.setAttribute('data-accent',s.accent);if(s.fontSize)d.style.fontSize=s.fontSize+'px';}catch(e){}})();
-</script>
 </head>
 <body>
 
@@ -884,7 +834,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <a href="#/nosotros" data-nav="nosotros" data-i18n="navAbout">Nosotros</a>
     </div>
     <a class="cta" href="#/agenda" data-nav="agenda" data-i18n="navCta">Agendar cita</a>
-      <a class="nav-gear" href="#/ajustes" data-nav="ajustes" data-i18n-aria="navSettings" aria-label="Ajustes" title="Ajustes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2"/></svg></a>
+</a>
   </div>
 </nav>
 
@@ -1205,58 +1155,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
 </div>
 
 
-<!-- ============ PÁGINA: AJUSTES ============ -->
-<div class="page" id="page-ajustes" data-page="ajustes">
-  <div class="wrap">
-    <div class="page-head">
-      <div class="sec-head"><span class="label" data-i18n="setLabel">Tu vista</span><h1 data-i18n="setH1">Ajustes</h1><p data-i18n-html="setLead">Cambia el aspecto de la página: modo, color, tamaño de texto e idioma. Todo se aplica al instante y se guarda en este dispositivo.</p></div>
-    </div>
-    <div class="set-panel">
-      <div class="set-row">
-        <h3 data-i18n="setModeH">Modo</h3>
-        <p data-i18n="setModeP">Claro u oscuro, como prefieras ver la página.</p>
-        <div class="set-seg" role="group" aria-label="Modo">
-          <button type="button" data-set-mode="light" aria-pressed="true"><span data-i18n="setModeLight">Claro</span></button>
-          <button type="button" data-set-mode="dark" aria-pressed="false"><span data-i18n="setModeDark">Oscuro</span></button>
-        </div>
-      </div>
-      <div class="set-row">
-        <h3 data-i18n="setAccentH">Color de acento</h3>
-        <p data-i18n="setAccentP">El color de los botones principales y los detalles.</p>
-        <div class="set-swatches">
-          <button type="button" class="set-swatch" data-set-accent="naranja" style="background:#ff5a26" aria-pressed="true" data-i18n-aria="accNaranja" aria-label="Naranja"></button>
-          <button type="button" class="set-swatch" data-set-accent="azul" style="background:#1470c2" aria-pressed="false" data-i18n-aria="accAzul" aria-label="Azul BMW"></button>
-          <button type="button" class="set-swatch" data-set-accent="amarillo" style="background:#ffb81c" aria-pressed="false" data-i18n-aria="accAmarillo" aria-label="Amarillo"></button>
-          <button type="button" class="set-swatch" data-set-accent="verde" style="background:#16a34a" aria-pressed="false" data-i18n-aria="accVerde" aria-label="Verde"></button>
-        </div>
-      </div>
-      <div class="set-row">
-        <h3 data-i18n="setFontH">Tamaño de texto</h3>
-        <p data-i18n="setFontP">Más grande o más chico, toda la página se ajusta.</p>
-        <label><input type="range" class="set-range" id="setFont" min="15" max="19" step="1" value="16" aria-label="Tamaño de texto"> <output class="set-range-out" id="setFontOut">16 px</output></label>
-      </div>
-      <div class="set-row">
-        <h3 data-i18n="setLangH">Idioma</h3>
-        <p data-i18n="setLangP">Español o inglés para los textos principales de la página.</p>
-        <div class="set-seg" role="group" aria-label="Idioma">
-          <button type="button" data-set-lang="es" aria-pressed="true">Español</button>
-          <button type="button" data-set-lang="en" aria-pressed="false">English</button>
-        </div>
-      </div>
-      <div class="set-preview">
-        <h3 data-i18n="setPrevH">Vista previa</h3>
-        <p data-i18n="setPrevP">Así se ve tu ajuste ahora mismo.</p>
-        <div class="pv-card"><b data-i18n="setPrevT">Desbloqueo Premium</b><span data-i18n="setPrevS">Grupo VAG · BMW / MINI</span><a class="btn btn-gold" href="#/agenda" data-nav="agenda"><span data-i18n="ctaBook">Agendar mi cita</span></a></div>
-      </div>
-      <div class="set-actions">
-        <button type="button" class="btn btn-gold" id="setSave"><span data-i18n="setSave">Guardar ajustes</span></button>
-        <button type="button" class="btn btn-line" id="setReset"><span data-i18n="setReset">Restablecer</span></button>
-      </div>
-      <p class="set-note" data-i18n-html="setNote">Se guarda solo en este dispositivo. Los precios, las funciones y las fotos siguen viniendo de Supabase; los avisos legales y los mensajes del asistente de reservas se quedan en español.</p>
-    </div>
-  </div>
-</div>
-
 <!-- ============ PÁGINA: AVISO DE PRIVACIDAD ============ -->
 <div class="page" id="page-privacidad" data-page="privacidad">
   <div class="wrap">
@@ -1415,7 +1313,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <a href="#/coding" data-nav="coding" data-i18n="navCoding">Desbloqueo</a>
       <a href="#/agenda" data-nav="agenda" data-i18n="navAgenda">Agenda</a>
       <a href="#/nosotros" data-nav="nosotros" data-i18n="navAbout">Nosotros</a>
-      <a href="#/ajustes" data-nav="ajustes" data-i18n="navSettings">Ajustes</a>
     </nav>
     <nav class="foot-socials" aria-label="Contacto de Zamcarlist">
       <a href="https://www.facebook.com/61575384222185" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"/></svg>Facebook</a>
@@ -1468,7 +1365,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
      también a hashchange/popstate (botón atrás, enlaces compartidos) y a la
      carga inicial con hash. Un hash desconocido (p. ej. #contenido del enlace
      «Saltar al contenido») no cambia de página. */
-  var PAGES=['inicio','coding','agenda','nosotros','ajustes','privacidad','terminos','cookies'];
+  var PAGES=['inicio','coding','agenda','nosotros','privacidad','terminos','cookies'];
   var TITLES={
     inicio:'Desbloqueo Premium de funciones para VAG y BMW / MINI en Monterrey | Zamcarlist',
     coding:'Desbloqueo Premium: funciones ocultas VAG y BMW / MINI | Zamcarlist',
@@ -1476,7 +1373,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
     nosotros:'Nosotros: Zamcarlist en Monterrey | Zamcarlist',
     privacidad:'Aviso de Privacidad | Zamcarlist',
     terminos:'Términos y Condiciones | Zamcarlist',
-    ajustes:'Ajustes | Zamcarlist',
     cookies:'Política de Cookies | Zamcarlist'
   };
   var LEGACY={top:'inicio',agendar:'agenda',vag:'coding',bmw:'coding',trabajos:'coding',preguntas:'coding',informacion:'coding',ubicacion:'nosotros',siguenos:'nosotros'};
@@ -2804,77 +2700,8 @@ window.__ZAM_LOAD_PIXEL__=function(){
 <script>
 (function(){
   'use strict';
-  /* v4 — Ajustes, Liquid Glass extra, ripple/squash/rubber band/pulso, teclado.
+  /* v4 — Liquid Glass extra, ripple/squash/rubber band/pulso, teclado.
      NO toca el script del catálogo (v3.1) ni el wizard ni el endpoint de reservas. */
-  var KEY='zam-settings-v4';
-  var DEFAULTS={theme:'light',accent:'naranja',fontSize:16,lang:'es'};
-  var settings={theme:DEFAULTS.theme,accent:DEFAULTS.accent,fontSize:DEFAULTS.fontSize,lang:DEFAULTS.lang};
-  try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){settings.theme=sv.theme||DEFAULTS.theme;settings.accent=sv.accent||DEFAULTS.accent;settings.fontSize=sv.fontSize||DEFAULTS.fontSize;settings.lang=sv.lang||DEFAULTS.lang;}}catch(e){}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(e){}}
-  var EN={"navHome": "Home", "navCoding": "Unlock", "navAgenda": "Book", "navAbout": "About", "navCta": "Book now", "navSettings": "Settings", "heroPlace": "Premium feature unlock <b>· Monterrey</b>", "heroH1": "Your car already has more features. We activate them.", "heroSub": "Zamcarlist is in-person Premium Unlock for <strong>VAG Group</strong> and <strong>BMW / MINI</strong> in Monterrey: we activate the features your car already has from the factory, with a prior backup and a final check.", "heroCardVag": "Full VAG unlock · 2023 and older", "heroCardRevT": "Review", "heroCardRev": "VAG 2024+ · you only pay for what gets activated; if nothing sticks, you pay nothing", "heroCardBmw": "Full BMW / MINI · fixed price", "heroCardNote": "By appointment, in person, at HEB Sendero, General Escobedo, Nuevo León.", "scH1": "Premium Unlock", "scP1": "Hidden features for VAG and BMW / MINI: full service through 2023, review-only for 2024+. Prices, process and real work.", "scGo1": "See the service", "scH2": "Book", "scP2": "Book in 3 steps: your details, pick a free day and time, and send. Nothing is held until you confirm.", "ctaBook": "Book my appointment", "scVisitH": "Visit us", "scVisitP": "HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. Weekdays from 5:00 pm; Saturday and Sunday 9:00 am to 7:00 pm.", "codLabel": "Premium feature unlock", "codH1": "Premium Unlock", "codLead": "Your car already has factory features that come switched off. We activate them in front of you, with a prior backup and no hardware changes.", "codCapVag": "Full service · 2023 models and older", "codCapBmw": "Full service · Fixed price", "codNoteVag": "<b>Is your VAG 2024 or newer?</b> In-person review only: you only pay for what actually gets activated. If nothing sticks, you pay nothing.", "codNoteBmw": "Done in <b>a single visit</b>, by appointment. Before confirming, we tell you which features apply to your exact model and year.", "codCtaVag": "Book VAG", "codCtaBmw": "Book BMW / MINI", "asr1": "Full backup before touching anything", "asr2": "No VIN needed: just brand, model, year and version", "asr3": "Reversible when the car allows it", "asr4": "In person, at HEB Sendero, General Escobedo", "funcH2": "Most requested", "funcLead": "The exact list depends on your model, year and version, and is confirmed at your appointment, feature by feature, in front of you.", "funcVagH": "VAG <span class=\"vag-c\">Group</span>", "galH2": "Real work", "galLead": "Photos of cars serviced by Zamcarlist, no stock photos.", "procH2": "How it works", "procLead": "A single visit, in front of you, 40 minutes to 1 hour 20.", "procS1": "STEP 1", "procS2": "STEP 2", "procS3": "STEP 3", "procC1H": "Backup", "procC1P": "We back up your car’s complete original configuration before any change.", "procC2H": "We activate to your liking", "procC2P": "Feature by feature, we show it to you on the spot: if you like it, it stays; if not, it comes off right there.", "procC3H": "Final check", "procC3P": "We check with you that everything works before finishing.", "faqH2": "Frequently asked questions", "faqQ1": "How much does it cost?", "faqA1": "Full VAG: <b>$800</b> for 2023 models and older. Full BMW / MINI: <b>$1,800</b>, fixed price.", "faqQ2": "What if my VAG is 2024 or newer?", "faqA2": "There is no full service or fixed price. It is an <b>in-person review</b>: you only pay for <b>what actually gets activated</b>, and if nothing sticks, <b>you pay nothing</b>.", "faqQ3": "Is it reversible?", "faqA3": "Yes, when the car allows it. Your original configuration is backed up and can be restored.", "faqQ4": "Where is it and how do I book?", "faqA4": "By appointment, in person, at <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. Book on the <a href=\"#/agenda\" data-nav=\"agenda\">Book</a> page in 3 steps.", "ctaH2": "Book your appointment", "ctaLead": "Pick a day and time in 3 steps. No back-and-forth messages.", "ctaGo": "Go to Book", "ctaWa": "Questions on WhatsApp", "agLabel": "Book your appointment", "agH1": "Book your Premium Unlock", "agLead": "The service is <b>by appointment only, in person in Monterrey</b>, at <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. Book in <b>3 steps</b> right here: first your details, then pick a day and time — <b>not booked yet</b> — and finally review the summary and send. Your appointment is only held when you send step 3.", "agC1N": "WHERE", "agC1H": "HEB Sendero, General Escobedo", "agC1P": "Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. The exact meeting point is confirmed in your confirmation message.", "agC2N": "HOW LONG", "agC2H": "± 1 hour", "agC2P": "40 minutes to 1 hour 20, in your presence: we activate feature by feature and show you each result.", "agC3N": "WHAT YOU NEED", "agC3H": "Just your car and its version", "agC3P": "Brand, model, year and version: you fill them in step 1, before picking a time. We never ask for the VIN.", "agStepsH2": "Book your appointment in 3 steps", "agStepsLead": "Picking a time in step 2 means you want the service; if you still have doubts about what can be activated on your car, ask on WhatsApp first. Nothing is held until you send step 3.", "wizStep1": "Your details", "wizStep2": "Pick your appointment", "wizStep3": "Review and send", "w1H": "Step 1 · Your details", "w1Lead": "With these details we know who is coming and which car is arriving. We never ask for the VIN.", "fNombre": "Full name", "fNombrePh": "e.g. Juan Pérez", "fTel": "Phone / WhatsApp (10 digits)", "fTelPh": "e.g. 81 1234 5678", "fTelHint": "Your contact number for the appointment.", "fEmail": "Email", "fEmailPh": "e.g. email@example.com", "fEmailHint": "Your appointment confirmation will arrive there.", "fMarca": "Brand", "fModelo": "Model", "fAnio": "Year", "fVersion": "Version", "fVersionPh": "e.g. Sportline, Highline, M Sport…", "optSel": "Select…", "optMarcaFirst": "Choose the brand first…", "wAuto": "Your car", "wSvc": "Service that applies", "wizBack": "Back", "wNext1": "Continue to pick a time", "w2H": "Step 2 · Pick your appointment", "w2Lead": "Weekdays from 5:00 pm; Saturday and Sunday 9:00 am to 7:00 pm. This calendar checks <b>real availability</b>: busy times appear blocked and cannot be picked. Tap a free time to select it: <b>it is not booked yet</b>, just selected; it is held when you send step 3.", "legFree": "Free", "legBusy": "Busy", "legSel": "Your selection", "wNext2": "Continue to review", "w3H": "Step 3 · Review and send", "w3Lead": "Check everything is right. When you send, your appointment is <b>under review</b>: we check that your time is still free on the calendar and you will get a <b>confirmation email within 24 hours</b> at the email from step 1. If your time was just taken, we will offer you the nearest available times.", "wAcceptAlt": "Accept nearest time", "wPickOther": "Pick another time", "wRetry": "Retry", "wSend": "Send", "wDoneH": "Thank you! Your appointment is registered", "wDoneP": "Your appointment is <b>under review</b>. You will get a confirmation email within 24 hours with all your appointment details.", "abLabel": "About us", "abH1": "What Zamcarlist is", "abLead": "A Monterrey company dedicated to <b>Premium feature unlock</b> for VAG Group and BMW / MINI, <b>in person</b> and by appointment.", "abH2": "Premium feature unlock, in person", "abP1": "<b>Zamcarlist</b> is a Monterrey company that activates the features your car already has from the factory but switched off: <b>Premium feature unlock</b> for VAG Group and BMW / MINI, without changing your car’s hardware.", "abP2": "How we work: before your appointment we confirm which features apply to your exact model, year and version; at the appointment we activate feature by feature in front of you, and if you don’t like something, it is switched off on the spot. The service takes about an hour and is by appointment only.", "abP3": "We serve you in person at <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>.", "fbB": "Follow Zamcarlist on Facebook", "fbP": "There we post real work, new features and booking notices. Follow us and send us a direct message from the page.", "abTrustH2": "Trust, step by step", "abT1N": "BACKUP", "abT1H": "Backup before starting", "abT1P": "Before any change, your car’s complete original configuration is backed up.", "abT2N": "FINAL CHECK", "abT2H": "Checked at the end", "abT2P": "Every activated feature is tested with you at the end, so you leave sure everything is as you asked.", "abT3N": "REVERSIBLE", "abT3H": "Reversible when the car allows it", "abT3P": "With the initial backup, the original configuration can be restored when the car allows it.", "abLocH2": "Meeting point", "abLocLead": "In-person service in General Escobedo, with quick access from Monterrey, Apodaca and the whole metro area.", "abMore": "We meet at the HEB Sendero meeting point. When you confirm your appointment on WhatsApp or Messenger we send you the time and the exact point. Home service is only offered case by case, if you are near the area.", "abMapB": "How to get there", "abMapP": "Tap to open HEB Sendero in Google Maps.", "abMapGo": "Open in Maps", "abConH2": "Contact", "abConLead": "Follow the Facebook page for work and news, and write to us wherever you prefer.", "abS1K": "Facebook · Official page", "abS1H": "Zamcarlist", "abS1P": "Completed work, new features and posts.", "abS1Go": "Open Facebook", "abS2K": "WhatsApp · Direct reply", "abS2H": "812 388 4279", "abS2P": "The fastest way to get a quote and hold your appointment.", "abS2Go": "Open WhatsApp", "abS3K": "Messenger · Write to us there", "abS3H": "@zamcarlist", "abS3P": "Send us brand, model, year and version and we quote you right there.", "abS3Go": "Open Messenger", "ftPriv": "Privacy Notice", "ftTerms": "Terms and Conditions", "ftCookies": "Cookie Policy", "ftCookieCfg": "Cookie settings", "ftLine1": "<strong>Zamcarlist</strong> · Premium feature unlock · Monterrey, MX — Total prices in Mexican pesos (MXN), VAT included.", "ftLine3": "Zamcarlist is an independent business, not affiliated with Volkswagen, Audi, SEAT, Cupra, BMW or MINI.", "ckH2": "Cookies at Zamcarlist", "ckFull": "We use essential cookies so the site works and, <b>only if you accept</b>, cookies to measure visits (Google Analytics) and to measure and improve our ads (Meta pixel). If you reject or ignore this notice, neither of those two loads and the page works fully. See the <a href=\"#/cookies\" data-nav=\"cookies\">Cookie Policy</a> and the <a href=\"#/privacidad\" data-nav=\"privacidad\">Privacy Notice</a>.", "ckShort": "Essentials always; analytics and ads only if you accept. <a href=\"#/cookies\" data-nav=\"cookies\">Cookie Policy</a> · <a href=\"#/privacidad\" data-nav=\"privacidad\">Privacy Notice</a>", "ckAccept": "Accept all", "ckReject": "Reject", "ckConfig": "Configure", "ckSave": "Save my settings", "ckOpt1B": "Essential", "ckOpt1S": "Needed for the site to work and to remember your choice between visits, so we don’t show this notice on every visit. Always on.", "ckOpt2B": "Analytics · Google Analytics", "ckOpt2S": "Measure visits and site use. They only turn on if you check them here or accept all.", "ckOpt3B": "Advertising · Meta Pixel", "ckOpt3S": "Measure ads and show you advertising related to your visit. They only turn on if you check them here or accept all.", "setLabel": "Your view", "setH1": "Settings", "setLead": "Change how the page looks: mode, colour, text size and language. Everything applies instantly and is saved on this device.", "setModeH": "Mode", "setModeP": "Light or dark, whichever way you prefer to see the page.", "setModeLight": "Light", "setModeDark": "Dark", "setAccentH": "Accent colour", "setAccentP": "The colour of the main buttons and details.", "setFontH": "Text size", "setFontP": "Bigger or smaller, the whole page adjusts.", "setLangH": "Language", "setLangP": "Spanish or English for the page’s main texts.", "setPrevH": "Preview", "setPrevP": "This is how your setting looks right now.", "setPrevT": "Premium Unlock", "setPrevS": "VAG Group · BMW / MINI", "setSave": "Save settings", "setSaved": "✓ Settings saved", "setReset": "Reset", "setNote": "Saved only on this device. Prices, features and photos still come from Supabase; the legal notices and the booking assistant’s messages stay in Spanish.", "accNaranja": "Orange", "accAzul": "BMW blue", "accAmarillo": "Yellow", "accVerde": "Green"};
-  var ES={}; /* el español original se captura del DOM al cargar: nunca se inventa */
-  function capture(){
-    var i,el,k;
-    var a=document.querySelectorAll('[data-i18n]');
-    for(i=0;i<a.length;i++){el=a[i];k=el.getAttribute('data-i18n');if(!(k in ES))ES[k]=el.textContent;}
-    var b=document.querySelectorAll('[data-i18n-html]');
-    for(i=0;i<b.length;i++){el=b[i];k=el.getAttribute('data-i18n-html');if(!(k in ES))ES[k]=el.innerHTML;}
-    var c=document.querySelectorAll('[data-i18n-ph]');
-    for(i=0;i<c.length;i++){el=c[i];k=el.getAttribute('data-i18n-ph');if(!(k in ES))ES[k]=el.getAttribute('placeholder')||'';}
-    var d=document.querySelectorAll('[data-i18n-aria]');
-    for(i=0;i<d.length;i++){el=d[i];k=el.getAttribute('data-i18n-aria');if(!(k in ES))ES[k]=el.getAttribute('aria-label')||'';}
-  }
-  function t(k){if(settings.lang==='en'&&EN[k]!==undefined)return EN[k];if(ES[k]!==undefined)return ES[k];return null;}
-  function applyLang(){
-    var i,el,k,v;
-    var a=document.querySelectorAll('[data-i18n]');
-    for(i=0;i<a.length;i++){el=a[i];k=el.getAttribute('data-i18n');v=t(k);if(v!==null)el.textContent=v;}
-    var b=document.querySelectorAll('[data-i18n-html]');
-    for(i=0;i<b.length;i++){el=b[i];k=el.getAttribute('data-i18n-html');v=t(k);if(v!==null)el.innerHTML=v;}
-    var c=document.querySelectorAll('[data-i18n-ph]');
-    for(i=0;i<c.length;i++){el=c[i];k=el.getAttribute('data-i18n-ph');v=t(k);if(v!==null)el.setAttribute('placeholder',v);}
-    var d=document.querySelectorAll('[data-i18n-aria]');
-    for(i=0;i<d.length;i++){el=d[i];k=el.getAttribute('data-i18n-aria');v=t(k);if(v!==null)el.setAttribute('aria-label',v);}
-    document.documentElement.lang=settings.lang;
-  }
-  function setPressed(sel,attr,val){
-    var els=document.querySelectorAll(sel);
-    for(var i=0;i<els.length;i++){els[i].setAttribute('aria-pressed',els[i].getAttribute(attr)===val?'true':'false');}
-  }
-  function applySettings(){
-    var d=document.documentElement;
-    d.setAttribute('data-theme',settings.theme);
-    d.setAttribute('data-accent',settings.accent);
-    d.style.fontSize=settings.fontSize+'px';
-    applyLang();
-    setPressed('[data-set-mode]','data-set-mode',settings.theme);
-    setPressed('[data-set-accent]','data-set-accent',settings.accent);
-    setPressed('[data-set-lang]','data-set-lang',settings.lang);
-    var fr=document.getElementById('setFont');if(fr)fr.value=settings.fontSize;
-    var fo=document.getElementById('setFontOut');if(fo)fo.textContent=settings.fontSize+' px';
-  }
-  function bind(sel,attr,fn){
-    var els=document.querySelectorAll(sel);
-    for(var i=0;i<els.length;i++){els[i].addEventListener('click',function(){fn(this.getAttribute(attr));applySettings();save();});}
-  }
-  capture();applySettings();
-  bind('[data-set-mode]','data-set-mode',function(v){settings.theme=v;});
-  bind('[data-set-accent]','data-set-accent',function(v){settings.accent=v;});
-  bind('[data-set-lang]','data-set-lang',function(v){settings.lang=v;});
-  var fr=document.getElementById('setFont');
-  if(fr){fr.addEventListener('input',function(){settings.fontSize=parseInt(fr.value,10)||16;applySettings();save();});}
-  function pulseDone(btn){
-    if(!btn)return;
-    var sp=btn.querySelector('span');
-    btn.classList.add('done');
-    var old=sp?sp.textContent:'';
-    if(sp)sp.textContent=t('setSaved')||'✓ Guardado';
-    setTimeout(function(){btn.classList.remove('done');if(sp)sp.textContent=old;},2500);
-  }
-  var saveBtn=document.getElementById('setSave');
-  if(saveBtn){saveBtn.addEventListener('click',function(){save();pulseDone(saveBtn);});}
-  var resetBtn=document.getElementById('setReset');
-  if(resetBtn){resetBtn.addEventListener('click',function(){settings={theme:DEFAULTS.theme,accent:DEFAULTS.accent,fontSize:DEFAULTS.fontSize,lang:DEFAULTS.lang};applySettings();save();pulseDone(saveBtn);});}
   /* --- Liquid Glass extra: wizard + banner de cookies (nav/hero/WhatsApp ya los tiene el loader) --- */
   function whenLG(cb){var n=0;var iv=setInterval(function(){if(window.liquidGlass){clearInterval(iv);cb();}else if(++n>60){clearInterval(iv);}},50);}
   whenLG(function(){
@@ -2892,7 +2719,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('pointerdown',function(e){
     if(!e.target||!e.target.closest)return;
-    var el=e.target.closest('.btn,.shortcut,.social-card,.map-card,.nav .links a,.wiz-step,.set-seg button');
+    var el=e.target.closest('.btn,.shortcut,.social-card,.map-card,.nav .links a,.wiz-step');
     if(!el)return;
     var r=el.getBoundingClientRect();
     var s=document.createElement('span');s.className='ripple';
@@ -2939,7 +2766,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
   var okIc=done2?done2.querySelector('.ok-ic'):null;
   if(done2&&okIc&&'MutationObserver' in window){
     new MutationObserver(function(){
-      if(!done2.hidden){okIc.classList.remove('pulse');void okIc.offsetWidth;okIc.classList.add('pulse');applyLang(); /* el wizard reescribe el título en español al registrar; se re-traduce */}
+      if(!done2.hidden){okIc.classList.remove('pulse');void okIc.offsetWidth;okIc.classList.add('pulse');}
     }).observe(done2,{attributes:true,attributeFilter:['hidden']});
   }
   /* --- Teclado: el campo activo nunca queda tapado --- */
