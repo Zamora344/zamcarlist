@@ -3,11 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<style>html{background:#fff8ee}</style>
+<style>html{background:#fff8ee}
+/* v2: skeleton mientras carga el catálogo de Supabase */
+.skel{position:relative;overflow:hidden;border-radius:10px;color:transparent!important;background:#efe7d8}
+.skel *{visibility:hidden}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 100%);animation:zam-skel 1.2s infinite;transform:translateX(-100%)}
+@keyframes zam-skel{to{transform:translateX(100%)}}
+/* v2: galería deslizable (deslizar con el dedo o el ratón, sin trabar el scroll vertical) */
+.gal-slider{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:thin}
+.gal-slider .gal-card{flex:0 0 78%;scroll-snap-align:start}
+@media(min-width:700px){.gal-slider .gal-card{flex-basis:46%}}
+</style>
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#fff8ee" />
 <title>Desbloqueo Premium de funciones para VAG y BMW / MINI en Monterrey | Zamcarlist</title>
-<meta name="description" content="Zamcarlist: Desbloqueo Premium de funciones para Grupo VAG y BMW / MINI en Monterrey, con punto de encuentro en HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. VAG completo $800 en modelos 2023 y anteriores, BMW / MINI completo $1,800; VAG 2024+ solo revisión y diagnóstico, pagas solo por lo que quede activado. Accesorios: pedales $400, espejo LED $250, CarPlay inalámbrico $500. Agenda tu cita y pedidos por WhatsApp 812 388 4279." />
+<meta name="description" content="Zamcarlist: Desbloqueo Premium de funciones para Grupo VAG y BMW / MINI en Monterrey, con punto de encuentro en HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. VAG completo $800 en modelos 2023 y anteriores, BMW / MINI completo $1,800; VAG 2024+ solo revisión y diagnóstico, pagas solo por lo que quede activado. Agenda tu cita por WhatsApp 812 388 4279." />
 <meta name="robots" content="index, follow" />
 <meta name="geo.region" content="MX-NLE" />
 <meta name="geo.placename" content="General Escobedo, Nuevo León" />
@@ -45,7 +55,7 @@
   "url": "https://zamcarlist.com/",
   "logo": "https://zamcarlist.com/assets/z-emblema.png",
   "image": "https://zamcarlist.com/assets/hero-bmw-m3-poster.jpg",
-  "description": "Desbloqueo Premium de funciones para vehículos del Grupo VAG y BMW / MINI, y accesorios, en HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. Atención con cita previa.",
+  "description": "Desbloqueo Premium de funciones para vehículos del Grupo VAG y BMW / MINI en HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. Atención con cita previa.",
   "telephone": "+52-81-2388-4279",
   "priceRange": "$800 - $1,800 MXN",
   "currenciesAccepted": "MXN",
@@ -66,10 +76,7 @@
   "makesOffer": [
     { "@type": "Offer", "name": "Desbloqueo Premium de funciones Grupo VAG completo (modelos 2023 y anteriores)", "price": "800", "priceCurrency": "MXN" },
     { "@type": "Offer", "name": "Revisión y diagnóstico Grupo VAG (modelos 2024 en adelante): se paga solo por las funciones que queden activadas" },
-    { "@type": "Offer", "name": "Desbloqueo Premium de funciones BMW / MINI completo", "price": "1800", "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Pedales deportivos VAG", "price": "400", "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Espejo LED para visera", "price": "250", "priceCurrency": "MXN" },
-    { "@type": "Offer", "name": "Adaptador CarPlay / Android Auto inalámbrico", "price": "500", "priceCurrency": "MXN" }
+    { "@type": "Offer", "name": "Desbloqueo Premium de funciones BMW / MINI completo", "price": "1800", "priceCurrency": "MXN" }
   ]
 }
 </script>
@@ -79,7 +86,7 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "¿Qué es el Desbloqueo Premium de funciones?", "acceptedAnswer": { "@type": "Answer", "text": "Es activar las funciones que su vehículo ya trae instaladas de fábrica pero desactivadas. No se modifica el hardware: se habilitan por software, de acuerdo con el modelo y la versión de cada vehículo. Antes de la cita, usted recibe por mensaje la lista de funciones aplicables a su vehículo exacto." } },
-    { "@type": "Question", "name": "¿Cuánto cuesta el Desbloqueo Premium?", "acceptedAnswer": { "@type": "Answer", "text": "Grupo VAG: $800 MXN el servicio completo en modelos 2023 y anteriores. En modelos VAG 2024 en adelante no hay servicio completo ni precio fijo: es revisión y diagnóstico en persona, y solo se paga por las funciones que sí queden activadas; si ninguna queda activada, no se paga nada. BMW / MINI: $1,800 MXN el servicio completo, precio fijo. Los accesorios tienen precio fijo aparte: pedales deportivos VAG $400, espejo LED para visera $250 y adaptador CarPlay / Android Auto inalámbrico $500." } },
+    { "@type": "Question", "name": "¿Cuánto cuesta el Desbloqueo Premium?", "acceptedAnswer": { "@type": "Answer", "text": "Grupo VAG: $800 MXN el servicio completo en modelos 2023 y anteriores. En modelos VAG 2024 en adelante no hay servicio completo ni precio fijo: es revisión y diagnóstico en persona, y solo se paga por las funciones que sí queden activadas; si ninguna queda activada, no se paga nada. BMW / MINI: $1,800 MXN el servicio completo, precio fijo." } },
     { "@type": "Question", "name": "¿Qué marcas y modelos atienden?", "acceptedAnswer": { "@type": "Answer", "text": "Dos categorías: Grupo VAG (Volkswagen, SEAT, Cupra y Audi: Jetta, Golf, León, Formentor, Taos, Tiguan, Nivus y más) y BMW / MINI (Serie 1, Serie 2, Serie 3, X1, X3, Cooper). Las funciones disponibles varían según el modelo, el año y la versión; la lista exacta se confirma por mensaje antes de la cita." } },
     { "@type": "Question", "name": "¿Qué pasa si mi VAG es 2024 o más nuevo?", "acceptedAnswer": { "@type": "Answer", "text": "En los VAG 2024 en adelante no ofrecemos el servicio completo. Hacemos una revisión y diagnóstico en persona: en esos modelos solo algunas funciones quedan activadas, según el modelo, el año y la computadora exactos. Solo paga por las funciones que sí queden activadas y, si ninguna queda, la revisión no tiene costo." } },
     { "@type": "Question", "name": "¿El Desbloqueo Premium es reversible?", "acceptedAnswer": { "@type": "Answer", "text": "Sí, cuando el vehículo lo permite. Antes de cualquier cambio se respalda la configuración original completa de su vehículo, por lo que su estado inicial puede restablecerse." } },
@@ -409,7 +416,7 @@ html{scroll-padding-top:120px}
 .faq-item .faq-a b{color:var(--ink)}
 .faq-item .faq-a a{color:var(--gold-bright);font-weight:700}
 
-/* Accesorios / tienda */
+/* Tienda retirada en v2: estilos sin uso, se conservan por seguridad */
 .prod-grid{display:grid;gap:16px}
 .prod-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:20px;display:grid;grid-template-columns:180px 1fr auto;gap:8px 22px;align-items:center;box-shadow:0 14px 30px rgba(146,84,20,.05)}
 .prod-card.sel{border-color:var(--gold)}
@@ -767,7 +774,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <div class="links" role="list">
       <a href="#/inicio" data-nav="inicio" aria-current="page">Inicio</a>
       <a href="#/coding" data-nav="coding">Desbloqueo</a>
-      <a href="#/accesorios" data-nav="accesorios">Accesorios</a>
       <a href="#/agenda" data-nav="agenda">Agenda</a>
       <a href="#/nosotros" data-nav="nosotros">Nosotros</a>
     </div>
@@ -803,7 +809,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
   <div class="wrap">
     <div class="home-shortcuts">
       <a class="shortcut" href="#/coding" data-nav="coding"><h3>Desbloqueo Premium</h3><p>Funciones ocultas para VAG y BMW / MINI: completo hasta 2023 y solo revisión en 2024+. Precios, proceso y trabajos realizados.</p><span class="go">Ver el servicio <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-      <a class="shortcut" href="#/accesorios" data-nav="accesorios"><h3>Accesorios</h3><p>Pedales VAG $400, espejo LED $250 y CarPlay inalámbrico $500, con pedido por WhatsApp.</p><span class="go">Ver accesorios <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      
       <a class="shortcut" href="#/agenda" data-nav="agenda"><h3>Agenda</h3><p>Reserva en 3 pasos: tus datos, eliges día y hora entre los horarios libres y envías. Sin apartar nada hasta confirmar.</p><span class="go">Agendar mi cita <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
     </div>
   </div>
@@ -917,50 +923,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
           <a class="btn btn-line" href="https://wa.me/528123884279?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20Desbloqueo%20Premium." target="_blank" rel="noopener">Dudas por WhatsApp</a>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ============ PÁGINA: ACCESORIOS ============ -->
-<div class="page" id="page-accesorios" data-page="accesorios">
-  <div class="wrap">
-    <div class="page-head">
-      <div class="sec-head"><span class="label">Tienda</span><h1>Accesorios</h1><p>Solo tres productos, con precio fijo. Elige la cantidad, arma tu pedido y envíalo por WhatsApp o Messenger.</p></div>
-    </div>
-
-    <div class="prod-grid">
-      <div class="prod-card" id="item-pedales">
-        <img class="p-thumb" src="img/img11.webp" alt="Pedales deportivos metálicos instalados en un Volkswagen" width="640" height="480" loading="lazy" decoding="async" />
-        <div><span class="tag">Grupo VAG</span><h3>Pedales deportivos VAG</h3><p class="p-desc">Juego de pedales con acabado deportivo para Volkswagen, SEAT, Cupra y Audi. Apariencia de equipo original y una mejora visible para el interior.</p></div>
-        <div class="p-price"><b>$400</b><span>el juego</span></div>
-        <div class="qty-wrap"><span class="qlab">Cantidad</span><span class="qty"><button type="button" data-qty="pedales:-1" aria-label="Quitar un juego de pedales deportivos VAG">−</button><span class="qv" id="qv-pedales" aria-live="polite">0</span><button type="button" data-qty="pedales:1" aria-label="Agregar un juego de pedales deportivos VAG">+</button></span></div>
-      </div>
-      <div class="prod-card" id="item-espejo">
-        <img class="p-thumb" src="img/img12.webp" alt="Espejo LED encendido, montado en la visera de un auto" width="400" height="400" loading="lazy" decoding="async" />
-        <div><span class="tag">Interior</span><h3>Espejo LED para visera</h3><p class="p-desc">Espejo con iluminación LED para la visera. Una mejora práctica y discreta para el interior de su vehículo.</p></div>
-        <div class="p-price"><b>$250</b><span>la pieza</span></div>
-        <div class="qty-wrap"><span class="qlab">Cantidad</span><span class="qty"><button type="button" data-qty="espejo:-1" aria-label="Quitar un espejo LED para visera">−</button><span class="qv" id="qv-espejo" aria-live="polite">0</span><button type="button" data-qty="espejo:1" aria-label="Agregar un espejo LED para visera">+</button></span></div>
-      </div>
-      <div class="prod-card" id="item-carplay">
-        <img class="p-thumb" src="img/img13.webp" alt="Adaptador USB inalámbrico para CarPlay y Android Auto" width="614" height="640" loading="lazy" decoding="async" />
-        <div><span class="tag">Conectividad</span><h3>CarPlay / Android Auto inalámbrico</h3><p class="p-desc">Adaptador que convierte en inalámbrica la conexión de su vehículo. Requiere que el vehículo ya cuente con CarPlay o Android Auto con cable de fábrica.</p></div>
-        <div class="p-price"><b>$500</b><span>el adaptador</span></div>
-        <div class="qty-wrap"><span class="qlab">Cantidad</span><span class="qty"><button type="button" data-qty="carplay:-1" aria-label="Quitar un adaptador CarPlay inalámbrico">−</button><span class="qv" id="qv-carplay" aria-live="polite">0</span><button type="button" data-qty="carplay:1" aria-label="Agregar un adaptador CarPlay inalámbrico">+</button></span></div>
-      </div>
-    </div>
-
-    <div class="order-box">
-      <h3>Tu pedido</h3>
-      <div id="sumLines" role="status" aria-live="polite"><p class="sum-empty">Todavía no eliges productos. Toca el botón <b>+</b> de lo que quieras pedir y aquí verás tu total.</p></div>
-      <div class="sum-total"><span>Total de productos</span><b id="sumTotal">$0</b></div>
-      <p class="honest">Sin pagos anticipados en esta página: al enviar tu pedido, <b>Zamcarlist te confirma stock y el costo del envío</b> a tu ciudad antes de pagar. Puedes recoger en Monterrey o pedir envío a toda la República.</p>
-      <div class="order-ctas">
-        <a class="btn btn-wa2" id="btnShopWhats" href="#" target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.6-1.5a.5.5 0 0 0 0-.5c-.1-.3-.6-1.5-.9-2-.2-.5-.5-.4-.6-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.2-.2-.5-.3Z"/></svg>Pedir por WhatsApp</a>
-        <button class="btn btn-msgr" type="button" id="btnShopMsgr"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2Zm1.1 12.4-2.5-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.8-2.7-5.4 5.7Z"/></svg>Pedir por Messenger</button>
-        <button class="btn btn-copy" type="button" id="btnShopCopy">Copiar mi pedido</button>
-      </div>
-      <p class="toast" id="shopToast" role="status"></p>
-      <p class="wa-line">WhatsApp de Zamcarlist: <b>812 388 4279</b></p>
     </div>
   </div>
 </div>
@@ -1203,20 +1165,19 @@ window.__ZAM_LOAD_PIXEL__=function(){
 <div class="page" id="page-terminos" data-page="terminos">
   <div class="wrap">
     <div class="page-head">
-      <div class="sec-head"><span class="label">Normas y privacidad</span><h1>Términos y Condiciones</h1><p>Condiciones del servicio de Desbloqueo Premium de funciones y de la venta de accesorios de Zamcarlist, conforme a la Ley Federal de Protección al Consumidor.</p></div>
+      <div class="sec-head"><span class="label">Normas y privacidad</span><h1>Términos y Condiciones</h1><p>Condiciones del servicio de Desbloqueo Premium de funciones de Zamcarlist, conforme a la Ley Federal de Protección al Consumidor.</p></div>
     </div>
     <div class="legal-body">
       <p class="legal-meta">Última actualización: 15 de noviembre de 2026 · Versión 1.0</p>
 
       <h2>1. El servicio</h2>
-      <p>Zamcarlist presta el servicio de <b>Desbloqueo Premium de funciones</b> (activación por software de funciones que el vehículo ya trae de fábrica) para vehículos del Grupo VAG y BMW / MINI, además de la venta de accesorios. El servicio es <b>únicamente presencial y con cita previa</b>, en <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. No hay servicio remoto ni a domicilio, salvo acuerdo expreso caso por caso si estás cerca de la zona. La cita dura aproximadamente <b>1 hora</b> (de 40 minutos a 1 hora 20, según las funciones elegidas).</p>
+      <p>Zamcarlist presta el servicio de <b>Desbloqueo Premium de funciones</b> (activación por software de funciones que el vehículo ya trae de fábrica) para vehículos del Grupo VAG y BMW / MINI. El servicio es <b>únicamente presencial y con cita previa</b>, en <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. No hay servicio remoto ni a domicilio, salvo acuerdo expreso caso por caso si estás cerca de la zona. La cita dura aproximadamente <b>1 hora</b> (de 40 minutos a 1 hora 20, según las funciones elegidas).</p>
 
       <h2>2. Precios totales en pesos mexicanos</h2>
       <ul>
         <li><b>Desbloqueo Premium Grupo VAG completo</b> (modelos 2023 y anteriores): <b>$800 MXN, precio total, IVA incluido</b>.</li>
         <li><b>Desbloqueo Premium BMW / MINI completo</b> (precio fijo): <b>$1,800 MXN, precio total, IVA incluido</b>.</li>
         <li><b>VAG 2024 en adelante:</b> no hay servicio completo ni precio fijo. Es revisión y diagnóstico en persona: pagas <b>solo por las funciones que sí queden activadas</b>, por el monto que se te informe y que aceptes en la cita antes de activarlas; <b>si ninguna función queda activada, no pagas nada</b>.</li>
-        <li><b>Accesorios:</b> pedales deportivos VAG <b>$400 MXN</b>, espejo LED para visera <b>$250 MXN</b> y adaptador CarPlay / Android Auto inalámbrico <b>$500 MXN</b>, precios totales con IVA incluido. El costo de envío, si aplica, se confirma antes de cualquier pago.</li>
       </ul>
       <p>El precio anunciado para tu modelo, año y versión es el precio que se respeta. <b>No hay pagos en línea:</b> el pago se realiza en persona, al prestarse el servicio.</p>
 
@@ -1258,7 +1219,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
       <p class="legal-meta">Última actualización: 17 de noviembre de 2026 · Versión 1.2</p>
 
       <h2>1. Regla principal</h2>
-      <p>Al abrir esta página por primera vez <b>no se carga ninguna cookie analítica ni publicitaria</b>. El píxel de Meta y Google Analytics solo se activan si los aceptas en el aviso de cookies. Si rechazas, cierras el aviso con la ✕ o simplemente lo ignoras, <b>no se carga el píxel de Meta ni Google Analytics</b> y la página funciona completa: precios, funciones, accesorios y agenda, sin excepción. El aviso <b>solo aparece una vez</b>: en cuanto se muestra, tu navegador guarda una marca de que ya lo viste, y si aceptas todo, rechazas todo o guardas tu configuración, también guarda esa elección. En tus siguientes visitas <b>el aviso ya no se abre solo</b>; al volver respetamos lo guardado: si aceptaste las publicitarias se cargan, si las rechazaste no se cargan, y si nunca elegiste, no se carga nada y queda un botón pequeño «Cookies» abajo a la izquierda para abrir el aviso cuando quieras.</p>
+      <p>Al abrir esta página por primera vez <b>no se carga ninguna cookie analítica ni publicitaria</b>. El píxel de Meta y Google Analytics solo se activan si los aceptas en el aviso de cookies. Si rechazas, cierras el aviso con la ✕ o simplemente lo ignoras, <b>no se carga el píxel de Meta ni Google Analytics</b> y la página funciona completa: precios, funciones y agenda, sin excepción. El aviso <b>solo aparece una vez</b>: en cuanto se muestra, tu navegador guarda una marca de que ya lo viste, y si aceptas todo, rechazas todo o guardas tu configuración, también guarda esa elección. En tus siguientes visitas <b>el aviso ya no se abre solo</b>; al volver respetamos lo guardado: si aceptaste las publicitarias se cargan, si las rechazaste no se cargan, y si nunca elegiste, no se carga nada y queda un botón pequeño «Cookies» abajo a la izquierda para abrir el aviso cuando quieras.</p>
 
       <h2>2. Cookies por categoría</h2>
       <div class="legal-table"><table>
@@ -1290,7 +1251,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <nav class="foot-links" aria-label="Páginas de Zamcarlist">
       <a href="#/inicio" data-nav="inicio">Inicio</a>
       <a href="#/coding" data-nav="coding">Desbloqueo</a>
-      <a href="#/accesorios" data-nav="accesorios">Accesorios</a>
       <a href="#/agenda" data-nav="agenda">Agenda</a>
       <a href="#/nosotros" data-nav="nosotros">Nosotros</a>
     </nav>
@@ -1345,18 +1305,17 @@ window.__ZAM_LOAD_PIXEL__=function(){
      también a hashchange/popstate (botón atrás, enlaces compartidos) y a la
      carga inicial con hash. Un hash desconocido (p. ej. #contenido del enlace
      «Saltar al contenido») no cambia de página. */
-  var PAGES=['inicio','coding','accesorios','agenda','nosotros','privacidad','terminos','cookies'];
+  var PAGES=['inicio','coding','agenda','nosotros','privacidad','terminos','cookies'];
   var TITLES={
     inicio:'Desbloqueo Premium de funciones para VAG y BMW / MINI en Monterrey | Zamcarlist',
     coding:'Desbloqueo Premium: funciones ocultas VAG y BMW / MINI | Zamcarlist',
-    accesorios:'Accesorios: pedales, espejo LED y CarPlay inalámbrico | Zamcarlist',
     agenda:'Programa tu cita de Desbloqueo Premium en Monterrey | Zamcarlist',
     nosotros:'Nosotros: Zamcarlist en Monterrey | Zamcarlist',
     privacidad:'Aviso de Privacidad | Zamcarlist',
     terminos:'Términos y Condiciones | Zamcarlist',
     cookies:'Política de Cookies | Zamcarlist'
   };
-  var LEGACY={top:'inicio',agendar:'agenda',vag:'coding',bmw:'coding',trabajos:'coding',preguntas:'coding',informacion:'coding',tienda:'accesorios',ubicacion:'nosotros',siguenos:'nosotros'};
+  var LEGACY={top:'inicio',agendar:'agenda',vag:'coding',bmw:'coding',trabajos:'coding',preguntas:'coding',informacion:'coding',ubicacion:'nosotros',siguenos:'nosotros'};
   var current=null;
   function parse(){
     var h=(location.hash||'').replace(/^#\/?/,'').split('/')[0].split('?')[0].toLowerCase();
@@ -1445,6 +1404,71 @@ window.__ZAM_LOAD_PIXEL__=function(){
   }
   tabVag.addEventListener('click',function(){show('vag');});
   tabBmw.addEventListener('click',function(){show('bmw');});
+})();
+</script>
+
+<script>
+(function(){
+  /* Catálogo desde Supabase (solo lectura pública, RLS).
+     La llave publicable es segura en el navegador por diseño de Supabase;
+     nunca se usa la llave secreta aquí. Si Supabase no responde, la página
+     conserva su contenido fijo (precios, funciones y fotos) y sigue
+     funcionando completa, incluida la agenda. */
+  var SUPABASE_URL='https://nvndcwbrrsqfqzlhsrqn.supabase.co';
+  var SUPABASE_KEY='sb_publishable_cCFGP8puLjD6Pp8wMxKvhw_KeJnsGDh';
+  var priceEls=document.querySelectorAll('.unlock-card .u-price');
+  var funcLists=document.querySelectorAll('.func-simple .fs-card ul');
+  var gal=document.querySelector('.gal-grid');
+  var skels=[];
+  priceEls.forEach(function(e){e.classList.add('skel');skels.push(e);});
+  funcLists.forEach(function(e){e.classList.add('skel');skels.push(e);});
+  if(gal){gal.classList.add('skel');skels.push(gal);}
+  function clearSkel(){skels.forEach(function(e){e.classList.remove('skel');});}
+  function money(n){return '$'+Number(n).toLocaleString('es-MX');}
+  function esc(s){return String(s==null?'':s).replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  var ctrl=null;
+  try{ctrl=new AbortController();}catch(e){}
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort();},6000);
+  var headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+  var opts={headers:headers};
+  if(ctrl)opts.signal=ctrl.signal;
+  fetch(SUPABASE_URL+'/rest/v1/services?select=*,service_functions(name,note,sort_order),service_photos(storage_path,alt_text,sort_order)&active=eq.true&order=sort_order',opts)
+  .then(function(r){if(!r.ok)throw new Error('supabase '+r.status);return r.json();})
+  .then(function(rows){
+    clearTimeout(timer);
+    if(!rows||!rows.length){clearSkel();return;}
+    var cards=document.querySelectorAll('.unlock-card');
+    rows.forEach(function(svc,idx){
+      var card=cards[idx];
+      if(card){
+        var p=card.querySelector('.u-price');
+        if(p&&svc.price_mxn!=null)p.textContent=money(svc.price_mxn);
+      }
+      var fns=(svc.service_functions||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
+      var ul=funcLists[idx];
+      if(ul&&fns.length){
+        ul.innerHTML=fns.map(function(f){
+          var note=f.note?'<small>'+esc(f.note)+'</small>':'';
+          return '<li><span>'+esc(f.name)+note+'</span></li>';
+        }).join('');
+      }
+    });
+    var photos=[];
+    rows.forEach(function(svc){
+      (svc.service_photos||[]).slice().sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);}).forEach(function(ph){
+        photos.push({src:ph.storage_path,alt:ph.alt_text||'',brand:svc.brand});
+      });
+    });
+    if(gal&&photos.length){
+      gal.classList.add('gal-slider');
+      gal.innerHTML=photos.map(function(ph){
+        var cap=ph.brand==='VAG'?'Grupo VAG — Trabajo realizado':'BMW / MINI — Trabajo realizado';
+        return '<figure class="gal-card"><div class="ph"><img src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>'+cap+'</b><span>'+esc(ph.alt)+'</span></figcaption></figure>';
+      }).join('');
+    }
+    clearSkel();
+  })
+  .catch(function(){clearTimeout(timer);clearSkel();});
 })();
 </script>
 <script>
@@ -2435,72 +2459,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
 })();
 </script>
 
-<script>
-(function(){
-  /* Tienda (Accesorios): cantidades, total y pedido por WhatsApp / Messenger.
-     Zamcarlist confirma stock y costo de envío antes de cualquier pago. */
-  var PRODUCTS={
-    pedales:{name:'Pedales deportivos VAG',price:400},
-    espejo:{name:'Espejo LED para visera',price:250},
-    carplay:{name:'Adaptador CarPlay / Android Auto inalámbrico',price:500}
-  };
-  var qty={pedales:0,espejo:0,carplay:0};
-  var sumLines=document.getElementById('sumLines'),sumTotal=document.getElementById('sumTotal'),
-      btnWhats=document.getElementById('btnShopWhats'),toast=document.getElementById('shopToast'),toastTimer=null;
-  if(!sumLines)return;
-  function money(n){return '$'+n.toLocaleString('es-MX');}
-  function totalQty(){return qty.pedales+qty.espejo+qty.carplay;}
-  function totalPrice(){var t=0;for(var k in qty)t+=qty[k]*PRODUCTS[k].price;return t;}
-  function buildOrder(){
-    var lines=['Hola, quiero hacer un pedido de accesorios en Zamcarlist:',''];
-    for(var k in qty){if(qty[k]>0)lines.push('• '+PRODUCTS[k].name+' × '+qty[k]+' — '+money(qty[k]*PRODUCTS[k].price));}
-    lines.push('');
-    lines.push('Total de productos: '+money(totalPrice())+' MXN');
-    lines.push('');
-    lines.push('¿Me confirmas stock y el costo del envío?');
-    return lines.join('\n');
-  }
-  function update(){
-    for(var k in qty){
-      document.getElementById('qv-'+k).textContent=qty[k];
-      document.getElementById('item-'+k).classList.toggle('sel',qty[k]>0);
-    }
-    if(totalQty()===0){
-      sumLines.innerHTML='<p class="sum-empty">Todavía no eliges productos. Toca el botón <b>+</b> de lo que quieras pedir y aquí verás tu total.</p>';
-    }else{
-      var html='';
-      for(var k2 in qty){if(qty[k2]>0)html+='<div class="sum-line"><span>'+PRODUCTS[k2].name+' × '+qty[k2]+'</span><span>'+money(qty[k2]*PRODUCTS[k2].price)+'</span></div>';}
-      sumLines.innerHTML=html;
-    }
-    sumTotal.textContent=money(totalPrice());
-    btnWhats.href='https://wa.me/528123884279?text='+encodeURIComponent(buildOrder());
-  }
-  document.querySelectorAll('[data-qty]').forEach(function(b){
-    b.addEventListener('click',function(){
-      var parts=b.getAttribute('data-qty').split(':'),id=parts[0],d=parseInt(parts[1],10);
-      qty[id]=Math.max(0,Math.min(9,qty[id]+d));update();
-    });
-  });
-  function showToast(text){toast.textContent=text;toast.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show');},3400);}
-  function copyOrder(done){
-    var msg=buildOrder();
-    function fallback(){var ta=document.createElement('textarea');ta.value=msg;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);if(done)done(ok);}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).then(function(){if(done)done(true);},fallback);}else{fallback();}
-  }
-  document.getElementById('btnShopCopy').addEventListener('click',function(){
-    if(totalQty()===0){showToast('Primero elige al menos un producto con el botón +.');return;}
-    copyOrder(function(ok){showToast(ok?'Pedido copiado. Pégalo donde lo necesites.':'No se pudo copiar automáticamente: mejor envía tu pedido por WhatsApp con el botón verde.');});
-  });
-  document.getElementById('btnShopMsgr').addEventListener('click',function(){
-    if(totalQty()===0){showToast('Primero elige al menos un producto con el botón +.');return;}
-    copyOrder(function(ok){showToast(ok?'Pedido copiado. Se abrirá Messenger: pégalo en la conversación y envíalo.':'Se abrirá Messenger. Si el pedido no se pegó solo, envíalo por WhatsApp con el botón verde.');window.open('https://m.me/zamcarlist','_blank','noopener');});
-  });
-  btnWhats.addEventListener('click',function(e){
-    if(totalQty()===0){e.preventDefault();showToast('Primero elige al menos un producto con el botón +.');}
-  });
-  update();
-})();
-</script>
+
 <script>
 (function(){
   /* Consentimiento de cookies — que no insista.
