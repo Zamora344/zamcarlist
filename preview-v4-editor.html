@@ -303,6 +303,30 @@ html{scroll-padding-top:120px}
 @media(max-width:480px){.wa-float{right:12px;bottom:12px}}
 @media(max-width:560px){.wa-float{width:54px;height:54px;padding:0;justify-content:center;gap:0}.wa-float .wa-txt{display:none}}
 
+/* ============ ML (Jiron) — Precio y mensualidad ============ */
+.ml-monthly[hidden]{display:none}
+.hero-card .ml-monthly{display:block;margin-top:6px;font-size:.82rem;font-weight:800;color:var(--gold-bright)}
+.unlock-card .u-monthly{margin-top:8px;font-size:.9rem;font-weight:800;color:var(--gold-bright)}
+/* ============ ML (Jiron) — Cuándo, dónde y devolución ============ */
+.ml-info{padding:52px 0 0}
+.ml-info h2{font-size:clamp(1.5rem,3.4vw,2.1rem);text-transform:uppercase;letter-spacing:.03em;margin-bottom:18px}
+.ml-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ml-info-grid article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.ml-info-grid h3{font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:8px}
+.ml-info-grid p{margin:0;font-size:.95rem;font-weight:600;color:var(--ink-2);line-height:1.55}
+@media(max-width:820px){.ml-info-grid{grid-template-columns:1fr}.ml-info{padding-top:38px}}
+/* ============ ML (Jiron) — Barra inferior fija ============ */
+.ml-bar{position:fixed;left:0;right:0;bottom:0;z-index:65;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -12px 32px rgba(34,24,18,.14);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.ml-bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ml-bar-price{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.ml-bar-price b{font-family:"Archivo",sans-serif;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.ml-bar-price .ml-monthly{font-size:.8rem;font-weight:800;color:var(--gold-bright);white-space:nowrap}
+.ml-bar .btn{min-height:48px;flex:none}
+body{padding-bottom:86px}
+.wa-float{bottom:86px}
+.cookie-banner{bottom:86px}
+@media(max-width:640px){.wa-float{bottom:92px}.cookie-banner{bottom:92px}}
+
 /* Pestañas Coding */
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
 .tab-btn{cursor:pointer;font:inherit;font-family:"Archivo",sans-serif;font-weight:800;font-size:1rem;color:var(--ink-2);background:var(--surface);border:2px solid var(--line-strong);border-radius:999px;padding:13px 26px;min-height:52px;transition:border-color .15s ease,background .15s ease,color .15s ease}
@@ -840,21 +864,33 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <div class="wrap">
       <div class="hero-in">
         <p class="place" data-i18n-html="heroPlace">Desbloqueo Premium de funciones <b>· Monterrey</b></p>
-        <h1 data-i18n="heroH1">Su vehículo incluye más funciones. Nosotros las activamos.</h1>
-        <p class="sub" data-i18n-html="heroSub">Zamcarlist es Desbloqueo Premium en persona para <strong>Grupo VAG</strong> y <strong>BMW / MINI</strong> en Monterrey: activamos las funciones que su auto ya trae de fábrica, con respaldo previo y comprobación al final.</p>
+        <h1 data-i18n="heroH1">Desbloqueo Premium de funciones</h1>
+        <p class="sub" data-i18n-html="heroSub">Su vehículo incluye más funciones. Nosotros las activamos.</p>
         <div class="hero-ctas">
           <a class="btn btn-gold" href="#/agenda" data-nav="agenda"><span data-i18n="ctaBook">Agendar mi cita</span></a>
           <a class="btn btn-wa2" href="https://wa.me/528123884279?text=Hola%2C%20me%20gustar%C3%ADa%20cotizar%20el%20Desbloqueo%20Premium%20de%20funciones%20de%20mi%20veh%C3%ADculo." target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.6-1.5a.5.5 0 0 0 0-.5c-.1-.3-.6-1.5-.9-2-.2-.5-.5-.4-.6-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.2-.2-.5-.3Z"/></svg>WhatsApp</a>
         </div>
         <div class="hero-card glass" id="glassHero">
-          <div class="hc"><b>$800</b><span data-i18n="heroCardVag">Desbloqueo VAG completo · 2023 y anteriores</span></div>
+          <div class="hc"><b data-ml-price="vag">$800</b><span class="ml-monthly" data-ml-monthly="vag" hidden>12 meses de $67</span><span data-i18n="heroCardVag">Desbloqueo VAG completo · 2023 y anteriores</span></div>
           <div class="hc"><b><em data-i18n="heroCardRevT">Revisión</em></b><span data-i18n="heroCardRev">VAG 2024+ · pagas solo lo que quede activado; si nada queda, no pagas</span></div>
-          <div class="hc"><b><em class="steel">$1,800</em></b><span data-i18n="heroCardBmw">BMW / MINI completo · precio fijo</span></div>
+          <div class="hc"><b><em class="steel" data-ml-price="bmw">$1,800</em></b><span class="ml-monthly" data-ml-monthly="bmw" hidden>12 meses de $150</span><span data-i18n="heroCardBmw">BMW / MINI completo · precio fijo</span></div>
           <p class="hc-note" data-i18n="heroCardNote">Con cita previa, en persona, en HEB Sendero, General Escobedo, Nuevo León.</p>
         </div>
       </div>
     </div>
   </header>
+  <!-- ML (Jiron) — Cuándo, dónde y devolución: una sola sección con la
+       información de la cita, el punto y la garantía, en vez de repartida. -->
+  <section class="ml-info" aria-labelledby="mlInfoH">
+    <div class="wrap">
+      <h2 id="mlInfoH" data-i18n="mlInfoH">Cuándo, dónde y devolución</h2>
+      <div class="ml-info-grid">
+        <article><h3>Cuándo</h3><p data-i18n="mlCuando">Con cita previa. Entre semana desde las 5:00 pm; sábado y domingo de 9:00 am a 7:00 pm. La cita dura alrededor de 1 hora.</p></article>
+        <article><h3>Dónde</h3><p data-i18n="mlDonde">HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. El servicio es en persona, en ese punto.</p></article>
+        <article><h3>Devolución</h3><p data-i18n="mlDevol">Garantía de 90 días por escrito. Si el servicio presenta un defecto imputable a Zamcarlist, puedes optar por la reposición del servicio, la rescisión con devolución del precio o la reducción del precio, en los términos de la ley.</p></article>
+      </div>
+    </div>
+  </section>
   <div class="wrap">
     <div class="home-shortcuts">
       <a class="shortcut" href="#/coding" data-nav="coding"><h3 data-i18n="scH1">Desbloqueo Premium</h3><p data-i18n="scP1">Funciones ocultas para VAG y BMW / MINI: completo hasta 2023 y solo revisión en 2024+. Precios, proceso y trabajos realizados.</p><span class="go"><span data-i18n="scGo1">Ver el servicio</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
@@ -879,6 +915,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
         <h2 class="u-brand">Grupo <em>VAG</em></h2>
         <p class="u-models">Volkswagen · SEAT · Cupra · Audi</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
+        <p class="u-monthly" data-ml-monthly="vag" hidden>12 meses de $67</p>
         <p class="u-price-cap" data-i18n="codCapVag">Completo · Modelos 2023 y anteriores</p>
         <p class="u-note" data-i18n-html="codNoteVag"><b>¿Tu VAG es 2024 o más nuevo?</b> Solo revisión en persona: pagas únicamente por lo que sí quede activado. Si nada queda, no pagas.</p>
         <div class="panel-ctas">
@@ -890,6 +927,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
         <h2 class="u-brand"><em class="steel">BMW / MINI</em></h2>
         <p class="u-models">Serie 1 a 7 · X1 a X7 · Cooper · Countryman</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
+        <p class="u-monthly" data-ml-monthly="bmw" hidden>12 meses de $150</p>
         <p class="u-price-cap" data-i18n="codCapBmw">Completo · Precio fijo</p>
         <p class="u-note" data-i18n-html="codNoteBmw">Se hace en <b>una sola visita</b>, con cita previa. Antes de confirmar, te decimos qué funciones sí aplican a tu modelo y año.</p>
         <div class="panel-ctas">
@@ -1325,6 +1363,15 @@ window.__ZAM_LOAD_PIXEL__=function(){
   </div>
 </div></footer>
 
+<!-- ML (Jiron) — Barra inferior fija: precio + Agendar mi cita, siempre al
+     alcance del pulgar. El precio viene del catálogo (ver script ML abajo). -->
+<div class="ml-bar" id="mlBar" role="region" aria-label="Agendar cita">
+  <div class="ml-bar-in">
+    <div class="ml-bar-price"><b data-ml-bar-price>Desde $800</b><span class="ml-monthly" data-ml-bar-monthly hidden>12 meses de $67</span></div>
+    <a class="btn btn-gold" href="#/agenda" data-nav="agenda"><span data-i18n="ctaBook">Agendar mi cita</span></a>
+  </div>
+</div>
+
 <a class="wa-float" id="glassWa" href="https://wa.me/528123884279?text=Hola%2C%20me%20gustar%C3%ADa%20cotizar%20el%20Desbloqueo%20Premium%20de%20funciones%20de%20mi%20veh%C3%ADculo." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a Zamcarlist">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.6-1.5a.5.5 0 0 0 0-.5c-.1-.3-.6-1.5-.9-2-.2-.5-.5-.4-.6-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.2-.2-.5-.3Z"/></svg>
   <span class="wa-txt">WhatsApp</span>
@@ -1531,6 +1578,52 @@ window.__ZAM_LOAD_PIXEL__=function(){
 </script>
 <script>
 (function(){
+  /* ML (Jiron) — Precios y mensualidad desde el catálogo, SIN tocar el
+     bloque del catálogo (v3): observa los .u-price que el catálogo llena y
+     copia los valores vivos al hero, a las tarjetas y a la barra inferior.
+     La mensualidad es precio/12 redondeado ("12 meses de $X"). Si el
+     catálogo falla, las líneas de mensualidad quedan ocultas: nunca se
+     muestra un número inventado. Las mensualidades (MSI) NO son una oferta
+     confirmada: el dueño debe confirmarlas o quitar estas líneas. */
+  var MONTHS=12;
+  function money(n){return '$'+Math.round(n).toLocaleString('es-MX');}
+  function num(txt){var m=String(txt||'').replace(/[^\d]/g,'');return m?Number(m):null;}
+  function setMonthly(key,price){
+    var mo=Math.round(price/MONTHS);
+    document.querySelectorAll('[data-ml-monthly="'+key+'"]').forEach(function(el){
+      el.textContent='12 meses de '+money(mo);el.hidden=false;
+    });
+  }
+  function sync(){
+    var cards=document.querySelectorAll('.unlock-card .u-price');
+    var keys=['vag','bmw'];
+    var prices=[];
+    cards.forEach(function(p,i){
+      var v=num(p.textContent);
+      if(v==null)return;
+      prices.push(v);
+      var k=keys[i]||('c'+i);
+      document.querySelectorAll('[data-ml-price="'+k+'"]').forEach(function(el){el.textContent=money(v);});
+      setMonthly(k,v);
+    });
+    var bar=document.querySelector('[data-ml-bar-price]');
+    var barMo=document.querySelector('[data-ml-bar-monthly]');
+    if(bar&&prices.length){
+      var min=Math.min.apply(null,prices);
+      bar.textContent='Desde '+money(min);
+      if(barMo){barMo.textContent='12 meses de '+money(Math.round(min/MONTHS));barMo.hidden=false;}
+    }
+  }
+  var obs=null;
+  try{obs=new MutationObserver(function(){sync();});}catch(e){obs=null;}
+  document.querySelectorAll('.unlock-card .u-price').forEach(function(p){
+    if(obs)obs.observe(p,{childList:true,characterData:true,subtree:true});
+  });
+  sync();
+})();
+</script>
+<script>
+(function(){
   /* v4-editor — Textos y fotos de la página desde Supabase (Edge Function
      page-content, SIN llave en la página: la función lee las tablas con su
      propia llave en el servidor). Los textos que ya trae el HTML son el
@@ -1573,6 +1666,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
     bento_desbloqueo:{title:'scH1',text:'scP1',cta:'scGo1'},
     bento_agenda:{title:'scH2',text:'scP2'},
     bento_visitanos:{title:'scVisitH',text:'scVisitP'},
+    info_visit:{title:'mlInfoH',cuando:'mlCuando',donde:'mlDonde',devolucion:'mlDevol'},
     unlock_head:{label:'codLabel',title:'codH1',lead:'codLead'},
     card_vag:{caption:'codCapVag',note:'codNoteVag',cta:'codCtaVag'},
     card_bmw:{caption:'codCapBmw',note:'codNoteBmw',cta:'codCtaBmw'},
@@ -1596,6 +1690,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
      esto: el elemento oculto simplemente no se reconstruye. */
   var HIDE={
     hero:function(){return [document.querySelector('.hero')];},
+    info_visit:function(){return [document.querySelector('.ml-info')];},
     unlock_head:function(){return closestEl('codH1','.sec-head');},
     card_vag:function(){var c=document.querySelectorAll('.unlock-card');return c[0]?[c[0]]:[];},
     card_bmw:function(){var c=document.querySelectorAll('.unlock-card');return c[1]?[c[1]]:[];},
