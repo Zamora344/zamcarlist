@@ -263,9 +263,6 @@ html{scroll-padding-top:120px}
 .hero .wrap{position:relative;padding-top:158px;padding-bottom:52px;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end}
 @keyframes rise{from{transform:translateY(18px)}to{transform:translateY(0)}}
 .hero-in{animation:rise .8s cubic-bezier(.22,.8,.3,1) both}
-.hero .place{font-size:.95rem;font-weight:700;color:var(--ink-2);margin-bottom:18px}
-.hero .place::before{content:"";display:inline-block;vertical-align:middle;width:34px;height:3px;border-radius:99px;background:var(--gold-soft);margin-right:10px}
-.hero .place b{color:var(--gold-bright);font-weight:800;white-space:nowrap}
 .hero h1{font-size:clamp(2.6rem,7vw,5rem);color:var(--ink);max-width:14.5ch}
 .hero .sub{margin-top:20px;font-size:clamp(1.02rem,2.1vw,1.22rem);color:var(--ink-2);max-width:36rem;font-weight:600;line-height:1.6}
 .hero .sub strong{color:var(--ink)}
@@ -285,8 +282,7 @@ html{scroll-padding-top:120px}
 .hero-card .hc b em{font-style:normal;color:var(--gold-bright)}
 .hero-card .hc b em.steel{color:var(--steel-bright)}
 .hero-card .hc span{font-size:.8rem;font-weight:700;color:var(--ink-2)}
-.hero-card .hc-note{margin-left:auto;font-size:.9rem;font-weight:600;color:var(--ink-2);max-width:15rem}
-@media(max-width:640px){.hero-card .hc-note{margin-left:0;max-width:none}.hero-card{padding-right:80px}}
+@media(max-width:640px){.hero-card{padding-right:80px}}
 .home-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:34px 0 6px}
 .shortcut{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;text-decoration:none;box-shadow:0 14px 30px rgba(146,84,20,.06);transition:transform .16s ease,border-color .16s ease}
 .shortcut:hover{transform:translateY(-3px);border-color:var(--line-strong)}
@@ -338,7 +334,6 @@ body{padding-bottom:86px}
   .hero-card .hc:nth-child(1){grid-column:1;grid-row:1}
   .hero-card .hc:nth-child(3){grid-column:2;grid-row:1}
   .hero-card .hc:nth-child(2){grid-column:1/-1;grid-row:2}
-  .hero-card .hc-note{grid-column:1/-1;grid-row:3;margin-left:0;max-width:none}
 }
 
 /* Pestañas Coding */
@@ -879,7 +874,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <div class="shade" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-in">
-        <p class="place" data-i18n-html="heroPlace">Desbloqueo Premium de funciones <b>· Monterrey</b></p>
         <h1 data-i18n="heroH1">Desbloqueo Premium de funciones</h1>
         <p class="sub" data-i18n-html="heroSub">Su vehículo incluye más funciones. Nosotros las activamos.</p>
         <div class="hero-ctas">
@@ -890,7 +884,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
           <div class="hc"><b data-ml-price="vag">$849</b><span data-i18n="heroCardVag">Desbloqueo VAG completo · 2023 y anteriores</span></div>
           <div class="hc"><b><em data-i18n="heroCardRevT">Revisión</em></b><span data-i18n="heroCardRev">VAG 2024+ · pagas solo lo que quede activado; si nada queda, no pagas</span></div>
           <div class="hc"><b><em class="steel" data-ml-price="bmw">$1,849</em></b><span data-i18n="heroCardBmw">BMW / MINI completo · precio fijo</span></div>
-          <p class="hc-note" data-i18n="heroCardNote">Con cita previa, en persona, en HEB Sendero, General Escobedo, Nuevo León.</p>
         </div>
       </div>
     </div>
@@ -901,9 +894,9 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <div class="wrap">
       <h2 id="mlInfoH" data-i18n="mlInfoH">Cuándo, dónde y pago</h2>
       <div class="ml-info-grid">
-        <article><h3>Cuándo</h3><p data-i18n="mlCuando">Con cita previa. Entre semana desde las 5:00 pm; sábado y domingo de 9:00 am a 7:00 pm. La cita dura alrededor de 1 hora.</p></article>
-        <article><h3>Dónde</h3><p data-i18n="mlDonde">HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. El servicio es en persona, en ese punto.</p></article>
-        <article><h3>Pago</h3><p data-i18n="mlPago">Tarjeta de débito, tarjeta de crédito, efectivo o transferencia.</p></article>
+        <article><h3 data-i18n="mlLabCuando">Cuándo</h3><p data-i18n="mlCuando">Con cita previa. Entre semana desde las 5:00 pm; sábado y domingo de 9:00 am a 7:00 pm. La cita dura alrededor de 1 hora.</p></article>
+        <article><h3 data-i18n="mlLabDonde">Dónde</h3><p data-i18n="mlDonde">HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. El servicio es en persona, en ese punto.</p></article>
+        <article><h3 data-i18n="mlLabPago">Pago</h3><p data-i18n="mlPago">Tarjeta de débito, tarjeta de crédito, efectivo o transferencia.</p></article>
       </div>
     </div>
   </section>
@@ -921,15 +914,15 @@ window.__ZAM_LOAD_PIXEL__=function(){
 <div class="page" id="page-coding" data-page="coding">
   <div class="wrap">
     <div class="page-head">
-      <div class="sec-head"><span class="label" data-i18n="codLabel">Desbloqueo Premium de funciones</span><h1 data-i18n="codH1">Desbloqueo Premium</h1><p data-i18n="codLead">Tu auto ya trae funciones de fábrica que vienen apagadas. Las activamos frente a ti, con respaldo previo y sin modificar el hardware.</p></div>
+      <div class="sec-head"><h1 data-i18n="codH1">Desbloqueo Premium</h1><p data-i18n="codLead">Tu auto ya trae funciones de fábrica que vienen apagadas. Las activamos frente a ti, con respaldo previo y sin modificar el hardware.</p></div>
     </div>
 
-    <div id="catError" class="cat-error" hidden><b>No pudimos cargar los precios y funciones en este momento</b>Revisa tu conexión e inténtalo de nuevo. La agenda sigue disponible, pero los precios y las funciones se confirman al cargar el catálogo.<br><button type="button" class="btn btn-gold" id="catRetry" data-i18n="wRetry">Reintentar</button></div>
+    <div id="catError" class="cat-error" hidden><b data-i18n="catErrT">No pudimos cargar los precios y funciones en este momento</b><span data-i18n="catErrP">Revisa tu conexión e inténtalo de nuevo. La agenda sigue disponible, pero los precios y las funciones se confirman al cargar el catálogo.</span><br><button type="button" class="btn btn-gold" id="catRetry" data-i18n="catRetry">Reintentar</button></div>
 
     <div class="unlock-grid">
       <article class="unlock-card">
-        <h2 class="u-brand">Grupo <em>VAG</em></h2>
-        <p class="u-models">Volkswagen · SEAT · Cupra · Audi</p>
+        <h2 class="u-brand" data-i18n-html="codBrandVag">Grupo <em>VAG</em></h2>
+        <p class="u-models" data-i18n="codModelsVag">Volkswagen · SEAT · Cupra · Audi</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
         <p class="u-price-cap" data-i18n="codCapVag">Completo · Modelos 2023 y anteriores</p>
         <p class="u-note" data-i18n-html="codNoteVag"><b>¿Tu VAG es 2024 o más nuevo?</b> Solo revisión en persona: pagas únicamente por lo que sí quede activado. Si nada queda, no pagas.</p>
@@ -939,8 +932,8 @@ window.__ZAM_LOAD_PIXEL__=function(){
         </div>
       </article>
       <article class="unlock-card">
-        <h2 class="u-brand"><em class="steel">BMW / MINI</em></h2>
-        <p class="u-models">Serie 1 a 7 · X1 a X7 · Cooper · Countryman</p>
+        <h2 class="u-brand" data-i18n-html="codBrandBmw"><em class="steel">BMW / MINI</em></h2>
+        <p class="u-models" data-i18n="codModelsBmw">Serie 1 a 7 · X1 a X7 · Cooper · Countryman</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
         <p class="u-price-cap" data-i18n="codCapBmw">Completo · Precio fijo</p>
         <p class="u-note" data-i18n-html="codNoteBmw">Se hace en <b>una sola visita</b>, con cita previa. Antes de confirmar, te decimos qué funciones sí aplican a tu modelo y año.</p>
@@ -988,7 +981,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
     </div>
 
     <div class="block">
-      <h2 data-i18n="galH2">Trabajos reales</h2>
+      <h2 data-i18n="galH2">Trabajos realizados</h2>
       <p class="lead" data-i18n="galLead">Fotos de autos atendidos por Zamcarlist, sin fotos de catálogo.</p>
       <div class="gal-grid">
         <figure class="gal-card skel" aria-hidden="true"><div class="ph"></div><figcaption><b>&nbsp;</b><span>&nbsp;</span></figcaption></figure>
@@ -1034,7 +1027,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
 <div class="page" id="page-agenda" data-page="agenda">
   <div class="wrap">
     <div class="page-head">
-      <div class="sec-head"><span class="label" data-i18n="agLabel">Programa tu cita</span><h1 data-i18n="agH1">Agenda tu Desbloqueo Premium</h1><p><span data-i18n-html="agLead">El servicio es <b>solo con cita, en persona en Monterrey</b>, en <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. Agenda en <b>3 pasos</b> aquí mismo: primero tus datos, luego eliges día y hora — <b>sin que se reserve todavía</b> — y al final revisas el resumen y envías. Tu cita se aparta solo cuando envías el paso 3.</span></p><div class="hero-ctas" style="margin-top:22px"><a class="btn btn-gold" href="#wizard">Empezar mi reserva</a><a class="btn btn-line" href="https://wa.me/528123884279?text=Hola%2C%20tengo%20una%20duda%20antes%20de%20agendar%20mi%20cita%20de%20Desbloqueo%20Premium." target="_blank" rel="noopener">Dudas por WhatsApp</a></div></div>
+      <div class="sec-head"><span class="label" data-i18n="agLabel">Programa tu cita</span><h1 data-i18n="agH1">Agenda tu Desbloqueo Premium</h1><p><span data-i18n-html="agLead">El servicio es <b>solo con cita, en persona en Monterrey</b>, en <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>. Agenda en <b>3 pasos</b> aquí mismo: primero tus datos, luego eliges día y hora — <b>sin que se reserve todavía</b> — y al final revisas el resumen y envías. Tu cita se aparta solo cuando envías el paso 3.</span></p><div class="hero-ctas" style="margin-top:22px"><a class="btn btn-gold" href="#wizard" data-i18n="agCtaStart">Empezar mi reserva</a><a class="btn btn-line" href="https://wa.me/528123884279?text=Hola%2C%20tengo%20una%20duda%20antes%20de%20agendar%20mi%20cita%20de%20Desbloqueo%20Premium." target="_blank" rel="noopener" data-i18n="ctaWa">Dudas por WhatsApp</a></div></div>
     </div>
 
     <div class="agenda-info">
@@ -1045,7 +1038,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
 
     <div class="block" style="padding-top:34px">
       <h2 data-i18n="agStepsH2">Reserva tu cita en 3 pasos</h2>
-      <p class="lead" data-i18n="agStepsLead">Elegir un horario en el paso 2 significa que ya quieres el servicio; si todavía tienes dudas de qué se le puede activar a tu auto, pregunta primero por WhatsApp. Nada se aparta hasta que envías el paso 3.</p>
+      <p class="lead" data-i18n="agStepsLead">Elegir un horario en el paso 2 significa que ya quieres el servicio; si todavía tienes dudas de qué se le puede activar a tu auto, pregunta primero por WhatsApp.</p>
       <div class="wizard glass" id="wizard">
         <div class="wiz-steps" aria-label="Pasos de la reserva: toca un paso anterior para volver sin perder tus datos">
           <button type="button" class="wiz-step on" id="wizInd1" data-gostep="1" aria-current="step"><span class="wn" aria-hidden="true">1</span><span data-i18n="wizStep1">Tus datos</span></button>
@@ -1069,7 +1062,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
             <label><span data-i18n="fVersion">Versión</span><input id="wVersion" type="text" placeholder="Ej. Sportline, Highline, M Sport…" data-i18n-ph="fVersionPh" enterkeyhint="done" autocomplete="off" /></label>
           </div>
           <p class="w-sub" data-i18n="wSvc">Servicio que aplica</p>
-          <p class="w-note" id="wSvcNote" aria-live="polite">Elige tu marca y año y aquí te mostramos el servicio que aplica a tu auto.</p>
+          <p class="w-note" id="wSvcNote" aria-live="polite" data-i18n="wSvcNote">Elige tu marca y año y aquí te mostramos el servicio que aplica a tu auto.</p>
           <p class="w-err" id="wErr1" role="alert"></p>
           <div class="w-nav">
             <button type="button" class="btn btn-line" id="wBack1" disabled aria-disabled="true" title="Estás en el primer paso" data-i18n="wizBack">Atrás</button>
@@ -1084,7 +1077,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
           <div class="cal-legend" style="margin-top:16px"><span><span class="cal-dot free"></span><span data-i18n="legFree">Libre</span></span><span><span class="cal-dot busy"></span><span data-i18n="legBusy">Ocupado</span></span><span><span class="cal-dot sel"></span><span data-i18n="legSel">Tu selección</span></span></div>
           <p class="w-note" id="wAvailNote" aria-live="polite"></p>
           <div class="w-days" id="wDays"></div>
-          <p class="w-selbar" id="wSelInfo" aria-live="polite">Aún no eliges horario. Toca una hora libre para continuar.</p>
+          <p class="w-selbar" id="wSelInfo" aria-live="polite" data-i18n="wSelInfo">Aún no eliges horario. Toca una hora libre para continuar.</p>
           <p class="w-err" id="wErr2" role="alert"></p>
           <div class="w-nav">
             <button type="button" class="btn btn-line" id="wBack2" data-i18n="wizBack">Atrás</button>
@@ -1135,20 +1128,18 @@ window.__ZAM_LOAD_PIXEL__=function(){
     <div class="about-grid">
       <div class="about-photo"><img src="https://zamcarlist.com/img/img14.webp" alt="BMW Serie 3 atendido por Zamcarlist en Monterrey" width="1023" height="505" loading="lazy" decoding="async" /></div>
       <div class="about-body">
-        <h2 data-i18n="abH2">Desbloqueo Premium de funciones, en persona</h2>
         <p data-i18n-html="abP1"><b>Zamcarlist</b> es una empresa de Monterrey que activa las funciones que tu auto ya trae de fábrica pero desactivadas: el <b>Desbloqueo Premium de funciones</b> para Grupo VAG y BMW / MINI, sin modificar el hardware de tu vehículo.</p>
         <p data-i18n="abP2">Así trabajamos: antes de tu cita te confirmamos qué funciones sí aplican a tu modelo, año y versión exactos; en la cita activamos función por función frente a ti, y si algo no te gusta, se desactiva en el momento. El servicio dura alrededor de una hora y es solo con cita previa.</p>
         <p data-i18n-html="abP3">Atendemos en persona en <b>HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</b>.</p>
         <div class="panel-ctas">
           <a class="btn btn-gold" href="#/agenda" data-nav="agenda"><span data-i18n="ctaBook">Agendar mi cita</span></a>
-          <a class="btn btn-fb" href="https://www.facebook.com/61575384222185" target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"/></svg>Síguenos en Facebook</a>
-          <a class="btn btn-line" href="https://wa.me/528123884279" target="_blank" rel="noopener">WhatsApp 812 388 4279</a>
+          <a class="btn btn-line" href="https://wa.me/528123884279" target="_blank" rel="noopener" data-i18n="abWaBtn">WhatsApp 812 388 4279</a>
         </div>
       </div>
     </div>
 
     <div class="fb-banner">
-      <div class="fb-txt"><b data-i18n="fbB">Sigue a Zamcarlist en Facebook</b><p data-i18n="fbP">Ahí publicamos trabajos reales, funciones nuevas y avisos de agenda. Síguenos y mándanos mensaje directo desde la página.</p></div>
+      <div class="fb-txt"><b data-i18n="fbB">Sigue a Zamcarlist en Facebook</b><p data-i18n="fbP">Ahí publicamos trabajos, funciones nuevas y avisos de agenda. Síguenos y mándanos mensaje directo desde la página.</p></div>
       <a class="btn" href="https://www.facebook.com/61575384222185" target="_blank" rel="noopener" aria-label="Seguir a Zamcarlist en Facebook en una pestaña nueva"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"/></svg>Seguir en Facebook</a>
     </div>
 
@@ -1367,7 +1358,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
   </nav>
   <div class="foot-lines">
     <small data-i18n-html="ftLine1"><strong>Zamcarlist</strong> · Desbloqueo Premium de funciones · Monterrey, MX — Precios totales en pesos mexicanos (MXN), IVA incluido.</small>
-    <small>HEB Sendero · Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</small>
+    <small data-i18n="ftLine2">HEB Sendero · Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León</small>
     <small data-i18n="ftLine3">Zamcarlist es un negocio independiente, sin afiliación con Volkswagen, Audi, SEAT, Cupra, BMW ni MINI.</small>
   </div>
 </div></footer>
@@ -1579,7 +1570,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
       if(gal&&photos.length){
         gal.classList.add('gal-slider');
         gal.innerHTML=photos.map(function(ph){
-          var cap=ph.brand==='VAG'?'Grupo VAG — Trabajo realizado':'BMW / MINI — Trabajo realizado';
+          var cap=ph.brand==='VAG'?'Grupo VAG':'BMW / MINI';
           return '<figure class="gal-card"><div class="ph"><img src="'+esc(ph.src)+'" alt="'+esc(ph.alt)+'" width="900" height="1200" loading="lazy" decoding="async" /></div><figcaption><b>'+cap+'</b><span>'+esc(ph.alt)+'</span></figcaption></figure>';
         }).join('');
       }
@@ -1638,12 +1629,15 @@ window.__ZAM_LOAD_PIXEL__=function(){
   var PAGE_CONTENT_URL='https://nvndcwbrrsqfqzlhsrqn.supabase.co/functions/v1/page-content';
   /* Claves con HTML interno (de texts.json): se asignan con innerHTML; el
      resto, con textContent. */
-  var HTML_KEYS={heroPlace:1,heroSub:1,codNoteVag:1,codNoteBmw:1,funcVagH:1,faqA1:1,faqA2:1,faqA3:1,faqA4:1,agLead:1,abLead:1,abP1:1,abP3:1,ftLine1:1};
+  var HTML_KEYS={heroSub:1,codBrandVag:1,codBrandBmw:1,codNoteVag:1,codNoteBmw:1,funcVagH:1,faqA1:1,faqA2:1,faqA3:1,faqA4:1,agLead:1,abLead:1,abP1:1,abP3:1,ftLine1:1,ckFull:1,ckShort:1,w2Lead:1,w3Lead:1,wDoneP:1};
   function setI18n(key,value){
     if(value==null)return;
     var html=!!HTML_KEYS[key];
     document.querySelectorAll('[data-i18n="'+key+'"],[data-i18n-html="'+key+'"]').forEach(function(el){
       if(html)el.innerHTML=value;else el.textContent=value;
+    });
+    document.querySelectorAll('[data-i18n-ph="'+key+'"]').forEach(function(el){
+      el.placeholder=value;
     });
   }
   function hideEl(el){if(el)el.style.display='none';}
@@ -1665,14 +1659,14 @@ window.__ZAM_LOAD_PIXEL__=function(){
      el bloque trae en body; lo demás queda con el texto actual del HTML. */
   var TEXT_MAP={
     nav:{inicio:'navHome',desbloqueo:'navCoding',agenda:'navAgenda',nosotros:'navAbout',cta:'navCta'},
-    hero:{eyebrow:'heroPlace',title:'heroH1',subtitle:'heroSub',cta_book:'ctaBook',card_vag:'heroCardVag',card_rev_title:'heroCardRevT',card_rev:'heroCardRev',card_bmw:'heroCardBmw',card_note:'heroCardNote'},
+    hero:{title:'heroH1',subtitle:'heroSub',cta_book:'ctaBook',card_vag:'heroCardVag',card_rev_title:'heroCardRevT',card_rev:'heroCardRev',card_bmw:'heroCardBmw'},
     bento_desbloqueo:{title:'scH1',text:'scP1',cta:'scGo1'},
     bento_agenda:{title:'scH2',text:'scP2'},
     bento_visitanos:{title:'scVisitH',text:'scVisitP'},
-    info_visit:{title:'mlInfoH',cuando:'mlCuando',donde:'mlDonde',pago:'mlPago'},
-    unlock_head:{label:'codLabel',title:'codH1',lead:'codLead'},
-    card_vag:{caption:'codCapVag',note:'codNoteVag',cta:'codCtaVag'},
-    card_bmw:{caption:'codCapBmw',note:'codNoteBmw',cta:'codCtaBmw'},
+    info_visit:{title:'mlInfoH',label_cuando:'mlLabCuando',cuando:'mlCuando',label_donde:'mlLabDonde',donde:'mlDonde',label_pago:'mlLabPago',pago:'mlPago'},
+    unlock_head:{title:'codH1',lead:'codLead'},
+    card_vag:{brand:'codBrandVag',models:'codModelsVag',caption:'codCapVag',note:'codNoteVag',cta:'codCtaVag'},
+    card_bmw:{brand:'codBrandBmw',models:'codModelsBmw',caption:'codCapBmw',note:'codNoteBmw',cta:'codCtaBmw'},
     func_head:{title:'funcH2',lead:'funcLead'},
     func_headings:{vag:'funcVagH'},
     gal_head:{title:'galH2',lead:'galLead'},
@@ -1682,11 +1676,14 @@ window.__ZAM_LOAD_PIXEL__=function(){
     agenda_head:{label:'agLabel',title:'agH1',lead:'agLead'},
     agenda_steps_head:{title:'agStepsH2',lead:'agStepsLead'},
     about_head:{label:'abLabel',title:'abH1',lead:'abLead'},
-    about_intro:{title:'abH2',p1:'abP1',p2:'abP2',p3:'abP3'},
-    about_facebook:{title:'fbB',text:'fbP'},
+    about_intro:{p1:'abP1',p2:'abP2',p3:'abP3'},
+    about_facebook:{title:'fbB',text:'fbP',wa_btn:'abWaBtn'},
     location:{title:'abLocH2',lead:'abLocLead',more:'abMore',map_title:'abMapB',map_text:'abMapP',map_cta:'abMapGo'},
     contact_head:{title:'abConH2',lead:'abConLead'},
-    footer:{line1:'ftLine1',line3:'ftLine3',link_priv:'ftPriv',link_terms:'ftTerms',link_cookies:'ftCookies',link_cookie_cfg:'ftCookieCfg'}
+    footer:{line1:'ftLine1',line2:'ftLine2',line3:'ftLine3',link_priv:'ftPriv',link_terms:'ftTerms',link_cookies:'ftCookies',link_cookie_cfg:'ftCookieCfg'},
+    catalog_error:{title:'catErrT',text:'catErrP',retry:'catRetry'},
+    wizard:{step1:'wizStep1',step2:'wizStep2',step3:'wizStep3',s1_title:'w1H',s1_lead:'w1Lead',f_nombre:'fNombre',ph_nombre:'fNombrePh',f_tel:'fTel',ph_tel:'fTelPh',f_tel_hint:'fTelHint',f_email:'fEmail',ph_email:'fEmailPh',f_email_hint:'fEmailHint',auto_title:'wAuto',f_marca:'fMarca',opt_sel:'optSel',f_modelo:'fModelo',opt_marca_first:'optMarcaFirst',f_anio:'fAnio',f_version:'fVersion',ph_version:'fVersionPh',svc_title:'wSvc',svc_note:'wSvcNote',back:'wizBack',next1:'wNext1',s2_title:'w2H',s2_lead:'w2Lead',leg_free:'legFree',leg_busy:'legBusy',leg_sel:'legSel',sel_info:'wSelInfo',next2:'wNext2',s3_title:'w3H',s3_lead:'w3Lead',accept_alt:'wAcceptAlt',pick_other:'wPickOther',send:'wSend',retry:'wRetry',done_title:'wDoneH',done_text:'wDoneP',start:'agCtaStart'},
+    cookies:{title:'ckH2',full:'ckFull',short:'ckShort',opt1_b:'ckOpt1B',opt1_s:'ckOpt1S',opt2_b:'ckOpt2B',opt2_s:'ckOpt2S',opt3_b:'ckOpt3B',opt3_s:'ckOpt3S',accept:'ckAccept',reject:'ckReject',config:'ckConfig',save:'ckSave'}
   };
   /* Qué se oculta cuando un bloque viene con visible=false. El menú y el
      pie nunca se ocultan. Las listas (Bento, pasos, preguntas) no usan
