@@ -504,7 +504,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         <label class="f" for="ed-short">Descripción corta <small>(1–2 líneas, máx. 140 caracteres)</small> <span class="count" id="ed-short-count">0/140</span></label>
         <textarea class="inp" id="ed-short" maxlength="140" placeholder="Una frase que resume el servicio"></textarea>
         <h3 style="font-size:19px;margin-top:20px">8 · Funciones incluidas *</h3>
-        <p class="note" style="margin:0 0 10px">Mínimo 3, máximo 12. Cada función, máx. 60 caracteres. <span id="ed-fn-count">0 funciones</span></p>
+        <p class="note" style="margin:0 0 10px">Mínimo 3, máximo 12. Cada función, máx. 60 caracteres. Toca ✎ para agregarle una nota. <span id="ed-fn-count">0 funciones</span></p>
         <div id="fn-list"></div>
         <form id="fn-add" style="display:flex;gap:8px;margin-top:6px">
           <input class="inp" id="fn-new" type="text" maxlength="60" placeholder="Nueva función…" style="flex:1">
@@ -666,6 +666,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
               <span id="tema-pv-btn" style="display:inline-block;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px">Agendar mi cita</span>
               <span id="tema-pv-price" style="display:inline-block;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px">$800</span>
             </div>
+            <div id="tema-pv-azul" style="margin-top:12px;font-size:14px;font-weight:700">BMW / MINI</div>
           </div>
           <div id="tema-pv-foot" style="padding:10px 18px;font-size:13px">HEB Sendero, General Escobedo, Nuevo León</div>
         </div>
@@ -1094,7 +1095,7 @@ $('pw-form').addEventListener('submit', function (ev) {
       if (/Invalid login credentials|invalid login/i.test(m)) {
         var f2 = pwFailState(); f2.count = (f2.count || 0) + 1;
         var lockedNote = '';
-        if (f2.count >= 5) { var wait = Math.min(60 * Math.pow(2, f2.count - 5), 900); f2.until = Date.now() + wait * 1000; lockedNote = ' Por seguridad, espera un momento antes de intentarlo de nuevo.'; }
+        if (f2.count >= 5) { var wait = Math.min(60 * Math.pow(2, f2.count - 5), 900); f2.until = Date.now() + wait * 1000; lockedNote = ' Por seguridad, espera ' + wait + ' segundos antes de intentarlo de nuevo.'; }
         pwFailSave(f2);
         showErr($('pw-error'), '<b>Correo o contraseña incorrectos.</b> Si olvidaste la contraseña, pide un enlace por correo abajo.' + lockedNote);
       } else showErr($('pw-error'), friendlyError(res.error));
@@ -1362,12 +1363,20 @@ function flushThemeNow() {
   if (themeRow && JSON.stringify(body) === JSON.stringify(themeEffBody(themeRow))) return Promise.resolve(true);
   setSaveState('saving');
   return saveThemeDraftRaw(body).then(function (r) {
-    if (r.ok) { markSaved(); updatePendingUI(); renderPanel(); return true; }
+    if (r.ok) { markSaved(); updatePendingUI(); renderPanel(); if ($('tema-state')) $('tema-state').textContent = themeDraftDiffers() ? 'Tienes cambios sin publicar en el tema.' : 'Tema publicado al día.'; return true; }
     if (r.offline) setSaveState('offline'); else setSaveState('unsaved');
     return false;
   });
 }
 var doAutosaveTheme = debounce(function () { flushThemeNow(); }, 900);
+/* Si cierra la pestaña o bloquea el teléfono con un cambio sin guardar
+   (dentro del debounce), se intenta guardar antes de irse. */
+function flushPendingEdits() {
+  if (themeWorking && themeRow && themeWorkingDiffers()) flushThemeNow();
+  if (!$('svc-editor').hidden && editingServiceId && svcEditorDiffers()) ensureSvcDraft();
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) flushPendingEdits(); });
+window.addEventListener('pagehide', function () { flushPendingEdits(); });
 
 /* ================= publicar por lote + deshacer ================= */
 function publishTargets() {
@@ -1467,11 +1476,14 @@ function doPublishAll() {
         updatePendingUI(); renderServices(); return;
       }
       publishUndoStack.push({ at: Date.now(), snaps: snaps });
+      var wasEditing = !$('svc-editor').hidden && editingServiceId;
       markSaved(); updatePendingUI(); renderPanel(); renderServices();
-      if (!$('svc-editor').hidden && editingServiceId) openServiceEditor(editingServiceId);
+      if (wasEditing) openServiceEditor(editingServiceId);
       if (currentView === 'contenido') renderContenido();
       if (currentView === 'tema') buildThemeUI();
-      toast('✓ Publicado — la página se actualiza en ~1 min', { undo: undoLastPublish, seconds: 10, link: 'https://zamcarlist.com/' });
+      /* Mientras v4 no sea la página viva, el enlace va al preview: es ahí
+         donde se ven los cambios (la viva v3.1 no aplica el tema). */
+      toast('✓ Publicado — la página se actualiza en ~1 min', { undo: undoLastPublish, seconds: 10, link: 'https://zamcarlist.com/preview-v4.html' });
     });
   });
 }
@@ -1513,8 +1525,9 @@ function undoLastPublish() {
   if (!jobs.length) return;
   Promise.all(jobs).then(function (rs) {
     var failed = rs.filter(function (r) { return !r.ok; }).length;
+    var wasEditingUndo = !$('svc-editor').hidden && editingServiceId;
     updatePendingUI(); renderPanel(); renderServices();
-    if (!$('svc-editor').hidden && editingServiceId) openServiceEditor(editingServiceId);
+    if (wasEditingUndo) openServiceEditor(editingServiceId);
     if (currentView === 'contenido') renderContenido();
     if (currentView === 'tema') buildThemeUI();
     if (failed) { toast('No se pudo deshacer todo — revisa tu conexión', { error: true }); return; }
@@ -2462,13 +2475,16 @@ function insertServiceChildren(serviceId, fns, phs) {
     jobs.push(sb.from('service_photos').insert({ service_id: serviceId, storage_path: row.storage_path, alt_text: row.alt_text || '', sort_order: row.sort_order || 0 }).select('*'));
   });
   return Promise.all(jobs).then(function (rs) {
+    var failed = 0;
     rs.forEach(function (r) {
-      if (r && !r.error && r.data && r.data[0]) {
+      if (!r || r.error) { failed += 1; return; }
+      if (r.data && r.data[0]) {
         var d = r.data[0];
         if (d.storage_path !== undefined) { if (photosByService[serviceId]) photosByService[serviceId].push(d); }
         else if (functionsByService[serviceId]) functionsByService[serviceId].push(d);
       }
     });
+    return { ok: failed === 0, failed: failed };
   });
 }
 /* El formulario escribe SOLO en draft_* (borrador). Nada toca lo vivo.
@@ -2589,8 +2605,9 @@ function doPublishService(id) {
         return false;
       }
       publishUndoStack.push({ at: Date.now(), snaps: [{ kind: 'service', id: id, live: r.snap.live, draft: r.snap.draft, fns: r.snap.fns, phs: r.snap.phs }] });
+      var wasEditingSvc = !$('svc-editor').hidden && editingServiceId === id;
       markSaved(); updatePendingUI(); renderPanel(); renderServices();
-      if (!$('svc-editor').hidden && editingServiceId === id) openServiceEditor(id);
+      if (wasEditingSvc) openServiceEditor(id);
       if (v.active) toast('✓ Servicio publicado — ya se ve en la página', { undo: undoLastPublish, seconds: 10 });
       else toast('✓ Cambios guardados — el servicio sigue oculto porque "Visible" está apagado');
       return true;
@@ -2633,7 +2650,7 @@ function flushSvcDrafts() {
 }
 var scheduleSvcAutosave = debounce(function () {
   if ($('svc-editor').hidden) return;
-  ensureSvcDraft().then(function (row) { if (row) { markSaved(); updateServicePreview(); } });
+  ensureSvcDraft().then(function (row) { if (row) { markSaved(); updateServicePreview(); updatePendingUI(); } });
 }, 1200);
 function updateServicePreview() {
   var v = svcFormValues();
@@ -2674,7 +2691,9 @@ function deleteService(id) {
   Promise.all([
     sb.from('service_functions').delete().eq('service_id', id),
     sb.from('service_photos').delete().eq('service_id', id)
-  ]).then(function () {
+  ]).then(function (rs) {
+    var delErr = (rs[0] && rs[0].error) || (rs[1] && rs[1].error);
+    if (delErr) { showErr($('svc-error'), friendlyError(delErr)); return; }
     return sb.from('services').delete().eq('id', id).then(function (res) {
       if (res.error) { showErr($('svc-error'), friendlyError(res.error)); return; }
       services = services.filter(function (x) { return x.id !== id; });
@@ -2693,8 +2712,10 @@ function restoreService(snap) {
     var row = res.data[0];
     services.push(row);
     functionsByService[row.id] = []; photosByService[row.id] = [];
-    insertServiceChildren(row.id, snap.fns, snap.phs).then(function () {
-      renderServices(); renderPanel(); toast('✓ Servicio recuperado');
+    insertServiceChildren(row.id, snap.fns, snap.phs).then(function (res) {
+      renderServices(); renderPanel();
+      if (res && !res.ok) showErr($('svc-error'), 'El servicio se recuperó pero ' + res.failed + ' función/foto no se guardó — revisa tu conexión.');
+      else toast('✓ Servicio recuperado');
     });
   });
 }
@@ -2717,9 +2738,10 @@ function duplicateService(id) {
     var row = res.data && res.data[0]; if (!row) return;
     services.push(row);
     functionsByService[row.id] = []; photosByService[row.id] = [];
-    insertServiceChildren(row.id, fns, phs).then(function () {
+    insertServiceChildren(row.id, fns, phs).then(function (res) {
       renderPanel();
-      toast('✓ Copia creada como borrador');
+      if (res && !res.ok) showErr($('svc-error'), 'La copia se creó pero ' + res.failed + ' función/foto no se guardó — revisa tu conexión.');
+      else toast('✓ Copia creada como borrador');
       openServiceEditor(row.id);
     });
   });
@@ -2766,6 +2788,8 @@ function renderFunctions() {
     var name = isCreate ? f : (f.name || '');
     var row = document.createElement('div'); row.className = 'fnrow';
     var span = document.createElement('span'); span.textContent = name;
+    var noteTxt = (!isCreate && f.note) ? f.note : '';
+    if (noteTxt) { var small = document.createElement('small'); small.style.cssText = 'display:block;font-weight:500;color:var(--ink-3);font-size:.82rem;margin-top:2px'; small.textContent = noteTxt; span.appendChild(small); }
     var up = document.createElement('button'); up.type = 'button'; up.className = 'mv'; up.textContent = '↑'; up.title = 'Subir';
     var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Bajar';
     var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'mv'; ed.textContent = '✎'; ed.title = 'Editar';
@@ -2779,6 +2803,8 @@ function renderFunctions() {
       nuevo = nuevo.trim(); if (!nuevo || nuevo.length > 60) return;
       if (isCreate) { stagingFns[idx] = nuevo; renderFunctions(); return; }
       workingFns[idx].name = nuevo;
+      var nota = prompt('Nota (opcional, se muestra bajo la función; vacío = sin nota):', workingFns[idx].note || '');
+      if (nota != null) { nota = nota.trim(); if (nota.length > 120) nota = nota.slice(0, 120); workingFns[idx].note = nota || null; }
       renderFunctions(); scheduleSvcAutosave();
     });
     del.addEventListener('click', function () {
@@ -3579,11 +3605,15 @@ function loadTheme() {
   hideErr($('tema-error'));
   $('tema-skeleton').hidden = false; $('tema-body').hidden = true;
   if (!sb) { $('tema-skeleton').hidden = true; return; }
+  /* Si hay un color cambiado hace menos de 900 ms (debounce sin disparar),
+     no se pierde al entrar a la pestaña: se guarda y se conserva. */
+  var keptTheme = (themeWorking && themeRow && themeWorkingDiffers()) ? themeBody() : null;
+  if (keptTheme) flushThemeNow();
   sb.from('page_blocks').select('*').eq('block_key', 'theme').limit(1).then(function (res) {
     $('tema-skeleton').hidden = true;
     if (res.error) { showErr($('tema-error'), friendlyError(res.error)); return; }
     themeRow = (res.data && res.data[0]) || null;
-    themeWorking = Object.assign(themeDefaults(), themeEffBody(themeRow));
+    themeWorking = Object.assign(themeDefaults(), keptTheme || themeEffBody(themeRow));
     if (!THEME_PRESETS[themeWorking.preset]) themeWorking.preset = 'calido';
     buildThemeUI();
     $('tema-body').hidden = false;
@@ -3632,8 +3662,10 @@ function buildThemeUI() {
     col.appendChild(wrap);
   });
   paintThemePreview();
+  /* El estado refleja también cambios sin guardar (no solo el borrador
+     ya escrito): si no, tras tocar un preset diría "al día" 900 ms. */
   $('tema-state').textContent = themeRow
-    ? (themeRow.draft_body ? 'Tienes cambios sin publicar en el tema.' : 'Tema publicado al día.')
+    ? ((themeDraftDiffers() || themeWorkingDiffers()) ? 'Tienes cambios sin publicar en el tema.' : 'Tema publicado al día.')
     : 'Aún no has guardado un tema: la página muestra el ambiente Cálido.';
 }
 function paintThemePreview() {
@@ -3643,6 +3675,7 @@ function paintThemePreview() {
   $('tema-pv-sub').style.color = w.oscuro;
   $('tema-pv-btn').style.background = w.principal; $('tema-pv-btn').style.color = '#fff';
   $('tema-pv-price').style.background = w.dorado; $('tema-pv-price').style.color = w.oscuro;
+  $('tema-pv-azul').style.color = w.azul;
   $('tema-pv-foot').style.background = w.oscuro; $('tema-pv-foot').style.color = w.fondo;
 }
 function themeBody() {
