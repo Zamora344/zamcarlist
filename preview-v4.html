@@ -303,11 +303,8 @@ html{scroll-padding-top:120px}
 @media(max-width:480px){.wa-float{right:12px;bottom:12px}}
 @media(max-width:560px){.wa-float{width:54px;height:54px;padding:0;justify-content:center;gap:0}.wa-float .wa-txt{display:none}}
 
-/* ============ ML (Jiron) — Precio y mensualidad ============ */
-.ml-monthly[hidden]{display:none}
-.hero-card .ml-monthly{display:block;margin-top:6px;font-size:.82rem;font-weight:800;color:var(--gold-bright)}
-.unlock-card .u-monthly{margin-top:8px;font-size:.9rem;font-weight:800;color:var(--gold-bright)}
-/* ============ ML (Jiron) — Cuándo, dónde y devolución ============ */
+/* ============ ML (Jiron) — Precio (sin mensualidad: no hay MSI) ============ */
+/* ============ ML (Jiron) — Cuándo, dónde y pago ============ */
 .ml-info{padding:52px 0 0}
 .ml-info h2{font-size:clamp(1.5rem,3.4vw,2.1rem);text-transform:uppercase;letter-spacing:.03em;margin-bottom:18px}
 .ml-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -320,12 +317,29 @@ html{scroll-padding-top:120px}
 .ml-bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .ml-bar-price{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .ml-bar-price b{font-family:"Archivo",sans-serif;font-size:1.25rem;font-weight:900;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
-.ml-bar-price .ml-monthly{font-size:.8rem;font-weight:800;color:var(--gold-bright);white-space:nowrap}
-.ml-bar .btn{min-height:48px;flex:none}
+.ml-bar-price{flex:none}
+.ml-bar .btn{min-height:48px;flex:none;width:auto;white-space:nowrap}
 body{padding-bottom:86px}
 .wa-float{bottom:86px}
 .cookie-banner{bottom:86px}
-@media(max-width:640px){.wa-float{bottom:92px}.cookie-banner{bottom:92px}}
+@media(max-width:640px){.wa-float{bottom:calc(80px + env(safe-area-inset-bottom,0px))}.cookie-banner{bottom:calc(80px + env(safe-area-inset-bottom,0px))}body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:480px){.ml-bar{padding-left:12px;padding-right:12px}.ml-bar .btn{padding:12px 18px}}
+/* ML — Hero compacto en móvil: la tarjeta de precios pasa a 2 columnas
+   (VAG | BMW, Revisión y nota a lo ancho) para que quepa completa arriba
+   de la barra fija en la primera pantalla; título y márgenes se aprietan
+   un poco y el hero deja hueco abajo para que nada quede cortado detrás
+   de la barra. */
+@media(max-width:640px){
+  .hero h1{font-size:2rem}
+  .hero .sub{margin-top:10px}
+  .hero-ctas{margin-top:16px}
+  .hero .wrap{padding-bottom:20px}
+  .hero-card{margin-top:20px;padding:14px 80px 14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .hero-card .hc:nth-child(1){grid-column:1;grid-row:1}
+  .hero-card .hc:nth-child(3){grid-column:2;grid-row:1}
+  .hero-card .hc:nth-child(2){grid-column:1/-1;grid-row:2}
+  .hero-card .hc-note{grid-column:1/-1;grid-row:3;margin-left:0;max-width:none}
+}
 
 /* Pestañas Coding */
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
@@ -731,7 +745,7 @@ footer .foot-socials a:hover{border-color:var(--gold-soft);color:var(--gold-brig
 footer .foot-lines{display:flex;flex-wrap:wrap;gap:6px 28px}
 footer small{color:var(--ink-3);font-weight:600;font-size:.85rem;line-height:1.5}
 
-@media(max-width:560px){.btn{width:100%}.hero-ctas .btn,.page-cta .hero-ctas .btn,.panel-ctas .btn{width:auto}.builder-ctas .btn,.order-ctas .btn{width:100%}.tab-btn{flex:1;text-align:center;padding:13px 10px}.cat-card{padding:15px 13px}.cat-card .cat-name{font-size:1.05rem}}
+@media(max-width:560px){.btn{width:100%}.hero-ctas .btn,.page-cta .hero-ctas .btn,.panel-ctas .btn,.ml-bar .btn{width:auto}.builder-ctas .btn,.order-ctas .btn{width:100%}.tab-btn{flex:1;text-align:center;padding:13px 10px}.cat-card{padding:15px 13px}.cat-card .cat-name{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .btn,.shortcut,.social-card,.map-card,.wa-float,.faq-item summary .fx{transition:none}
@@ -871,23 +885,23 @@ window.__ZAM_LOAD_PIXEL__=function(){
           <a class="btn btn-wa2" href="https://wa.me/528123884279?text=Hola%2C%20me%20gustar%C3%ADa%20cotizar%20el%20Desbloqueo%20Premium%20de%20funciones%20de%20mi%20veh%C3%ADculo." target="_blank" rel="noopener"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.6-1.5a.5.5 0 0 0 0-.5c-.1-.3-.6-1.5-.9-2-.2-.5-.5-.4-.6-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.2-.2-.5-.3Z"/></svg>WhatsApp</a>
         </div>
         <div class="hero-card glass" id="glassHero">
-          <div class="hc"><b data-ml-price="vag">$800</b><span class="ml-monthly" data-ml-monthly="vag" hidden>12 meses de $67</span><span data-i18n="heroCardVag">Desbloqueo VAG completo · 2023 y anteriores</span></div>
+          <div class="hc"><b data-ml-price="vag">$800</b><span data-i18n="heroCardVag">Desbloqueo VAG completo · 2023 y anteriores</span></div>
           <div class="hc"><b><em data-i18n="heroCardRevT">Revisión</em></b><span data-i18n="heroCardRev">VAG 2024+ · pagas solo lo que quede activado; si nada queda, no pagas</span></div>
-          <div class="hc"><b><em class="steel" data-ml-price="bmw">$1,800</em></b><span class="ml-monthly" data-ml-monthly="bmw" hidden>12 meses de $150</span><span data-i18n="heroCardBmw">BMW / MINI completo · precio fijo</span></div>
+          <div class="hc"><b><em class="steel" data-ml-price="bmw">$1,800</em></b><span data-i18n="heroCardBmw">BMW / MINI completo · precio fijo</span></div>
           <p class="hc-note" data-i18n="heroCardNote">Con cita previa, en persona, en HEB Sendero, General Escobedo, Nuevo León.</p>
         </div>
       </div>
     </div>
   </header>
-  <!-- ML (Jiron) — Cuándo, dónde y devolución: una sola sección con la
-       información de la cita, el punto y la garantía, en vez de repartida. -->
+  <!-- ML (Jiron) — Cuándo, dónde y pago: una sola sección con la
+       información de la cita, el punto y cómo se paga, en vez de repartida. -->
   <section class="ml-info" aria-labelledby="mlInfoH">
     <div class="wrap">
-      <h2 id="mlInfoH" data-i18n="mlInfoH">Cuándo, dónde y devolución</h2>
+      <h2 id="mlInfoH" data-i18n="mlInfoH">Cuándo, dónde y pago</h2>
       <div class="ml-info-grid">
         <article><h3>Cuándo</h3><p data-i18n="mlCuando">Con cita previa. Entre semana desde las 5:00 pm; sábado y domingo de 9:00 am a 7:00 pm. La cita dura alrededor de 1 hora.</p></article>
         <article><h3>Dónde</h3><p data-i18n="mlDonde">HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. El servicio es en persona, en ese punto.</p></article>
-        <article><h3>Devolución</h3><p data-i18n="mlDevol">Garantía de 90 días por escrito. Si el servicio presenta un defecto imputable a Zamcarlist, puedes optar por la reposición del servicio, la rescisión con devolución del precio o la reducción del precio, en los términos de la ley.</p></article>
+        <article><h3>Pago</h3><p data-i18n="mlPago">Tarjeta de débito, tarjeta de crédito, efectivo o transferencia.</p></article>
       </div>
     </div>
   </section>
@@ -915,7 +929,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
         <h2 class="u-brand">Grupo <em>VAG</em></h2>
         <p class="u-models">Volkswagen · SEAT · Cupra · Audi</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
-        <p class="u-monthly" data-ml-monthly="vag" hidden>12 meses de $67</p>
         <p class="u-price-cap" data-i18n="codCapVag">Completo · Modelos 2023 y anteriores</p>
         <p class="u-note" data-i18n-html="codNoteVag"><b>¿Tu VAG es 2024 o más nuevo?</b> Solo revisión en persona: pagas únicamente por lo que sí quede activado. Si nada queda, no pagas.</p>
         <div class="panel-ctas">
@@ -927,7 +940,6 @@ window.__ZAM_LOAD_PIXEL__=function(){
         <h2 class="u-brand"><em class="steel">BMW / MINI</em></h2>
         <p class="u-models">Serie 1 a 7 · X1 a X7 · Cooper · Countryman</p>
         <div class="u-price skel skel-price" aria-hidden="true"></div>
-        <p class="u-monthly" data-ml-monthly="bmw" hidden>12 meses de $150</p>
         <p class="u-price-cap" data-i18n="codCapBmw">Completo · Precio fijo</p>
         <p class="u-note" data-i18n-html="codNoteBmw">Se hace en <b>una sola visita</b>, con cita previa. Antes de confirmar, te decimos qué funciones sí aplican a tu modelo y año.</p>
         <div class="panel-ctas">
@@ -1367,7 +1379,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
      alcance del pulgar. El precio viene del catálogo (ver script ML abajo). -->
 <div class="ml-bar" id="mlBar" role="region" aria-label="Agendar cita">
   <div class="ml-bar-in">
-    <div class="ml-bar-price"><b data-ml-bar-price>Desde $800</b><span class="ml-monthly" data-ml-bar-monthly hidden>12 meses de $67</span></div>
+    <div class="ml-bar-price"><b data-ml-bar-price>Desde $800</b></div>
     <a class="btn btn-gold" href="#/agenda" data-nav="agenda"><span data-i18n="ctaBook">Agendar mi cita</span></a>
   </div>
 </div>
@@ -1578,22 +1590,13 @@ window.__ZAM_LOAD_PIXEL__=function(){
 </script>
 <script>
 (function(){
-  /* ML (Jiron) — Precios y mensualidad desde el catálogo, SIN tocar el
-     bloque del catálogo (v3): observa los .u-price que el catálogo llena y
-     copia los valores vivos al hero, a las tarjetas y a la barra inferior.
-     La mensualidad es precio/12 redondeado ("12 meses de $X"). Si el
-     catálogo falla, las líneas de mensualidad quedan ocultas: nunca se
-     muestra un número inventado. Las mensualidades (MSI) NO son una oferta
-     confirmada: el dueño debe confirmarlas o quitar estas líneas. */
-  var MONTHS=12;
+  /* ML (Jiron) — Precios vivos desde el catálogo, SIN tocar el bloque del
+     catálogo (v3): observa los .u-price que el catálogo llena y copia los
+     valores vivos al hero y a la barra inferior. Sin mensualidad: Zamcarlist
+     NO ofrece meses sin intereses. Si el catálogo falla, quedan los precios
+     estáticos del HTML. */
   function money(n){return '$'+Math.round(n).toLocaleString('es-MX');}
   function num(txt){var m=String(txt||'').replace(/[^\d]/g,'');return m?Number(m):null;}
-  function setMonthly(key,price){
-    var mo=Math.round(price/MONTHS);
-    document.querySelectorAll('[data-ml-monthly="'+key+'"]').forEach(function(el){
-      el.textContent='12 meses de '+money(mo);el.hidden=false;
-    });
-  }
   function sync(){
     var cards=document.querySelectorAll('.unlock-card .u-price');
     var keys=['vag','bmw'];
@@ -1604,14 +1607,11 @@ window.__ZAM_LOAD_PIXEL__=function(){
       prices.push(v);
       var k=keys[i]||('c'+i);
       document.querySelectorAll('[data-ml-price="'+k+'"]').forEach(function(el){el.textContent=money(v);});
-      setMonthly(k,v);
     });
     var bar=document.querySelector('[data-ml-bar-price]');
-    var barMo=document.querySelector('[data-ml-bar-monthly]');
     if(bar&&prices.length){
       var min=Math.min.apply(null,prices);
       bar.textContent='Desde '+money(min);
-      if(barMo){barMo.textContent='12 meses de '+money(Math.round(min/MONTHS));barMo.hidden=false;}
     }
   }
   var obs=null;
@@ -1666,7 +1666,7 @@ window.__ZAM_LOAD_PIXEL__=function(){
     bento_desbloqueo:{title:'scH1',text:'scP1',cta:'scGo1'},
     bento_agenda:{title:'scH2',text:'scP2'},
     bento_visitanos:{title:'scVisitH',text:'scVisitP'},
-    info_visit:{title:'mlInfoH',cuando:'mlCuando',donde:'mlDonde',devolucion:'mlDevol'},
+    info_visit:{title:'mlInfoH',cuando:'mlCuando',donde:'mlDonde',pago:'mlPago'},
     unlock_head:{label:'codLabel',title:'codH1',lead:'codLead'},
     card_vag:{caption:'codCapVag',note:'codNoteVag',cta:'codCtaVag'},
     card_bmw:{caption:'codCapBmw',note:'codNoteBmw',cta:'codCtaBmw'},
