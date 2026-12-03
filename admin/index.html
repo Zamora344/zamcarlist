@@ -854,9 +854,11 @@ var dataLoaded = false;
 var contentMode = 'vista'; /* vista | editar */
 var previewDevice = 'phone'; /* desktop | tablet | phone */
 var lastSavedAt = 0;
+var lastPublishedAt = 0;
 var publishUndoStack = []; /* [{kind:'blocks'|'service', ...}] — último publish, para Deshacer */
 var PENDING_KEY = 'zl_admin_pending_drafts';
 var LAST_SAVED_KEY = 'zl_admin_last_saved_at';
+var LAST_PUBLISHED_KEY = 'zl_admin_last_published_at';
 var svcMode = 'edit'; /* edit | create */
 var stagingFns = []; /* nombres de funciones en creación de servicio */
 var stagingPhs = []; /* urls de fotos en creación de servicio */
@@ -1156,6 +1158,7 @@ function enterApp() {
   if (tabR) tabR.hidden = !isOwner;
   buildSvcPhotoLib();
   try { lastSavedAt = parseInt(localStorage.getItem(LAST_SAVED_KEY) || '0', 10) || 0; } catch (e) { lastSavedAt = 0; }
+  try { lastPublishedAt = parseInt(localStorage.getItem(LAST_PUBLISHED_KEY) || '0', 10) || 0; } catch (e) { lastPublishedAt = 0; }
   switchView('panel');
   loadAll();
 }
@@ -1169,7 +1172,7 @@ function updateCmdbar() {
     (currentView === 'servicios' && !$('svc-editor').hidden);
   document.body.classList.toggle('editing', editing);
   $('cmdbar').hidden = !editing;
-  if (editing) { setSaveState(pendingDraftCount() ? 'unsaved' : (lastSavedAt ? 'saved' : 'clean')); updatePendingUI(); }
+  if (editing) { setSaveState(pendingDraftCount() ? 'unsaved' : (lastPublishedAt ? 'published' : (lastSavedAt ? 'saved' : 'clean'))); updatePendingUI(); }
   else $('pend-pill').hidden = true;
 }
 function switchView(v) {
@@ -1194,6 +1197,7 @@ function setSaveState(state) {
   el.classList.remove('off');
   if (state === 'saving') el.textContent = 'Guardando…';
   else if (state === 'saved') el.textContent = 'Guardado ' + fmtTime(lastSavedAt || Date.now());
+  else if (state === 'published') el.textContent = 'Publicado ' + fmtTime(lastPublishedAt || Date.now());
   else if (state === 'clean') el.textContent = 'Sin cambios';
   else if (state === 'error') { el.textContent = 'No se pudo guardar — revisa tu conexión'; el.classList.add('off'); }
   else if (state === 'offline') { el.textContent = 'Sin conexión — cambios guardados en este dispositivo'; el.classList.add('off'); }
@@ -1204,11 +1208,34 @@ function stripInternalKeys(body) {
   Object.keys(body || {}).forEach(function (k) { if (k.charAt(0) !== '_') out[k] = body[k]; });
   return out;
 }
+/* Igualdad por VALOR, no por orden de claves: PostgreSQL jsonb normaliza
+   el orden de las claves al escribir (por longitud, luego alfabético), así
+   que un cuerpo que vuelve de Supabase casi nunca coincide en orden con el
+   objeto que el admin construyó en JS. Comparar con JSON.stringify hacía
+   que el tema (y cualquier borrador) contara como "cambio pendiente"
+   para siempre, incluso recién publicado. Los arreglos sí comparan en
+   orden: en una lista de funciones el orden es contenido. */
+function deepEqual(a, b) {
+  if (a === b) return true;
+  if (a == null || b == null) return a === b;
+  if (typeof a !== 'object' || typeof b !== 'object') return a === b;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (!deepEqual(a[i], b[i])) return false;
+    return true;
+  }
+  var ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (var j = 0; j < ka.length; j++) {
+    if (!Object.prototype.hasOwnProperty.call(b, ka[j])) return false;
+    if (!deepEqual(a[ka[j]], b[ka[j]])) return false;
+  }
+  return true;
+}
 function draftDiffers(b) {
   if (!b) return false;
   if (b.draft_body) {
-    var d = stripInternalKeys(b.draft_body);
-    if (JSON.stringify(d) !== JSON.stringify(b.body || {})) return true;
+    if (!deepEqual(stripInternalKeys(b.draft_body), b.body || {})) return true;
   }
   if (b.draft_photo_url != null && (b.draft_photo_url || '') !== (b.photo_url || '')) return true;
   return false;
@@ -1221,23 +1248,44 @@ function blockState(b) {
 }
 function themeDraftDiffers() {
   if (!themeRow || !themeRow.draft_body) return false;
-  return JSON.stringify(themeRow.draft_body) !== JSON.stringify(themeRow.body || {});
+  return !deepEqual(themeRow.draft_body, themeRow.body || {});
 }
 function themeWorkingDiffers() {
   if (!themeWorking || !themeRow) return false;
-  return JSON.stringify(themeBody()) !== JSON.stringify(themeEffBody(themeRow));
+  return !deepEqual(themeBody(), themeEffBody(themeRow));
 }
-function pendingDraftCount() {
-  var n = blocks.filter(function (b) { return b.block_key !== 'theme' && draftDiffers(b); }).length;
-  if (themeDraftDiffers() || themeWorkingDiffers()) n += 1;
+/* UNA sola fuente de verdad para "cambios sin publicar": la lista de
+   pendientes con su nombre. La píldora, el botón Publicar, la etiqueta de
+   guardado, el KPI del Panel y el resumen de confirmación leen de aquí,
+   así que nunca pueden discrepar. Un cambio externo (hecho por SQL, no
+   por el admin) nunca es un borrador: solo cuenta lo que el admin tiene
+   guardado como borrador o editado en pantalla. */
+function pendingItems() {
+  var list = [];
+  blocks.forEach(function (b) {
+    if (b.block_key === 'theme') return;
+    if (draftDiffers(b)) list.push({ kind: 'block', block: b });
+  });
+  if (themeRow && (themeDraftDiffers() || (themeWorking && themeWorkingDiffers()))) list.push({ kind: 'theme', block: themeRow });
   /* Servicios: cada servicio con borrador cuenta 1; si el editor abierto
      tiene cambios sin guardar, cuenta 1 (aunque ya tenga borrador). */
   var openId = (!$('svc-editor').hidden && editingServiceId) ? editingServiceId : null;
   services.forEach(function (s) {
-    if (openId === s.id) { if (svcEditorDiffers() || svcHasDraft(s)) n += 1; }
-    else if (svcHasDraft(s)) n += 1;
+    if (openId === s.id) { if (svcEditorDiffers() || svcHasDraft(s)) list.push({ kind: 'service', service: s }); }
+    else if (svcHasDraft(s)) list.push({ kind: 'service', service: s });
   });
-  return n;
+  return list;
+}
+function pendingDraftCount() { return pendingItems().length; }
+function pendingItemName(t) {
+  if (t.kind === 'theme') return 'Tema (colores de la página)';
+  if (t.kind === 'service') return 'Servicio "' + (svcDraftValues(t.service).name || 'Sin nombre') + '"';
+  var b = t.block;
+  var body = b.draft_body || b.body || {};
+  var name = String(body.title || body.q || body.label || b.title || '').trim();
+  if (!name) name = SECTION_NAMES[b.section] || b.section || 'Bloque';
+  if (b.draft_photo_url) name += ' (foto)';
+  return name;
 }
 function updatePendingUI() {
   var n = pendingDraftCount();
@@ -1291,10 +1339,15 @@ function markSaved() {
   try { localStorage.setItem(LAST_SAVED_KEY, String(lastSavedAt)); } catch (e) {}
   setSaveState('saved');
 }
+function markPublished() {
+  lastPublishedAt = Date.now();
+  try { localStorage.setItem(LAST_PUBLISHED_KEY, String(lastPublishedAt)); } catch (e) {}
+  setSaveState('published');
+}
 function saveBlockNow() {
   if (!editingBlockId || !editingBlock) return Promise.resolve(false);
   var body = collectDraftBody();
-  var sameBody = JSON.stringify(stripInternalKeys(body)) === JSON.stringify(editingBlock.body || {});
+  var sameBody = deepEqual(stripInternalKeys(body), editingBlock.body || {});
   var samePhoto = (editingDraftPhoto || '') === (editingBlock.photo_url || '');
   if (sameBody && samePhoto) {
     if (!draftDiffers(editingBlock)) return Promise.resolve(true); /* nada cambió */
@@ -1360,7 +1413,7 @@ function saveThemeDraftRaw(body) {
 function flushThemeNow() {
   if (!themeWorking) return Promise.resolve(false);
   var body = themeBody();
-  if (themeRow && JSON.stringify(body) === JSON.stringify(themeEffBody(themeRow))) return Promise.resolve(true);
+  if (themeRow && deepEqual(body, themeEffBody(themeRow))) return Promise.resolve(true);
   setSaveState('saving');
   return saveThemeDraftRaw(body).then(function (r) {
     if (r.ok) { markSaved(); updatePendingUI(); renderPanel(); if ($('tema-state')) $('tema-state').textContent = themeDraftDiffers() ? 'Tienes cambios sin publicar en el tema.' : 'Tema publicado al día.'; return true; }
@@ -1400,16 +1453,7 @@ function publishTargets() {
 }
 function publishSummaryText(targets) {
   if (!targets.length) return 'No hay cambios sin publicar.';
-  var names = targets.map(function (t) {
-    if (t.kind === 'theme') return 'Tema (colores de la página)';
-    if (t.kind === 'service') return 'Servicio "' + (svcDraftValues(t.service).name || 'Sin nombre') + '"';
-    var b = t.block;
-    var body = b.draft_body || b.body || {};
-    var name = String(body.title || body.q || body.label || b.title || '').trim();
-    if (!name) name = SECTION_NAMES[b.section] || b.section || 'Bloque';
-    if (b.draft_photo_url) name += ' (foto)';
-    return name;
-  });
+  var names = targets.map(pendingItemName);
   var n = targets.length;
   var out = 'Vas a publicar ' + n + (n === 1 ? ' cambio' : ' cambios') + ': ' + names.join(', ') + '.';
   if (svcPublishBlocked.length) {
@@ -1469,21 +1513,26 @@ function doPublishAll() {
       }).catch(function (err) { return { ok: false, error: err }; });
     });
     Promise.all(jobs).then(function (rs) {
-      var failed = rs.filter(function (r) { return !r.ok; }).length;
-      if (failed) {
-        var msg = rs.filter(function (r) { return !r.ok; })[0];
-        toast('No se pudo publicar todo — ' + (msg && msg.error ? friendlyError(msg.error).replace(/<[^>]+>/g, '') : 'revisa tu conexión'), { error: true });
-        updatePendingUI(); renderServices(); return;
+      var failedIdx = [];
+      rs.forEach(function (r, i) { if (!r.ok) failedIdx.push(i); });
+      if (failedIdx.length) {
+        var failedNames = failedIdx.map(function (i) { return pendingItemName(targets[i]); });
+        var msg = rs[failedIdx[0]];
+        toast('No se pudo publicar: ' + failedNames.join(', ') + ' — ' + (msg && msg.error ? friendlyError(msg.error).replace(/<[^>]+>/g, '') : 'revisa tu conexión'), { error: true });
+        updatePendingUI(); renderPanel(); renderServices(); return;
       }
       publishUndoStack.push({ at: Date.now(), snaps: snaps });
       var wasEditing = !$('svc-editor').hidden && editingServiceId;
-      markSaved(); updatePendingUI(); renderPanel(); renderServices();
+      /* La copia de trabajo del tema vuelve a nacer de la fila publicada:
+         si no, seguiría comparando la copia vieja y el contador no bajaría. */
+      if (themeRow && themeWorking) themeWorking = Object.assign(themeDefaults(), themeEffBody(themeRow));
+      updatePendingUI(); renderPanel(); renderServices();
+      markPublished();
       if (wasEditing) openServiceEditor(editingServiceId);
       if (currentView === 'contenido') renderContenido();
       if (currentView === 'tema') buildThemeUI();
-      /* Mientras v4 no sea la página viva, el enlace va al preview: es ahí
-         donde se ven los cambios (la viva v3.1 no aplica el tema). */
-      toast('✓ Publicado — la página se actualiza en ~1 min', { undo: undoLastPublish, seconds: 10, link: 'https://zamcarlist.com/preview-v4.html' });
+      /* La v4 ya es la página viva: el enlace va a zamcarlist.com. */
+      toast('✓ Publicado — la página se actualiza en ~1 min', { undo: undoLastPublish, seconds: 10, link: 'https://zamcarlist.com/' });
     });
   });
 }
@@ -1514,7 +1563,10 @@ function undoLastPublish() {
       if (res.data && res.data[0]) {
         var i = blocks.findIndex(function (x) { return x.id === s.id; });
         if (i >= 0) blocks[i] = res.data[0];
-        if (s.kind === 'theme') syncThemeRow(res.data[0]);
+        if (s.kind === 'theme') {
+          syncThemeRow(res.data[0]);
+          if (themeWorking) themeWorking = Object.assign(themeDefaults(), themeEffBody(themeRow));
+        }
       }
       return { ok: !res.error, name: null };
     }).catch(function () { return { ok: false, name: null }; });
@@ -1531,6 +1583,7 @@ function undoLastPublish() {
     if (currentView === 'contenido') renderContenido();
     if (currentView === 'tema') buildThemeUI();
     if (failed) { toast('No se pudo deshacer todo — revisa tu conexión', { error: true }); return; }
+    markPublished();
     var names = rs.map(function (r) { return r.name; }).filter(Boolean);
     toast(names.length ? '✓ Se deshizo la publicación de ' + names.join(', ') + ' — volvió a como estaba' : '✓ Cambios deshechos');
   });
@@ -2110,7 +2163,7 @@ function loadAll() {
     showSkeleton(false);
     if (!fnServiceId && services.length) fnServiceId = services[0].id;
     if (!phServiceId && services.length) phServiceId = services[0].id;
-    renderPanel(); renderServices();
+    renderPanel(); renderServices(); updatePendingUI();
     loadBizKpis();
     flushPendingDrafts(); flushSvcDrafts();
     if (currentView === 'contenido') renderContenido();
@@ -2131,8 +2184,7 @@ function showSkeleton(on) {
 function renderPanel() {
   $('panel-body').hidden = false;
   hideErr($('panel-error'));
-  var withDraft = blocks.filter(function (b) { return draftDiffers(b); }).length +
-    services.filter(function (s) { return svcHasDraft(s); }).length;
+  var withDraft = pendingDraftCount();
   var hiddenN = blocks.filter(function (b) { return b.visible === false; }).length;
   $('kpi-services').textContent = services.length;
   $('kpi-blocks').textContent = blocks.length;
@@ -2606,7 +2658,7 @@ function doPublishService(id) {
       }
       publishUndoStack.push({ at: Date.now(), snaps: [{ kind: 'service', id: id, live: r.snap.live, draft: r.snap.draft, fns: r.snap.fns, phs: r.snap.phs }] });
       var wasEditingSvc = !$('svc-editor').hidden && editingServiceId === id;
-      markSaved(); updatePendingUI(); renderPanel(); renderServices();
+      markPublished(); updatePendingUI(); renderPanel(); renderServices();
       if (wasEditingSvc) openServiceEditor(id);
       if (v.active) toast('✓ Servicio publicado — ya se ve en la página', { undo: undoLastPublish, seconds: 10 });
       else toast('✓ Cambios guardados — el servicio sigue oculto porque "Visible" está apagado');
@@ -2903,31 +2955,49 @@ function setCoverPhoto(p, phs) {
 }
 /* ================= CONTENIDO: bloques ================= */
 var SECTION_NAMES = { navegacion: 'Navegación', inicio: 'Inicio', desbloqueo: 'Desbloqueo', agenda: 'Agenda', nosotros: 'Nosotros', pie: 'Pie' };
-var TYPE_NAMES = { nav: 'Menú', hero: 'Hero', bento: 'Bento', section_head: 'Encabezado', service_card: 'Tarjeta de servicio', list: 'Lista', process_step: 'Paso del proceso', faq: 'Pregunta', cta: 'Llamado a la acción', richtext: 'Texto con foto', text: 'Texto', footer: 'Pie' };
+var TYPE_NAMES = { nav: 'Menú', hero: 'Hero', bento: 'Bento', section_head: 'Encabezado', head: 'Encabezado', intro: 'Presentación', social: 'Redes sociales', service_card: 'Tarjeta de servicio', list: 'Lista', process_step: 'Paso del proceso', faq: 'Pregunta', cta: 'Llamado a la acción', richtext: 'Texto con foto', text: 'Texto', footer: 'Pie', wizard: 'Formulario de reserva', cookies: 'Aviso de cookies', catalog_error: 'Error de catálogo' };
 var FIELD_DEFS = {
   nav: ['inicio', 'desbloqueo', 'agenda', 'nosotros', 'cta'],
-  hero: ['eyebrow', 'title', 'subtitle', 'cta_book', 'card_vag', 'card_rev_title', 'card_rev', 'card_bmw', 'card_note'],
+  hero: ['title', 'subtitle', 'cta_book', 'card_vag', 'card_rev_title', 'card_rev', 'card_bmw'],
   bento: ['title', 'text', 'cta'],
   section_head: ['label', 'title', 'lead'],
-  service_card: ['caption', 'note', 'cta'],
+  service_card: ['brand', 'models', 'caption', 'note', 'cta'],
   list: [],
   process_step: ['step', 'title', 'text'],
   faq: ['q', 'a'],
   cta: ['title', 'lead', 'go', 'wa'],
   richtext: ['title', 'p1', 'p2', 'p3', 'lead', 'more', 'map_title', 'map_text', 'map_cta'],
   text: ['title', 'text', 'vag', 'bmw'],
-  footer: ['line1', 'line3', 'link_priv', 'link_terms', 'link_cookies', 'link_cookie_cfg']
+  footer: ['line1', 'line2', 'line3', 'link_priv', 'link_terms', 'link_cookies', 'link_cookie_cfg']
 };
 var FIELD_LABELS = {
   inicio: 'Menú: Inicio', desbloqueo: 'Menú: Desbloqueo', agenda: 'Menú: Agenda', nosotros: 'Menú: Nosotros',
-  cta: 'Botón del menú', eyebrow: 'Texto superior', title: 'Título', subtitle: 'Subtítulo', cta_book: 'Botón principal',
+  cta: 'Botón del menú', title: 'Título', subtitle: 'Subtítulo', cta_book: 'Botón principal',
   card_vag: 'Tarjeta VAG', card_rev_title: 'Título de revisión', card_rev: 'Texto de revisión', card_bmw: 'Tarjeta BMW / MINI',
-  card_note: 'Nota', text: 'Texto', label: 'Etiqueta', lead: 'Texto introductorio', caption: 'Texto superior',
+  text: 'Texto', label: 'Etiqueta', lead: 'Texto introductorio', caption: 'Texto superior',
   note: 'Nota', step: 'Paso', q: 'Pregunta', a: 'Respuesta', go: 'Botón principal', wa: 'Botón de WhatsApp',
   p1: 'Párrafo 1', p2: 'Párrafo 2', p3: 'Párrafo 3', more: 'Texto ampliado', map_title: 'Título del mapa',
   map_text: 'Texto del mapa', map_cta: 'Botón del mapa', vag: 'Título VAG', bmw: 'Título BMW / MINI',
-  line1: 'Línea 1', line3: 'Línea 3', link_priv: 'Enlace: Aviso de Privacidad', link_terms: 'Enlace: Términos',
-  link_cookies: 'Enlace: Política de Cookies', link_cookie_cfg: 'Enlace: Configurar cookies'
+  line1: 'Línea 1', line2: 'Línea 2', line3: 'Línea 3', link_priv: 'Enlace: Aviso de Privacidad', link_terms: 'Enlace: Términos',
+  link_cookies: 'Enlace: Política de Cookies', link_cookie_cfg: 'Enlace: Configurar cookies',
+  label_cuando: 'Etiqueta: Cuándo', label_donde: 'Etiqueta: Dónde', label_pago: 'Etiqueta: Pago',
+  brand: 'Marca', models: 'Modelos', wa_btn: 'Botón de WhatsApp', retry: 'Botón: reintentar',
+  step1: 'Paso 1 (indicador)', step2: 'Paso 2 (indicador)', step3: 'Paso 3 (indicador)',
+  s1_title: 'Paso 1: título', s1_lead: 'Paso 1: texto', f_nombre: 'Campo: nombre', ph_nombre: 'Ejemplo: nombre',
+  f_tel: 'Campo: teléfono', ph_tel: 'Ejemplo: teléfono', f_tel_hint: 'Ayuda: teléfono',
+  f_email: 'Campo: correo', ph_email: 'Ejemplo: correo', f_email_hint: 'Ayuda: correo',
+  auto_title: 'Título: tu auto', f_marca: 'Campo: marca', opt_sel: 'Opción: selecciona…',
+  f_modelo: 'Campo: modelo', opt_marca_first: 'Opción: elige marca primero', f_anio: 'Campo: año',
+  f_version: 'Campo: versión', ph_version: 'Ejemplo: versión', svc_title: 'Título: servicio que aplica',
+  svc_note: 'Nota: servicio que aplica', back: 'Botón: atrás', next1: 'Botón: continuar a elegir cita',
+  s2_title: 'Paso 2: título', s2_lead: 'Paso 2: texto', leg_free: 'Leyenda: libre', leg_busy: 'Leyenda: ocupado',
+  leg_sel: 'Leyenda: tu selección', sel_info: 'Aviso: aún no eliges horario', next2: 'Botón: continuar al resumen',
+  s3_title: 'Paso 3: título', s3_lead: 'Paso 3: texto', accept_alt: 'Botón: aceptar horario cercano',
+  pick_other: 'Botón: elegir otro horario', send: 'Botón: enviar', done_title: 'Título: gracias',
+  done_text: 'Texto: gracias', start: 'Botón: empezar mi reserva',
+  full: 'Texto completo', short: 'Texto corto', opt1_b: 'Opción 1: título', opt1_s: 'Opción 1: texto',
+  opt2_b: 'Opción 2: título', opt2_s: 'Opción 2: texto', opt3_b: 'Opción 3: título', opt3_s: 'Opción 3: texto',
+  accept: 'Botón: aceptar todas', reject: 'Botón: rechazar', config: 'Botón: configurar', save: 'Botón: guardar mi configuración'
 };
 var PHOTO_BLOCKS = ['hero', 'about_intro'];
 function fieldLabel(k) { return FIELD_LABELS[k] || k; }
@@ -3387,9 +3457,9 @@ function historyDiff(cur, prev) {
   Object.keys(prevBody).forEach(function (k) { keys[k] = 1; });
   Object.keys(keys).forEach(function (k) {
     if (k === 'en' || k.charAt(0) === '_') return;
-    var a = JSON.stringify(prevBody[k] === undefined ? '' : prevBody[k]);
-    var b2 = JSON.stringify(curBody[k] === undefined ? '' : curBody[k]);
-    if (a !== b2) {
+    var pv = prevBody[k] === undefined ? '' : prevBody[k];
+    var cv = curBody[k] === undefined ? '' : curBody[k];
+    if (!deepEqual(pv, cv)) {
       var av = typeof prevBody[k] === 'string' ? prevBody[k] : (prevBody[k] == null ? '' : JSON.stringify(prevBody[k]));
       var bv = typeof curBody[k] === 'string' ? curBody[k] : (curBody[k] == null ? '' : JSON.stringify(curBody[k]));
       out.push({ field: k, label: fieldLabel(k), from: av, to: bv });
@@ -3616,6 +3686,7 @@ function loadTheme() {
     themeWorking = Object.assign(themeDefaults(), keptTheme || themeEffBody(themeRow));
     if (!THEME_PRESETS[themeWorking.preset]) themeWorking.preset = 'calido';
     buildThemeUI();
+    updatePendingUI();
     $('tema-body').hidden = false;
   }).catch(function (err) { $('tema-skeleton').hidden = true; showErr($('tema-error'), friendlyError(err)); });
 }
