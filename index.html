@@ -350,7 +350,7 @@ $("back2").addEventListener("click",function(){showStep(2);});
 var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 var DIAS_C=["dom","lun","mar","mié","jue","vie","sáb"];
 var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-var WINDOW_DAYS=21,LEAD_HOURS=3;
+var WINDOW_DAYS=21,LEAD_HOURS=1;
 var busy={},availLoaded=false,selDay=null,selHour=null;
 function pad(n){return (n<10?"0":"")+n;}
 function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
