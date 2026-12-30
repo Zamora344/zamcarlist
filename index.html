@@ -353,7 +353,7 @@ $("back2").addEventListener("click",function(){showStep(2);loadAvailability();})
 var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 var DIAS_C=["dom","lun","mar","mié","jue","vie","sáb"];
 var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-var WINDOW_DAYS=21,LEAD_HOURS=1,AVAIL_REFRESH_MS=60000;
+var WINDOW_DAYS=21,LEAD_HOURS=2,AVAIL_REFRESH_MS=60000;
 var busy={},availLoaded=false,selDay=null,selHour=null;
 var availLoading=false,availPromise=null,availTimer=null,availRequestId=0;
 var lastAvailStartedAt=0,lastAvailSuccessAt=0;
@@ -362,8 +362,7 @@ function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDa
 function hourLabel(h){var ap=h>=12?"pm":"am",hh=h%12;if(hh===0)hh=12;return hh+":00 "+ap;}
 function hoursFor(dow){
  if(dow===0||dow===6){var a=[];for(var h=9;h<=18;h++)a.push(h);return a;}
- if(dow===4)return [17,18]; /* jueves: última cita antes de la maestría 19:00 */
- return [17,18,19,20];
+ return [17,18,19,20,21]; /* todos los días entre semana igual; Mauricio bloquea en su calendario */
 }
 function renderDays(){
  var box=$("days");box.innerHTML="";
