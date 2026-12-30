@@ -187,7 +187,7 @@ footer a{color:#fff}
     <div class="days" id="days"></div>
     <label id="slotsLabel">Horarios disponibles</label>
     <div class="slots" id="slots"></div>
-    <div class="hint" id="availHint">Consultando disponibilidad real…</div>
+    <div class="hint" id="availHint">Consultando disponibilidad real; se actualiza automáticamente cada minuto.</div>
     <div class="err" id="err2"></div>
     <div class="wnav">
       <button type="button" class="btn btn-back" id="back1">← Datos</button>
@@ -321,12 +321,15 @@ function updateService(){
 }
 
 /* Pasos */
+var currentStep=1;
 function showStep(n){
+ currentStep=n;
  [1,2,3].forEach(function(i){
    $("step"+i).hidden=i!==n;
    $("pb"+i).className=i<=n?"on":"";
  });
  $("done").hidden=true;
+ if(n===2||n===3)startAvailabilityPolling();else stopAvailabilityPolling();
  document.getElementById("agenda").scrollIntoView({behavior:"auto",block:"start"});
 }
 function showErr(id,msg){var e=$(id);e.textContent=msg;e.className="err show";}
@@ -344,14 +347,16 @@ $("toStep2").addEventListener("click",function(){
  showStep(2);loadAvailability();
 });
 $("back1").addEventListener("click",function(){showStep(1);});
-$("back2").addEventListener("click",function(){showStep(2);});
+$("back2").addEventListener("click",function(){showStep(2);loadAvailability();});
 
 /* Día y hora: disponibilidad real del calendario */
 var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 var DIAS_C=["dom","lun","mar","mié","jue","vie","sáb"];
 var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-var WINDOW_DAYS=21,LEAD_HOURS=1;
+var WINDOW_DAYS=21,LEAD_HOURS=1,AVAIL_REFRESH_MS=60000;
 var busy={},availLoaded=false,selDay=null,selHour=null;
+var availLoading=false,availPromise=null,availTimer=null,availRequestId=0;
+var lastAvailStartedAt=0,lastAvailSuccessAt=0;
 function pad(n){return (n<10?"0":"")+n;}
 function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function hourLabel(h){var ap=h>=12?"pm":"am",hh=h%12;if(hh===0)hh=12;return hh+":00 "+ap;}
@@ -392,43 +397,115 @@ function renderSlots(){
  });
 }
 function applyBusy(data){
+ if(!data||!data.ok||!Array.isArray(data.busy))throw new Error("Respuesta de disponibilidad inválida");
  busy={};
- if(data&&data.ok&&data.busy)data.busy.forEach(function(x){
+ data.busy.forEach(function(x){
    if(x&&x.date&&x.time)busy[String(x.date).slice(0,10)+"|"+parseInt(x.time,10)]=true;
  });
  availLoaded=true;
- $("availHint").textContent="Los horarios tachados ya están ocupados.";
+ lastAvailSuccessAt=Date.now();
+ $("availHint").textContent="Disponibilidad actualizada automáticamente cada minuto. Los horarios tachados ya están ocupados o ya no alcanzan la anticipación mínima.";
  if(!selDay){var t=new Date();selDay=keyOf(t);}
+ if(!sending&&selHour!==null&&!slotFree(selDay,selHour)){
+   selHour=null;
+   if(currentStep===3)showStep(2);
+   showErr("err2","Ese horario acaba de dejar de estar disponible. Elige otro, por favor.");
+ }
  renderDays();renderSlots();
 }
-function loadAvailability(){
- if(availLoaded){renderDays();renderSlots();return;}
- var from=keyOf(new Date()),to=keyOf(new Date(Date.now()+(WINDOW_DAYS-1)*86400000));
- var url=BOOKING_ENDPOINT+"?action=availability&from="+from+"&to="+to;
- fetch(url,{cache:"no-store",credentials:"omit"}).then(function(r){return r.text();})
- .then(function(t){applyBusy(JSON.parse(t));})
- .catch(function(){
-   var cb="__zamAvail"+Date.now(),s=document.createElement("script");
-   window[cb]=function(data){applyBusy(data);s.remove();};
-   s.onerror=function(){$("availHint").textContent="No pudimos consultar la disponibilidad; elige horario y lo confirmamos al enviar.";availLoaded=true;renderDays();renderSlots();};
+function fetchAvailabilityText(url){
+ var options={cache:"no-store",credentials:"omit"};
+ if(!window.AbortController)return fetch(url,options).then(function(r){return r.text();});
+ var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},10000);
+ options.signal=controller.signal;
+ return fetch(url,options).then(function(r){clearTimeout(timer);return r.text();})
+ .catch(function(err){clearTimeout(timer);throw err;});
+}
+function loadAvailabilityJsonp(url){
+ return new Promise(function(resolve,reject){
+   var cb="__zamAvail"+Date.now()+"_"+(++availRequestId),s=document.createElement("script"),done=false;
+   var timer=setTimeout(function(){finish(new Error("Tiempo de espera agotado"));},10000);
+   function finish(err,data){
+     if(done)return;done=true;clearTimeout(timer);
+     try{delete window[cb];}catch(e){window[cb]=undefined;}
+     if(s.parentNode)s.parentNode.removeChild(s);
+     if(err)reject(err);else resolve(data);
+   }
+   window[cb]=function(data){finish(null,data);};
+   s.onerror=function(){finish(new Error("No se pudo consultar la disponibilidad"));};
    s.src=url+"&callback="+cb;document.head.appendChild(s);
  });
- renderDays();renderSlots();
 }
+function stopAvailabilityPolling(){
+ if(availTimer){clearTimeout(availTimer);availTimer=null;}
+}
+function scheduleAvailabilityPolling(delay){
+ stopAvailabilityPolling();
+ if(currentStep!==2&&currentStep!==3)return;
+ availTimer=setTimeout(function(){
+   availTimer=null;
+   if(document.hidden){scheduleAvailabilityPolling(AVAIL_REFRESH_MS);return;}
+   loadAvailability(true);
+ },delay||AVAIL_REFRESH_MS);
+}
+function startAvailabilityPolling(){scheduleAvailabilityPolling(AVAIL_REFRESH_MS);}
+function loadAvailability(force){
+ if(availLoading&&availPromise)return availPromise;
+ if(availLoaded&&!force&&Date.now()-lastAvailSuccessAt<AVAIL_REFRESH_MS){
+   renderDays();renderSlots();scheduleAvailabilityPolling(AVAIL_REFRESH_MS);
+   return Promise.resolve(true);
+ }
+ availLoading=true;
+ lastAvailStartedAt=Date.now();
+ var from=keyOf(new Date()),to=keyOf(new Date(Date.now()+(WINDOW_DAYS-1)*86400000));
+ var url=BOOKING_ENDPOINT+"?action=availability&from="+from+"&to="+to+"&_="+Date.now();
+ availPromise=fetchAvailabilityText(url)
+ .then(function(t){applyBusy(JSON.parse(t));return true;})
+ .catch(function(){return loadAvailabilityJsonp(url).then(function(data){applyBusy(data);return true;});})
+ .catch(function(){
+   $("availHint").textContent=availLoaded?
+     "No pudimos actualizar la disponibilidad en este momento; lo verificamos otra vez antes de confirmar.":
+     "No pudimos consultar la disponibilidad; elige horario y lo verificamos otra vez antes de confirmar.";
+   renderDays();renderSlots();
+   return false;
+ })
+ .then(function(ok){
+   availLoading=false;availPromise=null;
+   scheduleAvailabilityPolling(ok?AVAIL_REFRESH_MS:AVAIL_REFRESH_MS*2);
+   return ok;
+ });
+ renderDays();renderSlots();
+ return availPromise;
+}
+function refreshAvailabilityIfStale(){
+ if((currentStep===2||currentStep===3)&&!document.hidden&&Date.now()-lastAvailStartedAt>15000)loadAvailability(true);
+}
+document.addEventListener("visibilitychange",refreshAvailabilityIfStale);
+window.addEventListener("focus",refreshAvailabilityIfStale);
 $("toStep3").addEventListener("click",function(){
  hideErr("err2");
  if(!selDay||selHour===null)return showErr("err2","Elige un día y un horario disponible.");
- var s=currentService(),p=selDay.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
- var priceTxt=s.id==="revision"?"$100 revisión descontable":money(s.price)+" MXN";
- $("summary").innerHTML=
-  "<div><span>Nombre</span><b>"+esc($("fNombre").value.trim())+"</b></div>"+
-  "<div><span>Auto</span><b>"+esc(marca.value+" "+modelo.value+" "+anio.value+" "+$("fVersion").value.trim())+"</b></div>"+
-  "<div><span>Servicio</span><b>"+esc(s.name)+"</b></div>"+
-  "<div><span>Precio</span><b>"+priceTxt+"</b></div>"+
-  "<div><span>Fecha</span><b>"+DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+", "+hourLabel(selHour)+"</b></div>"+
-  "<div><span>Lugar</span><b>HEB Sendero, General Escobedo</b></div>"+
-  "<div><span>Duración</span><b>Unos 50 minutos</b></div>";
- showStep(3);
+ var btn=$("toStep3");
+ if(btn.disabled)return;
+ btn.disabled=true;btn.textContent="Verificando horario…";
+ loadAvailability(true).then(function(){
+   btn.disabled=false;btn.textContent="Revisar y confirmar →";
+   if(!selDay||selHour===null||!slotFree(selDay,selHour)){
+     selHour=null;renderSlots();
+     return showErr("err2","Ese horario acaba de dejar de estar disponible. Elige otro, por favor.");
+   }
+   var s=currentService(),p=selDay.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
+   var priceTxt=s.id==="revision"?"$100 revisión descontable":money(s.price)+" MXN";
+   $("summary").innerHTML=
+    "<div><span>Nombre</span><b>"+esc($("fNombre").value.trim())+"</b></div>"+
+    "<div><span>Auto</span><b>"+esc(marca.value+" "+modelo.value+" "+anio.value+" "+$("fVersion").value.trim())+"</b></div>"+
+    "<div><span>Servicio</span><b>"+esc(s.name)+"</b></div>"+
+    "<div><span>Precio</span><b>"+priceTxt+"</b></div>"+
+    "<div><span>Fecha</span><b>"+DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear()+", "+hourLabel(selHour)+"</b></div>"+
+    "<div><span>Lugar</span><b>HEB Sendero, General Escobedo</b></div>"+
+    "<div><span>Duración</span><b>Unos 50 minutos</b></div>";
+   showStep(3);
+ });
 });
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
@@ -450,19 +527,31 @@ $("wizForm").addEventListener("submit",function(ev){
    price:s.price,
    date:selDay,time:pad(selHour)+":00"
  };
- sending=true;var btn=$("sendBtn");btn.disabled=true;btn.textContent="Confirmando…";
- fetch(BOOKING_ENDPOINT,{method:"POST",credentials:"omit",redirect:"follow",
-   headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)})
- .then(function(r){return r.text();})
- .then(function(t){
-   var data=null;try{data=JSON.parse(t);}catch(e){}
-   if(data&&data.ok)return showDone(data);
-   if(data&&data.error)return failSend(data.error);
-   return verifyByAvailability();
- })
- .catch(function(){verifyByAvailability();});
+ sending=true;var btn=$("sendBtn");btn.disabled=true;btn.textContent="Verificando horario…";
+ loadAvailability(true).then(function(){
+   if(!selDay||selHour===null||payload.date!==selDay||payload.time!==pad(selHour)+":00"||!slotFree(selDay,selHour)){
+     sending=false;btn.disabled=false;btn.textContent="Confirmar mi cita ✓";
+     showStep(2);renderDays();renderSlots();
+     return showErr("err2","Ese horario acaba de dejar de estar disponible. Elige otro, por favor.");
+   }
+   btn.textContent="Confirmando…";
+   return fetch(BOOKING_ENDPOINT,{method:"POST",credentials:"omit",redirect:"follow",
+     headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)})
+   .then(function(r){return r.text();})
+   .then(function(t){
+     var data=null;try{data=JSON.parse(t);}catch(e){}
+     if(data&&data.ok)return showDone(data);
+     if(data&&data.error)return failSend(data.error);
+     return verifyByAvailability();
+   })
+   .catch(function(){verifyByAvailability();});
+ });
  function failSend(msg){
    sending=false;btn.disabled=false;btn.textContent="Confirmar mi cita ✓";
+   if(String(msg).indexOf("ya se ocupó")>-1){
+     selHour=null;showStep(2);loadAvailability(true);
+     return showErr("err2","Ese horario acaba de ocuparse. Elige otro, por favor.");
+   }
    showErr("err3",msg+" Si el problema sigue, escríbenos por WhatsApp al 812 388 4279.");
  }
  function verifyByAvailability(){
@@ -485,7 +574,7 @@ $("wizForm").addEventListener("submit",function(ev){
    })();
  }
  function showDone(data){
-   sending=false;
+   sending=false;currentStep=4;stopAvailabilityPolling();
    [1,2,3].forEach(function(i){$("step"+i).hidden=true;$("pb"+i).className="on";});
    $("done").hidden=false;
    var p=selDay.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
