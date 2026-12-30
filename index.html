@@ -9,7 +9,7 @@
 <style>
 :root{--marino:#0E2F52;--papel:#FFF8EE;--naranja:#FF5A26;--azul:#1470C2;--amarillo:#FFB81C;--ink:#14202e;--mut:#5b6b7a;--line:#e7ddcb;--ok:#12805c;--err:#c0392b}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--papel);color:var(--ink);line-height:1.45;padding-bottom:84px}
 a{color:inherit}
 .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
@@ -27,12 +27,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(14,47,82,.97);color:#fff
 .btn[disabled]{opacity:.55;cursor:wait}
 .hero{background:var(--marino);color:#fff;padding:34px 0 40px}
 .hero-grid{display:grid;gap:24px}
-@media(min-width:820px){.hero-grid{grid-template-columns:1.15fr .85fr;align-items:center}}
+
 .eyebrow{color:var(--amarillo);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
 h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:8px 0 12px}
 .hero p{color:#dbe7f5;font-size:17px;max-width:34em}
 .hero .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.hero img{width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover;display:block}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .chip{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:13px;color:#eaf2fb}
 section{padding:38px 0}
@@ -62,14 +61,16 @@ details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:
 summary{font-weight:800;cursor:pointer}
 details p{color:var(--mut);margin-top:8px;font-size:15px}
 /* Agenda */
-#agenda{background:#fff;border-top:1px solid var(--line)}
+#agenda{background:#fff;border-top:1px solid var(--line);scroll-margin-top:70px}
 .wiz{max-width:640px;margin:0 auto}
 .progress{display:flex;gap:8px;margin:18px 0 22px}
 .progress div{flex:1;height:6px;border-radius:99px;background:#eadfc8}
 .progress div.on{background:var(--naranja)}
 .plabels{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut);margin-top:-14px;margin-bottom:18px}
 label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
-input,select{width:100%;font:inherit;padding:14px;border:1.5px solid #d8cdb4;border-radius:14px;background:#fffdf7}
+input,select{width:100%;font:inherit;font-size:16px;color:#14202e;-webkit-text-fill-color:#14202e;padding:14px;border:1.5px solid #b9a888;border-radius:14px;background:#ffffff;scroll-margin-top:90px}
+input::placeholder{color:#7a8794;-webkit-text-fill-color:#7a8794;opacity:1}
+select:disabled{color:#7a8794;-webkit-text-fill-color:#7a8794;background:#f3ecdc}
 input:focus,select:focus{outline:2px solid var(--azul);border-color:transparent}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hint{font-size:13px;color:var(--mut);margin-top:4px}
@@ -80,17 +81,17 @@ input:focus,select:focus{outline:2px solid var(--azul);border-color:transparent}
 .err{display:none;background:#fdecea;border:1px solid #f3b8b0;color:var(--err);border-radius:14px;padding:12px 16px;margin-top:16px;font-weight:600;font-size:15px}
 .err.show{display:block}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
-.day{border:1.5px solid #d8cdb4;background:#fffdf7;border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;font:inherit}
+.day{border:1.5px solid #b9a888;background:#ffffff;color:#14202e;border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;font:inherit}
 .day small{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;font-weight:700}
 .day b{font-size:17px}
 .day.sel{background:var(--marino);color:#fff;border-color:var(--marino)}
 .day.sel small{color:#cfe0f2}
-.day[disabled]{opacity:.35;cursor:not-allowed}
+.day[disabled]{background:#efe8d8;color:#9aa3ab;border-color:#e2d8c2;cursor:not-allowed}.day[disabled] small{color:#9aa3ab}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 @media(min-width:560px){.slots{grid-template-columns:repeat(4,1fr)}}
-.slot{border:1.5px solid #d8cdb4;background:#fffdf7;border-radius:12px;padding:13px 4px;font:inherit;font-weight:800;cursor:pointer}
+.slot{border:1.5px solid #b9a888;background:#ffffff;color:#14202e;border-radius:12px;padding:13px 4px;font:inherit;font-weight:800;cursor:pointer}
 .slot.sel{background:var(--naranja);border-color:var(--naranja);color:#fff}
-.slot[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.slot[disabled]{background:#efe8d8;color:#9aa3ab;border-color:#e2d8c2;cursor:not-allowed;text-decoration:line-through}
 .wnav{display:flex;gap:10px;margin-top:24px}
 .wnav .btn{flex:1}
 .btn-back{background:#efe6d2;color:var(--ink)}
@@ -131,14 +132,13 @@ footer a{color:#fff}
     </div>
     <div class="chips"><span class="chip">⏱ Unos 50 minutos</span><span class="chip">📍 HEB Sendero, Escobedo</span><span class="chip">🛡 Respaldo antes de empezar</span></div>
   </div>
-  <img src="img/img14.webp" alt="BMW atendido por Zamcarlist en Monterrey" loading="lazy">
 </div></div>
 
 <section id="precios"><div class="wrap">
   <h2>Precios claros, servicio completo</h2>
   <p class="sub">Un solo pago en tu cita. Activamos las funciones disponibles para tu modelo, año y versión, y te las mostramos una por una: si algo no te gusta, se desactiva ahí mismo.</p>
   <div class="cards" id="serviceCards"></div>
-  <div class="note"><b>¿Tu auto es 2024 o más nuevo?</b> En esos modelos la revisión es en persona: pagas <b>$100 de revisión</b> y se descuenta de lo que sí quede activado — 1 a 3 funciones <b>$200</b>, 4 a 7 <b>$400</b>, 8 o más <b>$600</b>. Agenda igual y lo revisamos en tu cita.</div>
+  <div class="note"><b>¿Tu auto es 2024 o más nuevo?</b> En esos modelos primero se hace una revisión y diagnóstico en persona, con un costo de <b>$100</b>. Si se activan funciones, esos $100 se descuentan del total: 1 a 3 funciones <b>$200</b>, 4 a 7 <b>$400</b>, 8 o más <b>$600</b>. Si no se activa ninguna función, los $100 quedan como costo de la revisión. Agenda igual y lo revisamos en tu cita.</div>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
@@ -218,7 +218,7 @@ footer a{color:#fff}
 <section><div class="wrap">
   <h2>Preguntas frecuentes</h2>
   <p class="sub">Lo que más nos preguntan antes de agendar.</p>
-  <details><summary>¿Cuánto cuesta en total?</summary><p>VW, SEAT y Cupra 2023 y anteriores: <b>$849</b> el servicio completo. Audi 2023 y anteriores: <b>$1,249</b>. BMW y MINI: <b>$1,849</b>. En autos 2024 o más nuevos es revisión en persona: $100 de revisión descontable y pagas solo por lo que quede activado ($200 / $400 / $600 según cuántas funciones).</p></details>
+  <details><summary>¿Cuánto cuesta en total?</summary><p>VW, SEAT y Cupra 2023 y anteriores: <b>$849</b> el servicio completo. Audi 2023 y anteriores: <b>$1,249</b>. BMW y MINI: <b>$1,849</b>. En autos 2024 o más nuevos primero se hace una revisión y diagnóstico en persona, con costo de $100. Si se activan funciones, los $100 se descuentan del total ($200 / $400 / $600 según cuántas funciones queden activadas). Si no se activa ninguna función, los $100 quedan como costo de la revisión.</p></details>
   <details><summary>¿Es seguro? ¿Se puede revertir?</summary><p>Sí. Antes de empezar respaldamos la configuración original completa de tu auto. Activamos solo funciones que tu auto ya trae de fábrica, sin modificar el hardware, y lo que no te guste se desactiva en el momento.</p></details>
   <details><summary>¿Qué funciones se le pueden activar a mi auto?</summary><p>Depende de tu modelo, año y versión. Al agendar nos dejas esos datos y en tu cita te mostramos función por función lo que aplica al tuyo. Si tienes duda antes, pregúntanos por WhatsApp con tu marca, modelo, año y versión.</p></details>
   <details><summary>¿Dónde es y cuánto tarda?</summary><p>En persona en HEB Sendero, Av. Sendero Norte 1001 y República Mexicana, General Escobedo, Nuevo León. La cita dura unos 50 minutos.</p></details>
@@ -312,7 +312,7 @@ function updateService(){
  if(s.id==="revision"){
    box.innerHTML="<b>"+marca.value+" "+anio.value+" — revisión en persona</b>"+
    '<div class="p">$100 <small style="font-size:14px;color:#dbe7f5">de revisión, descontable</small></div>'+
-   "<p>En modelos 2024+ revisamos en persona qué se puede activar. Pagas solo por lo que quede: 1–3 funciones $200 · 4–7 $400 · 8 o más $600.</p>";
+   "<p>En modelos 2024+ primero se hace una revisión y diagnóstico en persona ($100). Si se activan funciones, se descuenta del total: 1–3 funciones $200 · 4–7 $400 · 8 o más $600. Si no se activa ninguna, los $100 quedan como costo de la revisión.</p>";
  }else{
    box.innerHTML="<b>"+s.name+" — "+marca.value+" "+anio.value+"</b>"+
    '<div class="p">'+money(s.price)+' <small style="font-size:14px;color:#dbe7f5">MXN total, pagas en tu cita</small></div>'+
@@ -327,7 +327,7 @@ function showStep(n){
    $("pb"+i).className=i<=n?"on":"";
  });
  $("done").hidden=true;
- document.getElementById("agenda").scrollIntoView({behavior:"smooth"});
+ document.getElementById("agenda").scrollIntoView({behavior:"auto",block:"start"});
 }
 function showErr(id,msg){var e=$(id);e.textContent=msg;e.className="err show";}
 function hideErr(id){$(id).className="err";}
@@ -491,7 +491,7 @@ $("wizForm").addEventListener("submit",function(ev){
    var p=selDay.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
    $("doneText").textContent="Tu cita quedó registrada para el "+DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+" a las "+hourLabel(selHour)+
      (data&&data.bookingId?" · Folio "+data.bookingId:"")+".";
-   document.getElementById("agenda").scrollIntoView({behavior:"smooth"});
+   document.getElementById("agenda").scrollIntoView({behavior:"auto",block:"start"});
  }
 });
 </script>
