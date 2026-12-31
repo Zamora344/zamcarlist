@@ -2113,9 +2113,29 @@ function resvMutate(b, action, extra, card) {
   }).catch(function (err) {
     resvBusyRow = null;
     for (var j = 0; j < btns.length; j++) { btns[j].disabled = false; if (btns[j].dataset.label) btns[j].textContent = btns[j].dataset.label; }
-    showErr($('resv-error'), '<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
-    window.scrollTo(0, 0);
-    loadReservas(true); /* verificar estado real: pudo aplicarse aunque falló la respuesta */
+    /* La mutación puede haberse aplicado aunque la respuesta se perdió
+       (Apps Script responde con redirect). Verificar el estado real
+       antes de mostrar error: si ya quedó, es éxito, no error. */
+    var expected = { confirm: 'Confirmada', reject: 'Cancelada', enproceso: 'En proceso', finish: 'Terminado' }[action];
+    adminReservas('list').then(function (data) {
+      var rows = (data && data.bookings) ? data.bookings : [];
+      var now = null;
+      rows.forEach(function (x) { if (x.row === b.row) now = x; });
+      if (now && expected && resvNormEstado(now) === expected) {
+        toast(action === 'confirm' ? '✓ Cita confirmada — se avisó al cliente'
+          : action === 'reject' ? '✓ Cita cancelada'
+          : action === 'enproceso' ? '✓ Cita en proceso' : '✓ Cita terminada');
+        loadReservas();
+        return;
+      }
+      showErr($('resv-error'), '<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
+      window.scrollTo(0, 0);
+      loadReservas(true);
+    }).catch(function () {
+      showErr($('resv-error'), '<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
+      window.scrollTo(0, 0);
+      loadReservas(true);
+    });
   });
 }
 function openResvFinish(b) {
