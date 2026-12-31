@@ -264,6 +264,86 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
 .resv-plega>div{border:0;border-radius:0;margin:0;padding:2px 14px 14px;background:transparent;box-shadow:none}
 @media (max-width:480px){.appbar h1{font-size:20px;white-space:nowrap}.tabbar{left:6px;right:6px;gap:2px;padding:6px}.tabbar button{font-size:11px;letter-spacing:-.01em}}
 @media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+
+/* ================= Base de trabajo (rediseño) ================= */
+:root{--muted:#5f6773}
+.btn,.chip,.cita-btn{transition:background .15s,transform .1s}
+.btn:active,.chip:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.appbar{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
+.appbar h1 span{color:var(--amarillo)}
+.tabbar{background:rgba(255,255,255,.94);border-color:var(--line)}
+.tabbar button{position:relative;font-size:12.5px;gap:3px}
+.tabbar svg.ic{width:23px;height:23px}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--naranja);color:#fff;font-size:11.5px;line-height:19px;text-align:center;font-weight:700}
+.view h2{font-size:30px;margin-top:4px}
+.view h2:focus{outline:none}
+.titulo{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.titulo .sub{margin-bottom:12px}
+.bloque-t{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:700;color:var(--marino);margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.bloque-t .n{font-family:'Barlow',sans-serif;font-size:13px;background:#efe6d4;border-radius:99px;padding:2px 9px}
+.bloque-t.alerta .n{background:var(--naranja);color:#fff}
+.cita{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.cita.urge{border-color:#f3b79c;box-shadow:inset 4px 0 0 var(--naranja)}
+.cita-top{display:flex;gap:12px;align-items:flex-start}
+.cita-hora{flex:none;min-width:82px;text-align:center;background:#eef3f8;border-radius:12px;padding:8px 4px;color:var(--marino)}
+.cita-hora b{display:block;padding:0 4px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:21px;line-height:1.1;white-space:nowrap}
+.cita-hora span{display:block;font-size:12.5px;font-weight:600;line-height:1.25}
+.cita-info{flex:1;min-width:0}
+.cita-info h3{margin:0;font-size:21px;line-height:1.15;color:var(--marino);overflow-wrap:anywhere}
+.cita-info p{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.cita-info .pr{font-weight:700}
+.cita .pill{margin-top:6px}
+.cita-btns{display:flex;gap:8px;margin-top:12px}
+.cita-btns .btn{flex:1;min-height:48px;padding:8px 10px;font-size:15px;width:auto}
+.btn-wa{background:#fff;color:#146c38;border:1.5px solid #a9d9bb}
+.cita details{margin:4px 0 -10px}.cita details[open]{margin-bottom:0}
+.cita summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--azul)}
+.cita details .cita-btns{margin-top:10px}
+.vacio{background:#fff;border:1px dashed #d8ccb4;border-radius:16px;padding:18px;color:var(--muted);font-size:15px;text-align:center}
+.atajos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atajo{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px;text-decoration:none;color:var(--marino);font-weight:700;font-size:15px;text-align:left;display:block;width:100%}
+.atajo small{display:block;font-weight:400;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cifra{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cifra b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:28px;line-height:1.1;color:var(--marino)}
+.cifra span{font-size:13.5px;color:var(--muted)}
+.cifra.fuerte{grid-column:1/-1;background:var(--marino);border-color:var(--marino)}
+.cifra.fuerte b{color:#fff;font-size:42px}.cifra.fuerte span{color:#d5e1ee}
+.mesnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mesnav b{flex:1;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:23px;color:var(--marino)}
+.mesnav .btn{width:48px;padding:0;min-height:48px;font-size:22px}
+.renglon{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f0e7d6;font-size:15px}
+.renglon:last-child{border-bottom:0}
+.renglon span{min-width:0;overflow-wrap:anywhere}.renglon small{display:block;color:var(--muted);font-size:13px}
+.renglon b{white-space:nowrap}
+.menu-l{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.menu-l button,.menu-l a{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:10px 16px;border:0;border-bottom:1px solid #f0e7d6;background:#fff;color:var(--marino);font-weight:700;font-size:16px;text-align:left;text-decoration:none}
+.menu-l>:last-child{border-bottom:0}
+.menu-l small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+.menu-l>*::after{content:"›";font-size:22px;color:#a89c82;margin-left:10px}
+.aviso-nc{background:#fff3d6;border:1px solid #f0d48a;color:#6b4b00;border-radius:12px;padding:12px 14px;font-size:14.5px;margin:0 0 14px}
+.modal{max-height:calc(100dvh - 40px);overflow-y:auto}
+.atajos-monto{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.resv-actions .btn{min-width:120px}
+.saved.err{border:0}
+@media (max-width:699px){#resv-state-chips{flex-wrap:nowrap;overflow-x:auto;margin:12px -16px;padding:2px 16px 6px;scrollbar-width:none}#resv-state-chips .chip{flex:none}}
+@media (max-width:480px){.tabbar button{font-size:12px;letter-spacing:0}.view h2{font-size:28px}}
+@media (min-width:700px){.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.dos .cita{margin:0}.cifras{grid-template-columns:repeat(4,1fr)}.atajos{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:960px){
+  #app{padding-left:216px}
+  .view{max-width:980px;padding:28px 32px 48px}
+  .appbar{display:none}body.editing .appbar{display:flex}
+  .tabbar{left:0;top:0;bottom:0;right:auto;width:216px;flex-direction:column;border-radius:0;background:var(--marino);border:0;padding:20px 12px;gap:4px;box-shadow:none}
+  .tabbar::before{content:"Zamcarlist";font-family:'Barlow Condensed',sans-serif;font-size:29px;font-weight:700;color:#fff;padding:0 12px 18px}
+  .tabbar button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:16px;color:#dbe6f1}
+  .tabbar button.on{background:#fff;color:var(--marino)}
+  .tabbar button:not(.on):hover{background:rgba(255,255,255,.1)}
+  .badge{position:static;margin-left:auto}
+  .modal{top:50%;bottom:auto;transform:translateY(-50%)}
+  .saved{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -301,8 +381,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
       <div class="brand">Zamcarlist<small>Panel de administración</small></div>
       <div class="gate-card">
         <h2>Entrar</h2>
-        <p class="note">Entra con tu correo y contraseña. Tu sesión queda guardada en este dispositivo unos 7 días; después te pedirá entrar de nuevo.</p>
-        <div class="callout blue"><b>Primero pega tu llave una sola vez en este dispositivo</b> (pantalla anterior); sin ella no se puede entrar. Si ya la pegaste aquí, no hace falta repetirlo.</div>
+        <p class="note">Tu sesión dura 7 días en este dispositivo.</p>
         <form id="pw-form" novalidate>
           <label class="f" for="pw-email">Correo <span class="tag-last" id="pw-last" hidden>· Último usado</span></label>
           <input class="inp" id="pw-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com">
@@ -313,7 +392,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         </form>
         <div class="err" id="pw-error" hidden></div>
 
-        <button class="btn btn-ghost" type="button" id="forgot-btn" style="margin-top:10px">Enviarme el enlace para poner mi contraseña</button>
+        <button class="btn btn-ghost" type="button" id="forgot-btn" style="margin-top:10px">Olvidé mi contraseña</button>
         <div class="err" id="forgot-error" hidden></div>
         <div class="okbox" id="forgot-ok" hidden>Si existe una cuenta con ese correo, te llegará un enlace para poner una nueva contraseña. Si no llega en unos minutos, revisa la carpeta de spam o verifica el correo.</div>
 
@@ -362,15 +441,13 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
 <div id="app" hidden>
   <div class="topchrome">
     <header class="appbar">
-      <h1>Zamcarlist Admin</h1>
+      <h1>Zamcarlist</h1>
       <span class="editpill" id="edit-pill">✎ Editando</span>
-      <span class="who" id="user-mail"></span>
-      <button class="iconbtn" id="logout-btn" type="button">Salir</button>
     </header>
     <!-- Barra de comandos: solo en vistas de edición -->
     <div class="cmdbar" id="cmdbar" hidden>
       <div class="cmdrow">
-        <button type="button" class="cmdbtn" id="cmd-back" aria-label="Volver al panel">← Panel</button>
+        <button type="button" class="cmdbtn" id="cmd-back" aria-label="Volver a Más">← Volver</button>
         <span class="savestate" id="save-state">Sin cambios</span>
         <button type="button" class="cmdbtn" id="cmd-undo" disabled title="No hay nada que deshacer">Deshacer publicación</button>
       </div>
@@ -382,76 +459,84 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
     <div class="pendpill" id="pend-pill" hidden><button type="button" id="pend-pill-btn">Hay cambios sin publicar</button></div>
   </div>
 
-  <!-- PANEL -->
+  <!-- HOY -->
   <main class="view" id="view-panel">
-    <h2>Panel</h2>
-    <p class="sub">Resumen real de tu página y tus servicios. Nada aquí es de ejemplo.</p>
-    <div id="panel-skeleton">
-      <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-line" style="width:60%"></div>
+    <div class="titulo"><div><h2 id="hoy-fecha">Hoy</h2><p class="sub" id="hoy-resumen">Cargando tus citas…</p></div>
+      <button class="btn btn-ghost btn-sm" type="button" data-actualizar>Actualizar</button></div>
+    <div class="err" id="hoy-error" role="alert" hidden></div>
+    <div id="hoy-cargando"><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    <div id="hoy-citas"></div>
+    <div class="bloque-t">Atajos</div>
+    <div class="atajos">
+      <a class="atajo" href="https://zamcarlist.com/" target="_blank" rel="noopener">Agendar a un cliente<small>Abre tu página de citas</small></a>
+      <a class="atajo" id="hoy-bloquear" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Ocupado" target="_blank" rel="noopener">Bloquear un horario<small>Lo que pongas en tu calendario ya no se ofrece</small></a>
+      <a class="atajo" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">Mi calendario<small>Google Calendar</small></a>
+      <button class="atajo" type="button" data-ir="dinero">Mis ganancias<small id="hoy-mes">Este mes</small></button>
     </div>
+  </main>
+
+  <!-- CLIENTES -->
+  <main class="view" id="view-clientes" hidden>
+    <h2>Clientes</h2>
+    <p class="sub" id="cli-resumen">Se arma solo con tus citas.</p>
+    <label class="f" for="cli-buscar" style="margin-top:0">Buscar</label>
+    <input class="inp" id="cli-buscar" type="search" autocomplete="off" placeholder="Nombre, teléfono o auto" style="margin-bottom:14px">
+    <div id="cli-lista" class="dos"></div>
+  </main>
+
+  <!-- DINERO -->
+  <main class="view" id="view-dinero" hidden>
+    <h2>Dinero</h2>
+    <p class="sub">Lo que cobraste de verdad, según lo que anotas al terminar cada cita.</p>
+    <div class="mesnav"><button class="btn btn-ghost" type="button" id="mes-antes" aria-label="Mes anterior">‹</button><b id="mes-nombre" aria-live="polite"></b><button class="btn btn-ghost" type="button" id="mes-despues" aria-label="Mes siguiente">›</button></div>
+    <div id="din-cuerpo"></div>
+  </main>
+
+  <!-- MÁS -->
+  <main class="view" id="view-mas" hidden>
+    <h2>Más</h2>
+    <p class="sub">Sesión: <span id="panel-user"></span></p>
+    <div class="menu-l">
+      <a href="https://zamcarlist.com/" target="_blank" rel="noopener"><span>Ver mi página<small>zamcarlist.com</small></span></a>
+      <button type="button" data-ir="usuarios" id="tab-usuarios"><span>Usuarios<small>Quién puede entrar aquí</small></span></button>
+      <button type="button" id="logout-btn"><span>Cerrar sesión</span></button>
+    </div>
+    <div class="bloque-t">Editor de la página anterior</div>
+    <p class="aviso-nc"><b>No está conectado a tu página actual.</b> Lo que cambies aquí se guarda, pero no se ve en zamcarlist.com ni cambia los precios de los correos.</p>
+    <div class="menu-l">
+      <button type="button" data-ir="servicios"><span>Servicios<small id="mas-serv">Lista de servicios y precios</small></span></button>
+      <button type="button" data-ir="contenido"><span>Contenido<small>Textos y fotos</small></span></button>
+      <button type="button" data-ir="tema"><span>Tema<small>Colores</small></span></button>
+    </div>
+    <div id="panel-skeleton"><div class="sk sk-line" style="width:60%"></div></div>
     <div class="err" id="panel-error" hidden></div>
-    <div id="panel-body" hidden>
-      <div class="kpis">
-        <div class="kpi"><b id="kpi-services">–</b><span>Servicios</span></div>
-        <div class="kpi"><b id="kpi-blocks">–</b><span>Bloques de contenido</span></div>
-        <div class="kpi"><b id="kpi-drafts">–</b><span>Con cambios sin publicar</span></div>
-        <div class="kpi"><b id="kpi-hidden">–</b><span>Ocultos en la página</span></div>
-      </div>
-      <div id="panel-biz" hidden>
-        <p class="note" style="margin:14px 0 8px"><b>Negocio</b></p>
-        <div class="kpis">
-          <div class="kpi"><b id="kpi-today">–</b><span>Citas hoy</span></div>
-          <div class="kpi"><b id="kpi-income">–</b><span>Ingresos del mes</span></div>
-          <div class="kpi"><b id="kpi-pending">–</b><span>Por confirmar</span></div>
-          <div class="kpi"><b id="kpi-done">–</b><span>Terminadas este mes</span></div>
-        </div>
-        <p class="note" id="panel-biz-note" hidden></p>
-      </div>
-      <div class="card">
-        <h3>Servicios y precios</h3>
-        <div id="panel-services"></div>
-      </div>
-      <div class="card">
-        <h3>Contenido</h3>
-        <p class="note" id="panel-blocks-note" style="margin:0"></p>
-        <p class="note" id="panel-updated" style="margin:8px 0 0"></p>
-        <p class="note" style="margin:12px 0 0"><a href="https://zamcarlist.com/" target="_blank" rel="noopener">Ver página ↗</a></p>
-      </div>
-      <div class="card">
-        <h3>Reservas</h3>
-        <p class="note" style="margin:0 0 12px">Tus citas: nuevas, confirmadas y terminadas, en un solo lugar.</p>
-        <button class="btn btn-dark" type="button" id="panel-reservas-btn">Ver reservas</button>
-      </div>
-      <p class="note">Sesión: <span id="panel-user"></span></p>
-    </div>
+    <div id="panel-body" hidden><p class="note" id="panel-blocks-note" hidden></p><p class="note" id="panel-updated" style="margin:4px 0 0"></p></div>
   </main>
 
   <!-- RESERVAS -->
   <main class="view" id="view-reservas" hidden>
-    <div class="resv-head"><div><h2>Reservas</h2>
+    <div class="titulo"><div><h2>Citas</h2>
     <p class="sub" id="resv-summary">Tus citas en un solo lugar.</p></div>
-    <button class="btn btn-ghost btn-sm" id="resv-refresh" type="button">↻ Actualizar</button></div>
-    <details class="resv-plega"><summary>Cómo funciona</summary><div class="resv-flow"><b>Cómo va:</b> llega <b>Nuevo</b> → toca <b>Confirmar y avisar</b> (le llega correo de confirmación al cliente) → al terminar la cita toca <b>Terminar</b> (le llega la encuesta). <b>Cancelar</b> libera el horario, borra el evento y le avisa por correo. La lista se actualiza sola cada minuto.</div></details>
+    <button class="btn btn-ghost btn-sm" id="resv-refresh" type="button">Actualizar</button></div>
     <div class="err" id="resv-error" hidden></div>
     <div id="resv-denied" class="card" hidden>
       <p class="note" style="margin:0">Solo el dueño puede ver las reservas.</p>
     </div>
     <div id="resv-body" hidden>
-      <details class="resv-plega"><summary>Buscar por cliente o fecha</summary><div>
-        <label class="f" for="resv-search" style="margin-top:0">Buscar</label>
-        <input class="inp" id="resv-search" type="search" autocomplete="off" placeholder="Nombre, folio o teléfono">
-        <label class="f" for="resv-date">Fecha</label>
+      <label class="f" for="resv-search" style="margin-top:0">Buscar</label>
+      <input class="inp" id="resv-search" type="search" autocomplete="off" placeholder="Nombre, folio o teléfono">
+      <div class="chips" id="resv-state-chips"></div>
+      <details class="resv-plega"><summary>Filtrar por fecha</summary><div>
+        <label class="f" for="resv-date" style="margin-top:0">Un día</label>
         <input class="inp" id="resv-date" type="date">
-        <div class="chips" id="resv-range-chips" style="margin-top:12px">
+        <div class="chips" id="resv-range-chips">
           <button class="chip on" type="button" data-range="all">Todas las fechas</button>
           <button class="chip" type="button" data-range="today">Hoy</button>
           <button class="chip" type="button" data-range="7">Próximos 7 días</button>
         </div>
       </div></details>
-        <div class="chips" id="resv-state-chips"></div>
-        <button class="btn btn-ghost btn-sm" id="resv-toggle-done" type="button" style="margin-bottom:12px">Ver terminadas y canceladas</button>
       <div id="resv-loading"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
-      <div id="resv-list"></div>
+      <div id="resv-list" class="dos"></div>
       <button class="btn btn-ghost" id="resv-retry" type="button" hidden>Reintentar</button>
     </div>
   </main>
@@ -459,7 +544,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <!-- SERVICIOS -->
   <main class="view" id="view-servicios" hidden>
     <h2>Servicios</h2>
-    <p class="sub">Esta lista todavía no está conectada a zamcarlist.com: cambiar un precio aquí no cambia el de la página ni el de los correos.</p>
+    <p class="aviso-nc"><b>No está conectado a tu página actual.</b> Lo que cambies aquí no se ve en zamcarlist.com.</p>
     <div id="svc-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
     <div class="err" id="svc-error" hidden></div>
     <div id="svc-list"></div>
@@ -549,7 +634,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         </details>
         <div class="err" id="editor-error" hidden></div>
         <div style="height:12px"></div>
-        <p class="note" style="margin:0 0 12px">Los cambios se guardan solos como borrador. Para que se vean en la página, usa <b>Publicar</b> en la barra de arriba.</p>
+        <p class="note" style="margin:0 0 12px">Los cambios se guardan solos como borrador. Para darlos por buenos, usa <b>Publicar</b> en la barra de arriba.</p>
         <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:16px" class="btn-row">
           <button class="btn btn-ghost btn-sm" id="ed-duplicate" type="button">Duplicar</button>
           <button class="btn btn-ghost btn-sm" id="ed-discard" type="button" hidden>Descartar borrador</button>
@@ -562,7 +647,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <!-- CONTENIDO -->
   <main class="view" id="view-contenido" hidden>
     <h2>Contenido</h2>
-    <p class="sub">Cada texto de la página. <b>Guardar borrador</b> no cambia la página; <b>Publicar</b> sí, en aproximadamente 1 minuto.</p>
+    <p class="aviso-nc"><b>No está conectado a tu página actual.</b> Lo que cambies aquí no se ve en zamcarlist.com.</p>
     <div class="seg" role="tablist" aria-label="Modo de contenido">
       <button type="button" id="seg-vista" class="on" role="tab">Vista</button>
       <button type="button" id="seg-editar" role="tab">Editar</button>
@@ -575,7 +660,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
     <div id="blk-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
     <div class="err" id="blk-error" hidden></div>
     <div id="blk-preview-wrap">
-      <p class="note" style="margin:0 0 10px">Así se ve tu página. Toca un bloque para editarlo.</p>
+      <p class="note" style="margin:0 0 10px">Vista del diseño anterior. Toca un bloque para editarlo.</p>
       <div class="pv-wrap"><div class="pv-frame" id="blk-preview"></div></div>
     </div>
     <div id="blk-list" hidden></div>
@@ -589,7 +674,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
       <div class="card" style="margin-bottom:0">
         <h3 id="blk-ed-title">Editar bloque</h3>
         <p class="note" id="blk-ed-meta" style="margin:0"></p>
-        <p class="note" id="blk-autosave-note" style="margin:8px 0 0">Los cambios se guardan solos como borrador. Para que se vean en la página, usa <b>Publicar cambios</b> en la barra de arriba.</p>
+        <p class="note" id="blk-autosave-note" style="margin:8px 0 0">Los cambios se guardan solos como borrador. Para darlos por buenos, usa <b>Publicar cambios</b> en la barra de arriba.</p>
         <div id="blk-photo-box" hidden>
           <label class="f">Foto actual</label>
           <img class="editor-photo" id="blk-photo-preview" alt="Foto del bloque">
@@ -657,7 +742,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <!-- TEMA -->
   <main class="view" id="view-tema" hidden>
     <h2>Tema</h2>
-    <p class="sub">Los colores de toda la página. Elige un ambiente o ajusta los colores a tu gusto; <b>Guardar borrador</b> no cambia la página, <b>Publicar</b> sí, en aproximadamente 1 minuto.</p>
+    <p class="aviso-nc"><b>No está conectado a tu página actual.</b> Lo que cambies aquí no se ve en zamcarlist.com.</p>
     <div class="err" id="tema-error" hidden></div>
     <div id="tema-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
     <div id="tema-body" hidden>
@@ -686,7 +771,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         </div>
         <p class="note" id="tema-state" style="margin:12px 0 0"></p>
       </div>
-      <p class="note" style="margin:0">Los cambios se guardan solos como borrador. Para que se vean en la página, usa <b>Publicar cambios</b> en la barra de arriba.</p>
+      <p class="note" style="margin:0">Los cambios se guardan solos como borrador. Para darlos por buenos, usa <b>Publicar cambios</b> en la barra de arriba.</p>
       <div style="height:12px"></div>
       <div class="btn-row">
         <button class="btn btn-ghost btn-sm" id="tema-discard" type="button">Descartar borrador</button>
@@ -721,12 +806,11 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   </main>
 
   <nav class="tabbar" aria-label="Secciones">
-    <button type="button" data-view="panel" class="on"><span class="ic">▦</span>Panel</button>
-    <button type="button" data-view="reservas" id="tab-reservas"><span class="ic">▤</span>Reservas</button>
-    <button type="button" data-view="servicios"><span class="ic">✦</span>Servicios</button>
-    <button type="button" data-view="contenido"><span class="ic">✎</span>Contenido</button>
-    <button type="button" data-view="tema"><span class="ic">◐</span>Tema</button>
-    <button type="button" data-view="usuarios" id="tab-usuarios"><span class="ic">👥</span>Usuarios</button>
+    <button type="button" data-view="panel" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Hoy</button>
+    <button type="button" data-view="reservas" id="tab-reservas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Citas<span class="badge" id="badge-citas" hidden></span></button>
+    <button type="button" data-view="clientes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5"/></svg>Clientes</button>
+    <button type="button" data-view="dinero"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12.500" rx="2.500"/><circle cx="12" cy="12.250" r="2.750"/><path d="M6.500 9.500v.01M17.500 15v.01"/></svg>Dinero</button>
+    <button type="button" data-view="mas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
   </nav>
 
   <!-- Confirmación de publicación -->
@@ -734,7 +818,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <div class="modal" id="publish-modal" hidden role="dialog" aria-modal="true" aria-labelledby="publish-modal-title">
     <h3 id="publish-modal-title">Publicar cambios</h3>
     <p id="publish-summary"></p>
-    <p class="note" style="margin:-8px 0 16px">La página se actualiza en aproximadamente 1 minuto. Si algo no queda bien, puedes deshacerlo después de publicar.</p>
+    <p class="note" style="margin:-8px 0 16px">Se guarda en el editor de la página anterior; zamcarlist.com no cambia. Puedes deshacerlo después.</p>
     <div class="btn-row">
       <button class="btn btn-ghost" id="publish-cancel" type="button">Cancelar</button>
       <button class="btn btn-primary" id="publish-confirm" type="button">Publicar</button>
@@ -755,9 +839,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <div class="modal" id="resv-finish-modal" hidden role="dialog" aria-modal="true" aria-labelledby="resv-finish-title">
     <h3 id="resv-finish-title">Terminar cita</h3>
     <p class="note" id="resv-finish-who" style="margin:0 0 8px"></p>
-    <label class="f" for="resv-finish-monto">Monto cobrado real (MXN)</label>
+    <label class="f" for="resv-finish-monto">¿Cuánto cobraste? (MXN)</label>
     <input class="inp" id="resv-finish-monto" type="number" inputmode="numeric" min="0" step="1">
-    <label class="f" for="resv-finish-duracion">Duración real (minutos)</label>
+    <div class="atajos-monto" id="resv-finish-atajos"></div>
+    <label class="f" for="resv-finish-duracion">¿Cuánto tardaste? (minutos)</label>
     <input class="inp" id="resv-finish-duracion" type="number" inputmode="numeric" min="1" max="600" step="1">
     <label class="f" for="resv-finish-notas">Notas <small>(opcional, máx. 500 caracteres)</small> <span class="count" id="resv-finish-notas-count">0/500</span></label>
     <textarea class="inp" id="resv-finish-notas" maxlength="500"></textarea>
@@ -1092,7 +1177,7 @@ $('forgot-btn').addEventListener('click', function () {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr($('forgot-error'), '<b>Escribe un correo válido.</b>'); return; }
   var btn = $('forgot-btn'); btn.disabled = true; btn.textContent = 'Enviando…';
   var done = function () {
-    btn.disabled = false; btn.textContent = 'Enviarme el enlace para poner mi contraseña';
+    btn.disabled = false; btn.textContent = 'Olvidé mi contraseña';
     /* Genérico a propósito: nunca confirmar si el correo existe o no. */
     $('forgot-ok').hidden = false;
   };
@@ -1173,19 +1258,20 @@ function enterApp() {
   var mail = session && session.user ? (session.user.email || '') : '';
   currentUserEmail = mail;
   isOwner = mail === OWNER_EMAIL;
-  $('user-mail').textContent = mail;
   $('panel-user').textContent = mail;
   var tabU = $('tab-usuarios');
   if (tabU) tabU.hidden = !isOwner;
-  var tabR = $('tab-reservas');
-  if (tabR) tabR.hidden = !isOwner;
+  /* Citas, clientes y dinero son solo del dueño. */
+  ['panel', 'reservas', 'clientes', 'dinero'].forEach(function (v) { document.querySelector('.tabbar [data-view=' + v + ']').hidden = !isOwner; });
   buildSvcPhotoLib();
   try { lastSavedAt = parseInt(localStorage.getItem(LAST_SAVED_KEY) || '0', 10) || 0; } catch (e) { lastSavedAt = 0; }
   try { lastPublishedAt = parseInt(localStorage.getItem(LAST_PUBLISHED_KEY) || '0', 10) || 0; } catch (e) { lastPublishedAt = 0; }
-  switchView('panel');
+  switchView(isOwner ? 'panel' : 'mas');
   loadAll();
 }
 var EDITING_VIEWS = ['contenido', 'tema'];
+var VISTAS_MAS = ['servicios', 'contenido', 'tema', 'usuarios'];
+var VISTAS_CITAS = ['panel', 'reservas', 'clientes', 'dinero'];
 /* UNA sola barra de acción para toda el admin. Se ve en Contenido y Tema,
    y en Servicios SOLO cuando hay un servicio abierto en el editor (en la
    lista no hay nada que guardar ni publicar). Todo lo demás — Panel,
@@ -1201,18 +1287,19 @@ function updateCmdbar() {
 function switchView(v) {
   currentView = v;
   if (sheetOpen) closeSheet(false);
-  ['panel', 'reservas', 'servicios', 'contenido', 'tema', 'usuarios'].forEach(function (k) { var el = $('view-' + k); if (el) el.hidden = k !== v; });
-  document.querySelectorAll('.tabbar button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
+  ['panel', 'reservas', 'clientes', 'dinero', 'mas', 'servicios', 'contenido', 'tema', 'usuarios'].forEach(function (k) { var el = $('view-' + k); if (el) el.hidden = k !== v; });
+  document.querySelectorAll('.tabbar button').forEach(function (b) { var on = b.getAttribute('data-view') === (VISTAS_MAS.indexOf(v) !== -1 ? 'mas' : v); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   updateCmdbar();
   if (v === 'contenido' && dataLoaded) renderContenido();
   if (v === 'tema') loadTheme();
   if (v === 'usuarios') loadUsers();
-  if (v === 'reservas') loadReservas();
+  if (VISTAS_CITAS.indexOf(v) !== -1 && isOwner) { hideErr($('resv-error')); hideErr($('hoy-error')); if (citasListas) { pintarCitas(); loadReservas(true, true); } else loadReservas(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabbar button').forEach(function (b) {
   b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
 });
+document.querySelectorAll('[data-ir]').forEach(function (b) { b.addEventListener('click', function () { switchView(b.getAttribute('data-ir')); }); });
 
 /* ================= barra de comandos: estado de guardado ================= */
 function setSaveState(state) {
@@ -1611,7 +1698,7 @@ function undoLastPublish() {
     toast(names.length ? '✓ Se deshizo la publicación de ' + names.join(', ') + ' — volvió a como estaba' : '✓ Cambios deshechos');
   });
 }
-$('cmd-back').addEventListener('click', function () { if (sheetOpen) closeSheet(true); switchView('panel'); });
+$('cmd-back').addEventListener('click', function () { if (sheetOpen) closeSheet(true); switchView('mas'); });
 $('cmd-save-draft').addEventListener('click', function () { saveAllDrafts(); });
 $('cmd-undo').addEventListener('click', function () { undoLastPublish(); });
 $('cmd-publish').addEventListener('click', function () { openPublishConfirm(); });
@@ -1820,7 +1907,6 @@ var resvStateFilter = 'Activas'; /* Activas | Todas | Nuevo | En proceso | Confi
 var resvRange = 'all'; /* all | today | 7 | exact */
 var resvExactDate = '';
 var resvSearch = '';
-var resvShowDone = false; /* ver Terminado/Cancelada */
 var resvFinishBooking = null;
 var resvBusyRow = null;
 
@@ -1875,8 +1961,8 @@ function resvNormText(s) {
 }
 function resvPriceLabel(b) {
   var p = Number(b.precio);
-  if (!p) return 'Revisión';
-  return money(p) + ' MXN';
+  if (!p) return 'Revisión $100';
+  return money(p);
 }
 function resvSortKey(b) {
   return (b.fecha || '') + ' ' + (b.hora || '00:00');
@@ -1885,7 +1971,6 @@ function resvFiltered() {
   var today = resvLocalToday();
   var list = resvAll.filter(function (b) {
     var e = resvNormEstado(b);
-    if (!resvShowDone && resvIsDone(e)) return false;
     if (resvStateFilter === 'Activas' && !resvIsActive(e)) return false;
     if (resvStateFilter !== 'Activas' && resvStateFilter !== 'Todas' && e !== resvStateFilter) return false;
     var f = String(b.fecha || '');
@@ -1900,7 +1985,7 @@ function resvFiltered() {
     }
     return true;
   });
-  var doneView = resvShowDone && (resvStateFilter === 'Todas' || resvStateFilter === 'Terminado' || resvStateFilter === 'Cancelada');
+  var doneView = (resvStateFilter === 'Todas' || resvStateFilter === 'Terminado' || resvStateFilter === 'Cancelada');
   list.sort(function (a, b) {
     var ka = resvSortKey(a), kb = resvSortKey(b);
     if (doneView) return kb < ka ? -1 : (kb > ka ? 1 : 0); /* terminadas/canceladas: lo más nuevo primero */
@@ -1908,44 +1993,50 @@ function resvFiltered() {
   });
   return list;
 }
+var citasListas = false, citasPidiendo = 0;
+/* Error de una cita: se ve en la pantalla donde está el dueño. */
+function citaError(html) {
+  if (currentView === 'reservas') { showErr($('resv-error'), html); window.scrollTo(0, 0); }
+  else if (currentView === 'panel') { showErr($('hoy-error'), html); window.scrollTo(0, 0); }
+  else { var d = document.createElement('div'); d.innerHTML = html; toast(d.textContent, { error: true }); }
+}
 function loadReservas(keepError, silent) {
-  var denied = $('resv-denied'), body = $('resv-body');
-  if (!isOwner) { denied.hidden = false; body.hidden = true; return; }
-  denied.hidden = true; body.hidden = false;
+  $('resv-denied').hidden = isOwner; $('resv-body').hidden = !isOwner;
+  if (!isOwner) return;
   if (!silent) {
-    if (!keepError) hideErr($('resv-error'));
+    if (!keepError) { hideErr($('resv-error')); hideErr($('hoy-error')); }
     $('resv-retry').hidden = true;
-    $('resv-list').innerHTML = '';
-    $('resv-loading').hidden = false;
+    if (!citasListas) { $('resv-loading').hidden = false; $('hoy-cargando').hidden = false; }
   }
-  adminReservas('list').then(function (data) {
+  var turno = ++citasPidiendo;
+  return adminReservas('list').then(function (data) {
+    if (turno !== citasPidiendo) return; /* ya se pidió una lista más nueva */
     if (silent && (resvBusyRow != null || resvModalOpen())) return;
     var fresh = (data && data.bookings) ? data.bookings : [];
-    if (silent && JSON.stringify(fresh) === JSON.stringify(resvAll)) return;
-    $('resv-loading').hidden = true;
-    $('resv-retry').hidden = true;
-    resvAll = fresh;
-    bizKpisReady = true;
-    renderBizKpis(bizKpis(resvAll));
-    var nNew = resvAll.filter(function (x) { return resvNormEstado(x) === 'Nuevo'; }).length;
-    var nConf = resvAll.filter(function (x) { return resvNormEstado(x) === 'Confirmada'; }).length;
-    $('resv-summary').textContent = nNew ? ('⚠ ' + nNew + ' por confirmar · ' + nConf + ' confirmada(s)') : ('Sin pendientes por confirmar · ' + nConf + ' confirmada(s)');
-    renderResvChips();
-    renderResvList();
+    var igual = citasListas && JSON.stringify(fresh) === JSON.stringify(resvAll);
+    resvAll = fresh; citasListas = true;
+    $('resv-loading').hidden = true; $('hoy-cargando').hidden = true; $('resv-retry').hidden = true;
+    if (!igual || !silent) pintarCitas();
   }).catch(function (err) {
-    if (silent) return; /* sin red: se queda la última lista */
-    $('resv-loading').hidden = true;
-    var msg = (err && err.serverMessage)
-      ? '<b>No se pudo cargar las reservas.</b> ' + esc(err.serverMessage)
-      : '<b>No se pudo cargar las reservas.</b> Revisa tu conexión e inténtalo de nuevo.';
-    showErr($('resv-error'), msg);
+    if (turno !== citasPidiendo || silent) return; /* sin red: se queda la última lista */
+    $('resv-loading').hidden = true; $('hoy-cargando').hidden = true;
+    citaError('<b>No se pudieron cargar tus citas.</b> ' + (err && err.serverMessage ? esc(err.serverMessage) : 'Revisa tu internet y toca Actualizar.'));
+    if (!citasListas) $('hoy-resumen').textContent = 'Sin datos por ahora.';
     $('resv-retry').hidden = false;
   });
+}
+/* Una sola lista de citas alimenta Hoy, Citas, Clientes y Dinero. */
+function pintarCitas() {
+  var nNew = resvAll.filter(resvPorConfirmar).length;
+  var nConf = resvAll.filter(function (x) { return resvNormEstado(x) === 'Confirmada'; }).length;
+  $('resv-summary').textContent = (nNew ? nNew + ' por confirmar' : 'Nada por confirmar') + ' · ' + nConf + (nConf === 1 ? ' confirmada' : ' confirmadas');
+  var bd = $('badge-citas'); bd.hidden = !nNew; bd.textContent = nNew; bd.setAttribute('aria-label', nNew + ' por confirmar');
+  renderResvChips(); renderResvList(); renderHoy(); renderClientes(); renderDinero();
 }
 /* La lista se revisa sola cada minuto y al volver a la app. */
 function resvModalOpen() { return !$('resv-action-modal').hidden || !$('resv-finish-modal').hidden; }
 function resvAutoRefresh() {
-  if (currentView !== 'reservas' || $('app').hidden || document.hidden || resvBusyRow != null || resvModalOpen()) return;
+  if (VISTAS_CITAS.indexOf(currentView) === -1 || !isOwner || $('app').hidden || document.hidden || resvBusyRow != null || resvModalOpen()) return;
   loadReservas(true, true);
 }
 setInterval(resvAutoRefresh, 60000);
@@ -1958,121 +2049,209 @@ function renderResvChips() {
     if (resvIsActive(e)) counts.Activas++;
     if (counts[e] != null) counts[e]++;
   });
-  var states = ['Activas', 'Todas', 'Nuevo', 'En proceso', 'Confirmada'];
-  if (resvShowDone) states.push('Terminado', 'Cancelada');
+  var states = ['Activas', 'Nuevo', 'En proceso', 'Confirmada', 'Terminado', 'Cancelada', 'Todas'].filter(function (s) { return s === 'Activas' || s === 'Todas' || counts[s] || s === resvStateFilter; });
+  var nombre = { 'Activas': 'Pendientes', 'Nuevo': 'Nuevas', 'Confirmada': 'Confirmadas', 'Terminado': 'Terminadas', 'Cancelada': 'Canceladas' };
   var wrap = $('resv-state-chips');
   wrap.innerHTML = '';
   states.forEach(function (st) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip' + (resvStateFilter === st ? ' on' : '');
-    b.textContent = st + ' (' + counts[st] + ')';
+    b.textContent = (nombre[st] || st) + ' ' + counts[st];
+    b.setAttribute('aria-pressed', String(resvStateFilter === st));
     b.addEventListener('click', function () { resvStateFilter = st; renderResvChips(); renderResvList(); });
     wrap.appendChild(b);
   });
-  var t = $('resv-toggle-done');
-  t.textContent = resvShowDone ? 'Ocultar terminadas y canceladas' : 'Ver terminadas y canceladas';
 }
-function resvServiceText(b, expanded) {
-  var s = String(b.servicio || '');
-  if (expanded || s.length <= 140) return esc(s);
-  return esc(s.slice(0, 140)) + '…';
+function resvPorConfirmar(b) { var e = resvNormEstado(b); return e === 'Nuevo' || e === 'En proceso'; }
+function resvFecha(b) {
+  var p = String(b.fecha || '').split('-'), h = String(b.hora || '0:0').split(':');
+  return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2], +h[0] || 0, +h[1] || 0) : null;
+}
+function resvHora12(b) {
+  var h = String(b.hora || '').split(':'); if (h.length < 2) return '—';
+  var n = +h[0]; return (n % 12 || 12) + ':' + h[1] + (n < 12 ? ' am' : ' pm');
+}
+function resvDia(b) {
+  var hoy = resvLocalToday();
+  if (b.fecha === hoy) return 'Hoy';
+  if (b.fecha === resvAddDays(hoy, 1)) return 'Mañana';
+  var d = resvFecha(b); if (!d) return '';
+  return d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
+}
+function resvAuto(b) { return [b.marca, b.modelo, b.anio, b.version].filter(function (x) { return String(x || '').trim(); }).join(' '); }
+function resvTel(b) { var d = String(b.whatsapp || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? d : ''; }
+/* Ya pasó la hora (más 1 h de cita) y sigue confirmada: falta terminarla. */
+function resvPorTerminar(b) { var d = resvFecha(b); return resvNormEstado(b) === 'Confirmada' && !!d && d.getTime() + 3600000 < Date.now(); }
+function btnWa(tel, msg) {
+  var a = document.createElement('a');
+  a.className = 'btn btn-wa'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'WhatsApp';
+  a.href = 'https://wa.me/52' + tel + (msg ? '?text=' + encodeURIComponent(msg) : '');
+  return a;
+}
+function resvMensaje(b) {
+  var nom = String(b.nombre || '').trim().split(/\s+/)[0] || '';
+  return 'Hola ' + nom + ', soy de Zamcarlist. ' + ({
+    'Confirmada': 'Tu cita es el ' + (b.fechaHora || '') + ' en HEB Sendero. ¿Me confirmas que sí vienes?',
+    'Terminado': 'Gracias por tu visita. ¿Todo bien con tu auto?',
+    'Cancelada': 'Tu cita del ' + (b.fechaHora || '') + ' quedó cancelada. ¿Quieres agendar otra fecha?'
+  }[resvNormEstado(b)] || 'Recibí tu solicitud para el ' + (b.fechaHora || '') + '.');
+}
+function citaCard(b) {
+  var e = resvNormEstado(b), tel = resvTel(b), flag = String(b.confirmacionEnviada || '').trim().toUpperCase();
+  var card = document.createElement('article');
+  card.className = 'cita' + (resvPorConfirmar(b) || resvPorTerminar(b) ? ' urge' : '');
+  card.setAttribute('data-row', String(b.row));
+  var precio = e === 'Terminado' && b.montoCobrado != null ? 'Cobraste ' + money(b.montoCobrado) : resvPriceLabel(b);
+  function kv(k, v) { return v ? '<p class="resv-kv">' + k + ': ' + v + '</p>' : ''; }
+  card.innerHTML = '<div class="cita-top"><div class="cita-hora"><b>' + esc(resvHora12(b)) + '</b><span>' + esc(resvDia(b)) + '</span></div>' +
+    '<div class="cita-info"><h3>' + esc(b.nombre || 'Sin nombre') + '</h3><p>' + esc(resvAuto(b) || 'Auto sin datos') + '</p><p class="pr">' + esc(precio) + '</p>' +
+    '<span class="pill ' + (resvPorTerminar(b) ? 'st-nuevo' : resvEstadoClass(e)) + '">' + esc(resvPorTerminar(b) ? 'Falta terminarla' : resvPorConfirmar(b) && e === 'Nuevo' ? 'Por confirmar' : e) + '</span></div></div>' +
+    (b.notas ? '<p class="resv-kv" style="margin-top:10px"><b>Nota:</b> ' + esc(b.notas) + '</p>' : '');
+  var fila = document.createElement('div'); fila.className = 'cita-btns';
+  function accion(donde, label, cls, fn) {
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = label;
+    x.addEventListener('click', fn); donde.appendChild(x);
+  }
+  if (resvPorConfirmar(b)) accion(fila, 'Confirmar', 'btn-primary', function () { openResvAction(b, 'confirm', card); });
+  if (e === 'Confirmada') accion(fila, 'Terminar', resvPorTerminar(b) || b.fecha === resvLocalToday() ? 'btn-primary' : 'btn-ghost', function () { openResvFinish(b); });
+  if (tel) fila.appendChild(btnWa(tel, resvMensaje(b)));
+  if (fila.childNodes.length) card.appendChild(fila);
+  var det = document.createElement('details');
+  det.innerHTML = '<summary>Ver detalles</summary>' +
+    kv('Folio', esc(b.bookingId || 'Sin folio')) + kv('Servicio', esc(b.servicio)) +
+    kv('Teléfono', tel ? '<a href="tel:+52' + tel + '">' + esc(tel.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3')) + '</a>' : esc(b.whatsapp)) +
+    kv('Correo', b.correo ? '<a href="mailto:' + esc(b.correo) + '">' + esc(b.correo) + '</a>' : '') +
+    (e === 'Terminado' ? kv('Duración', b.duracionMin != null ? esc(b.duracionMin) + ' min' : '') : '') +
+    kv('Recibida', esc(b.recibido)) +
+    kv('Correo de confirmación', flag === 'SI' ? 'enviado' : e === 'Cancelada' ? '' : 'todavía no');
+  var extra = document.createElement('div'); extra.className = 'cita-btns';
+  if (e === 'Nuevo') accion(extra, 'En proceso', 'btn-ghost', function () { resvMutate(b, 'enproceso', null, card); });
+  if (resvIsActive(e)) accion(extra, 'Cancelar cita', 'btn-danger', function () { openResvAction(b, 'reject', card); });
+  if (e === 'Terminado' && /^https:\/\//i.test(String(b.encuestaUrl || ''))) {
+    var enc = document.createElement('a'); enc.className = 'btn btn-ghost'; enc.href = String(b.encuestaUrl); enc.target = '_blank'; enc.rel = 'noopener'; enc.textContent = 'Abrir encuesta';
+    extra.appendChild(enc);
+  }
+  if (extra.childNodes.length) det.appendChild(extra);
+  card.appendChild(det);
+  return card;
 }
 function renderResvList() {
-  var list = $('resv-list');
+  var list = $('resv-list'), items = resvFiltered();
   list.innerHTML = '';
-  var items = resvFiltered();
-  if (!items.length) {
-    list.innerHTML = '<div class="card"><p class="note" style="margin:0">' +
-      (resvAll.length ? 'No hay citas que coincidan con este filtro.' : 'No hay reservas todavía.') + '</p></div>';
-    return;
+  if (!items.length) { list.innerHTML = '<div class="vacio">' + (resvAll.length ? 'No hay citas con este filtro.' : 'Todavía no hay citas.') + '</div>'; return; }
+  items.forEach(function (b) { list.appendChild(citaCard(b)); });
+}
+
+/* ================= HOY ================= */
+function renderHoy() {
+  var hoy = resvLocalToday(), caja = $('hoy-citas');
+  var f = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/[,.]/g, '').replace(' de ', ' ');
+  $('hoy-fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+  var orden = resvAll.slice().sort(function (a, b) { return resvSortKey(a) < resvSortKey(b) ? -1 : 1; });
+  var conf = orden.filter(resvPorConfirmar), term = orden.filter(resvPorTerminar);
+  var deHoy = orden.filter(function (b) { return b.fecha === hoy && resvNormEstado(b) === 'Confirmada' && !resvPorTerminar(b); });
+  var luego = orden.filter(function (b) { return b.fecha > hoy && resvNormEstado(b) === 'Confirmada'; });
+  var hechas = orden.filter(function (b) { return b.fecha === hoy && resvNormEstado(b) === 'Terminado'; }).length;
+  var totalHoy = deHoy.length + hechas + term.filter(function (b) { return b.fecha === hoy; }).length;
+  $('hoy-resumen').textContent = (totalHoy ? totalHoy + (totalHoy === 1 ? ' cita hoy' : ' citas hoy') : 'Hoy no tienes citas') + (conf.length ? ' · ' + conf.length + ' por confirmar' : '');
+  caja.innerHTML = '';
+  function bloque(titulo, lista, alerta, vacio, tope) {
+    if (!lista.length && !vacio) return;
+    var h = document.createElement('div'); h.className = 'bloque-t' + (alerta ? ' alerta' : ''); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
+    h.innerHTML = esc(titulo) + (lista.length ? ' <span class="n">' + lista.length + '</span>' : '');
+    caja.appendChild(h);
+    if (!lista.length) { var v = document.createElement('div'); v.className = 'vacio'; v.textContent = vacio; caja.appendChild(v); return; }
+    var g = document.createElement('div'); g.className = 'dos';
+    lista.slice(0, tope || lista.length).forEach(function (b) { g.appendChild(citaCard(b)); });
+    caja.appendChild(g);
+    if (tope && lista.length > tope) {
+      var m = document.createElement('button'); m.type = 'button'; m.className = 'btn btn-ghost'; m.textContent = 'Ver todas las citas';
+      m.addEventListener('click', function () { switchView('reservas'); }); caja.appendChild(m);
+    }
   }
-  items.forEach(function (b) {
-    var e = resvNormEstado(b);
-    var card = document.createElement('div');
-    card.className = 'card';
-    card.setAttribute('data-row', String(b.row));
-    var auto = [b.marca, b.modelo, b.anio, b.version].filter(function (x) { return String(x || '').trim(); }).join(' ');
-    var wa = String(b.whatsapp || '').replace(/\D/g, '').slice(-10);
-    var html = '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between">' +
-      '<h3 style="word-break:break-all">' + esc(b.bookingId || 'Sin folio') + '</h3>' +
-      '<span class="pill ' + resvEstadoClass(e) + '" style="flex:none">' + esc(e) + '</span></div>' +
-      '<p class="resv-kv"><b>' + esc(b.fechaHora || ((b.fecha || '') + ' ' + (b.hora || ''))) + '</b></p>' +
-      '<p class="resv-kv">Cliente: <b>' + esc(b.nombre || '—') + '</b></p>' +
-      '<p class="resv-kv">Auto: ' + esc(auto || '—') + '</p>' +
-      '<p class="resv-kv">Servicio: <span class="resv-svc">' + resvServiceText(b, false) + '</span>' +
-      (String(b.servicio || '').length > 140 ? ' <button type="button" class="backlink resv-more">Ver más</button>' : '') + '</p>' +
-      '<p class="resv-kv">Precio: <b>' + esc(resvPriceLabel(b)) + '</b></p>';
-    if (e === 'Terminado') {
-      html += '<p class="resv-kv">Cobrado: <b>' + esc(b.montoCobrado != null ? money(b.montoCobrado) + ' MXN' : '—') + '</b> · Duración: <b>' + esc(b.duracionMin != null ? b.duracionMin + ' min' : '—') + '</b></p>';
-    }
-    if (b.notas) html += '<p class="resv-kv">Notas: ' + esc(b.notas) + '</p>';
-    if (b.correo) html += '<p class="resv-kv">Correo: <a href="mailto:' + esc(b.correo) + '">' + esc(b.correo) + '</a></p>';
-    var flag = String(b.confirmacionEnviada || '').trim().toUpperCase();
-    html += '<div class="resv-meta">' +
-      (flag === 'SI' ? '<span class="resv-tag ok">✓ Correo de confirmación enviado</span>'
-        : e === 'Cancelada' ? '<span class="resv-tag">Horario liberado</span>'
-        : '<span class="resv-tag warn">Correo de confirmación pendiente</span>') +
-      (b.recibido ? '<span class="resv-tag">Recibida: ' + esc(b.recibido) + '</span>' : '') + '</div>';
-    card.innerHTML = html;
-    var more = card.querySelector('.resv-more');
-    if (more) {
-      var expanded = false;
-      more.addEventListener('click', function () {
-        expanded = !expanded;
-        card.querySelector('.resv-svc').innerHTML = resvServiceText(b, expanded);
-        more.textContent = expanded ? 'Ver menos' : 'Ver más';
-      });
-    }
-    var links = document.createElement('div');
-    links.className = 'resv-actions';
-    if (wa) {
-      var waBtn = document.createElement('a');
-      waBtn.className = 'btn btn-dark btn-sm';
-      var waMsg = 'Hola ' + (b.nombre || '') + ', soy de Zamcarlist. ' + ({
-        'Confirmada': 'Tu cita es el ' + (b.fechaHora || '') + ' en HEB Sendero. ¿Me confirmas que sí vienes?',
-        'Terminado': 'Gracias por tu visita. ¿Todo bien con tu auto?',
-        'Cancelada': 'Tu cita del ' + (b.fechaHora || '') + ' quedó cancelada. ¿Quieres agendar otra fecha?'
-      }[e] || 'Recibí tu solicitud para el ' + (b.fechaHora || '') + '.');
-      waBtn.href = 'https://wa.me/52' + wa + '?text=' + encodeURIComponent(waMsg);
-      waBtn.target = '_blank'; waBtn.rel = 'noopener';
-      waBtn.textContent = 'WhatsApp';
-      links.appendChild(waBtn);
-    }
-    if (resvIsDone(e) && b.encuestaUrl) {
-      var enc = document.createElement('a');
-      enc.className = 'btn btn-ghost btn-sm';
-      enc.href = String(b.encuestaUrl);
-      enc.target = '_blank'; enc.rel = 'noopener';
-      enc.textContent = 'Enviar encuesta';
-      links.appendChild(enc);
-    }
-    card.appendChild(links);
-    /* Acciones de estado: solo los siguientes pasos permitidos. */
-    var actions = document.createElement('div');
-    actions.className = 'resv-actions';
-    function addAction(label, cls, fn) {
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'btn ' + cls; btn.textContent = label;
-      btn.addEventListener('click', fn);
-      actions.appendChild(btn);
-      return btn;
-    }
-    if (e === 'Nuevo') {
-      addAction('Confirmar y avisar al cliente', 'btn-primary', function () { openResvAction(b, 'confirm', card); });
-      addAction('Marcar en proceso', 'btn-ghost', function () { resvMutate(b, 'enproceso', null, card); });
-      addAction('Cancelar', 'btn-danger', function () { openResvAction(b, 'reject', card); });
-    } else if (e === 'En proceso') {
-      addAction('Confirmar y avisar al cliente', 'btn-primary', function () { openResvAction(b, 'confirm', card); });
-      addAction('Cancelar', 'btn-danger', function () { openResvAction(b, 'reject', card); });
-    } else if (e === 'Confirmada') {
-      addAction('Terminar', 'btn-primary', function () { openResvFinish(b); });
-      addAction('Cancelar', 'btn-danger', function () { openResvAction(b, 'reject', card); });
-    }
-    if (actions.childNodes.length) card.appendChild(actions);
-    list.appendChild(card);
+  if (deHoy.length) bloque('Hoy', deHoy);
+  bloque('Falta terminar', term, true);
+  bloque('Por confirmar', conf, true);
+  bloque('Próximas', luego, false, deHoy.length ? '' : 'No tienes más citas confirmadas.', 4);
+  var mes = dineroDe(hoy.slice(0, 7));
+  $('hoy-mes').textContent = money(mes.total) + ' este mes';
+}
+
+/* ================= CLIENTES ================= */
+function clientes() {
+  var m = {};
+  resvAll.forEach(function (b) {
+    var k = resvTel(b) || resvNormText(b.correo || b.nombre || b.bookingId), e = resvNormEstado(b);
+    var c = m[k] || (m[k] = { tel: resvTel(b), nombre: '', correo: '', autos: [], visitas: 0, total: 0, ult: '', prox: null, clave: '' });
+    var s = resvSortKey(b);
+    if (s >= c.clave) { c.clave = s; c.nombre = b.nombre || c.nombre; c.correo = b.correo || c.correo; }
+    var a = [b.marca, b.modelo, b.anio].filter(Boolean).join(' ');
+    if (a && c.autos.indexOf(a) === -1) c.autos.push(a);
+    if (e === 'Terminado') { c.visitas++; c.total += Number(b.montoCobrado) || 0; if (b.fecha > c.ult) c.ult = b.fecha; }
+    if (resvIsActive(e) && b.fecha >= resvLocalToday() && (!c.prox || s < resvSortKey(c.prox))) c.prox = b;
+  });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.clave < b.clave ? 1 : -1; });
+}
+function renderClientes() {
+  var todos = clientes(), q = resvNormText($('cli-buscar').value.trim()), dig = q.replace(/\D/g, '');
+  var lista = todos.filter(function (c) { return !q || resvNormText(c.nombre + ' ' + c.autos.join(' ')).indexOf(q) !== -1 || (dig.length > 2 && c.tel.indexOf(dig) !== -1); });
+  $('cli-resumen').textContent = todos.length + (todos.length === 1 ? ' cliente' : ' clientes') + ' · se arma solo con tus citas';
+  var caja = $('cli-lista'); caja.innerHTML = '';
+  if (!lista.length) { caja.innerHTML = '<div class="vacio">' + (todos.length ? 'Nadie coincide con esa búsqueda.' : 'Aquí aparecerán tus clientes cuando agenden.') + '</div>'; return; }
+  lista.forEach(function (c) {
+    var d = document.createElement('article'); d.className = 'cita';
+    d.innerHTML = '<div class="cita-info"><h3>' + esc(c.nombre || 'Sin nombre') + '</h3><p>' + esc(c.autos.join(' · ') || 'Auto sin datos') + '</p>' +
+      '<p class="note">' + (c.visitas ? c.visitas + (c.visitas === 1 ? ' visita' : ' visitas') + ' · ' + esc(money(c.total)) + ' en total · última: ' + esc(resvDia({ fecha: c.ult })) : 'Sin visitas terminadas') + '</p>' +
+      (c.prox ? '<p><b>Próxima:</b> ' + esc(resvDia(c.prox)) + ', ' + esc(resvHora12(c.prox)) + '</p>' : '') + '</div>';
+    var f = document.createElement('div'); f.className = 'cita-btns';
+    if (c.tel) f.appendChild(btnWa(c.tel, ''));
+    var v = document.createElement('button'); v.type = 'button'; v.className = 'btn btn-ghost'; v.textContent = 'Ver sus citas';
+    v.addEventListener('click', function () {
+      resvStateFilter = 'Todas'; resvRange = 'all'; resvExactDate = ''; $('resv-date').value = '';
+      document.querySelectorAll('#resv-range-chips .chip').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-range') === 'all'); });
+      resvSearch = c.tel || c.nombre; $('resv-search').value = resvSearch; switchView('reservas');
+    });
+    f.appendChild(v); d.appendChild(f); caja.appendChild(d);
   });
 }
+$('cli-buscar').addEventListener('input', debounce(renderClientes, 200));
+
+/* ================= DINERO ================= */
+var dineroMes = '';
+function dineroDe(mes) {
+  var r = { total: 0, n: 0, min: 0, conMin: 0, marcas: {}, lista: [], espera: 0, nEspera: 0 };
+  resvAll.forEach(function (b) {
+    if (String(b.fecha || '').slice(0, 7) !== mes) return;
+    var e = resvNormEstado(b), monto = Number(b.montoCobrado) || 0;
+    if (e === 'Terminado') {
+      r.n++; r.total += monto; r.lista.push(b);
+      if (Number(b.duracionMin) > 0) { r.min += Number(b.duracionMin); r.conMin += monto; }
+      var k = b.marca || 'Sin marca', x = r.marcas[k] || (r.marcas[k] = { n: 0, t: 0 }); x.n++; x.t += monto;
+    } else if (e === 'Confirmada') { r.nEspera++; r.espera += Number(b.precio) || 100; }
+  });
+  r.lista.sort(function (a, b) { return resvSortKey(a) < resvSortKey(b) ? 1 : -1; });
+  return r;
+}
+function moverMes(n) { var p = dineroMes.split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1); dineroMes = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); renderDinero(); }
+function renderDinero() {
+  if (!dineroMes) dineroMes = resvLocalToday().slice(0, 7);
+  var p = dineroMes.split('-'), n = new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  $('mes-nombre').textContent = n.charAt(0).toUpperCase() + n.slice(1);
+  var r = dineroDe(dineroMes);
+  var h = '<div class="cifras"><div class="cifra fuerte"><b>' + esc(money(r.total)) + '</b><span>cobrado en ' + r.n + (r.n === 1 ? ' cita' : ' citas') + '</span></div>' +
+    '<div class="cifra"><b>' + (r.n ? esc(money(Math.round(r.total / r.n))) : '—') + '</b><span>promedio por cita</span></div>' +
+    '<div class="cifra"><b>' + (r.min ? esc(money(Math.round(r.conMin / r.min * 60))) : '—') + '</b><span>por hora de trabajo</span></div>' +
+    '<div class="cifra"><b>' + r.nEspera + '</b><span>confirmadas por hacer</span></div>' +
+    '<div class="cifra"><b>' + (r.nEspera ? esc(money(r.espera)) : '—') + '</b><span>esperado de esas citas</span></div></div>';
+  var ms = Object.keys(r.marcas).sort(function (a, b) { return r.marcas[b].t - r.marcas[a].t; });
+  if (ms.length) h += '<div class="bloque-t">Por marca</div><div class="cita">' + ms.map(function (k) { return '<div class="renglon"><span>' + esc(k) + '<small>' + r.marcas[k].n + (r.marcas[k].n === 1 ? ' cita' : ' citas') + '</small></span><b>' + esc(money(r.marcas[k].t)) + '</b></div>'; }).join('') + '</div>';
+  h += '<div class="bloque-t">Citas cobradas</div>' + (r.lista.length ? '<div class="cita">' + r.lista.map(function (b) { return '<div class="renglon"><span>' + esc(b.nombre) + '<small>' + esc(resvDia(b)) + ' · ' + esc(resvAuto(b)) + '</small></span><b>' + esc(money(Number(b.montoCobrado) || 0)) + '</b></div>'; }).join('') + '</div>' : '<div class="vacio">No hay citas terminadas en este mes.</div>');
+  $('din-cuerpo').innerHTML = h;
+}
+$('mes-antes').addEventListener('click', function () { moverMes(-1); });
+$('mes-despues').addEventListener('click', function () { moverMes(1); });
+
 var resvActionPending = null;
 function openResvAction(b, action, card) {
   resvActionPending = { b: b, action: action, card: card };
@@ -2091,6 +2270,7 @@ function openResvAction(b, action, card) {
   }
   $('resv-action-backdrop').hidden = false;
   $('resv-action-modal').hidden = false;
+  $('resv-action-cancel').focus();
 }
 function closeResvAction() {
   resvActionPending = null;
@@ -2115,7 +2295,7 @@ function resvFriendlyError(err) {
 function resvMutate(b, action, extra, card) {
   if (resvBusyRow != null) return;
   resvBusyRow = b.row;
-  hideErr($('resv-error'));
+  hideErr($('resv-error')); hideErr($('hoy-error'));
   var btns = card ? card.querySelectorAll('button') : [];
   for (var i = 0; i < btns.length; i++) { btns[i].disabled = true; btns[i].dataset.label = btns[i].textContent; }
   if (btns.length) btns[0].textContent = 'Guardando…';
@@ -2151,12 +2331,10 @@ function resvMutate(b, action, extra, card) {
         loadReservas();
         return;
       }
-      showErr($('resv-error'), '<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
-      window.scrollTo(0, 0);
+      citaError('<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
       loadReservas(true);
     }).catch(function () {
-      showErr($('resv-error'), '<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
-      window.scrollTo(0, 0);
+      citaError('<b>No se pudo cambiar la cita.</b> ' + esc(resvFriendlyError(err)));
       loadReservas(true);
     });
   });
@@ -2171,7 +2349,19 @@ function openResvFinish(b) {
   bindCounter('resv-finish-notas', 'resv-finish-notas-count', 500);
   $('resv-finish-backdrop').hidden = false;
   $('resv-finish-modal').hidden = false;
+  /* 2024+: montos de la revisión ya con los $100 incluidos. */
+  var at = $('resv-finish-atajos'); at.innerHTML = '';
+  (Number(b.precio) ? [] : [[100, 'Solo revisión'], [200, '1 a 3'], [400, '4 a 7'], [600, '8 o más']]).forEach(function (x) {
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = x[1] + ' · $' + x[0];
+    c.addEventListener('click', function () { $('resv-finish-monto').value = x[0]; }); at.appendChild(c);
+  });
+  $('resv-finish-monto').focus();
 }
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Escape') return;
+  if (!$('resv-action-modal').hidden) closeResvAction();
+  if (!$('resv-finish-modal').hidden && !$('resv-finish-confirm').disabled) closeResvFinish();
+});
 function closeResvFinish() {
   resvFinishBooking = null;
   $('resv-finish-backdrop').hidden = true;
@@ -2222,16 +2412,13 @@ document.querySelectorAll('#resv-range-chips .chip').forEach(function (c) {
     renderResvList();
   });
 });
-$('resv-toggle-done').addEventListener('click', function () {
-  resvShowDone = !resvShowDone;
-  if (!resvShowDone) { if (resvStateFilter === 'Terminado' || resvStateFilter === 'Cancelada') resvStateFilter = 'Activas'; }
-  else if (resvStateFilter === 'Activas') resvStateFilter = 'Todas';
-  renderResvChips();
-  renderResvList();
-});
 $('resv-retry').addEventListener('click', function () { loadReservas(); });
-$('resv-refresh').addEventListener('click', function () { loadReservas(); toast('Actualizando reservas…'); });
-$('panel-reservas-btn').addEventListener('click', function () { switchView('reservas'); });
+[$('resv-refresh'), document.querySelector('[data-actualizar]')].forEach(function (b) {
+  b.addEventListener('click', function () {
+    b.disabled = true; b.textContent = 'Actualizando…';
+    loadReservas().then(function () { b.disabled = false; b.textContent = 'Actualizar'; });
+  });
+});
 
 /* ================= carga de datos ================= */
 function loadAll() {
@@ -2264,7 +2451,6 @@ function loadAll() {
     if (!fnServiceId && services.length) fnServiceId = services[0].id;
     if (!phServiceId && services.length) phServiceId = services[0].id;
     renderPanel(); renderServices(); updatePendingUI();
-    loadBizKpis();
     flushPendingDrafts(); flushSvcDrafts();
     if (currentView === 'contenido') renderContenido();
   }).catch(function (err) {
@@ -2286,72 +2472,14 @@ function renderPanel() {
   hideErr($('panel-error'));
   var withDraft = pendingDraftCount();
   var hiddenN = blocks.filter(function (b) { return b.visible === false; }).length;
-  $('kpi-services').textContent = services.length;
-  $('kpi-blocks').textContent = blocks.length;
-  $('kpi-drafts').textContent = withDraft;
-  $('kpi-hidden').textContent = hiddenN;
-  /* Negocio: solo lo ve el dueño (las reservas también son solo del dueño).
-     Si las citas ya se cargaron, se vuelve a pintar desde esa lista. */
-  $('panel-biz').hidden = !isOwner;
-  if (isOwner && bizKpisReady) renderBizKpis(bizKpis(resvAll));
-  $('panel-services').innerHTML = services.length ? services.map(function (s) {
-    return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f3ead9"><span><b>' + esc(svcDraftValues(s).name || 'Sin nombre') + '</b><br><span class="note">' + esc(svcDraftValues(s).brand || '') + ' · ' + svcDraftFns(s).length + ' funciones · ' + svcDraftPhs(s).length + ' fotos' + (svcHasDraft(s) ? ' · borrador sin publicar' : '') + '</span></span><span class="price">' + esc(svcPriceLabelDraft(s)) + '</span></div>';
-  }).join('') : '<p class="note">No hay servicios todavía.</p>';
+  $('mas-serv').textContent = services.length + (services.length === 1 ? ' servicio' : ' servicios') + ' en la lista';
   var pub = blocks.length - withDraft;
   $('panel-blocks-note').textContent = blocks.length
     ? blocks.length + ' bloques en total · ' + pub + ' publicados al día · ' + withDraft + ' con cambios sin publicar · ' + hiddenN + ' ocultos en la página.'
-    : 'Aún no hay bloques de contenido. Hay que correr el archivo de creación de tablas en Supabase (SQL Editor → create-page-content.sql).';
+    : 'Sin contenido guardado.';
   var last = null;
   blocks.forEach(function (b) { if (b.updated_at && (!last || b.updated_at > last)) last = b.updated_at; });
   $('panel-updated').textContent = last ? 'Último cambio en contenido: ' + fmtDate(last) + '.' : '';
-}
-
-/* ---- KPIs de negocio (solo el dueño) ----
-   Se calculan de la misma lista de reservas que la pestaña Reservas
-   (función admin-reservas, que ya verifica que quien pide es el dueño).
-   "Citas hoy" cuenta cualquier cita de hoy menos las canceladas.
-   "Ingresos del mes" suma el monto cobrado real de las Terminadas del
-   mes en curso. Sin datos o con error, los valores se quedan en "–":
-   nunca se inventa un número. */
-var bizKpisStarted = false, bizKpisReady = false;
-function bizKpis(list) {
-  var today = resvLocalToday();
-  var month = today.slice(0, 7); /* AAAA-MM */
-  var k = { today: 0, income: 0, pending: 0, done: 0 };
-  (list || []).forEach(function (b) {
-    var e = resvNormEstado(b);
-    var f = String(b.fecha || '');
-    if (f === today && e !== 'Cancelada') k.today++;
-    if (e === 'Nuevo' || e === 'En proceso') k.pending++;
-    if (e === 'Terminado' && f.slice(0, 7) === month) {
-      k.done++;
-      k.income += Number(b.montoCobrado) || 0;
-    }
-  });
-  return k;
-}
-function renderBizKpis(k) {
-  if (!k) return;
-  $('kpi-today').textContent = k.today;
-  $('kpi-income').textContent = money(k.income) + ' MXN';
-  $('kpi-pending').textContent = k.pending;
-  $('kpi-done').textContent = k.done;
-  $('panel-biz-note').hidden = true;
-}
-function loadBizKpis() {
-  if (!isOwner || bizKpisStarted) return;
-  /* Una sola carga por sesión al entrar; la pestaña Reservas refresca
-     los números cada vez que pide la lista (ver loadReservas). */
-  bizKpisStarted = true;
-  adminReservas('list').then(function (data) {
-    resvAll = (data && data.bookings) ? data.bookings : [];
-    bizKpisReady = true;
-    renderBizKpis(bizKpis(resvAll));
-  }).catch(function () {
-    var n = $('panel-biz-note');
-    n.textContent = 'No se pudieron cargar las citas. Inténtalo desde la pestaña Reservas.';
-    n.hidden = false;
-  });
 }
 
 /* ================= SERVICIOS ================= */
@@ -2535,7 +2663,7 @@ function openServiceEditor(id) {
       $('ed-state-note').textContent = 'Tienes cambios sin publicar en este servicio. Se guardan como borrador; usa Publicar en la barra de arriba para que se vean en la página.';
       $('ed-state-note').className = 'callout';
     } else {
-      $('ed-state-note').textContent = 'Los cambios se guardan solos como borrador. Para que se vean en la página, usa Publicar en la barra de arriba.';
+      $('ed-state-note').textContent = 'Los cambios se guardan solos como borrador. Para darlos por buenos, usa Publicar en la barra de arriba.';
       $('ed-state-note').className = 'note';
     }
     $('ed-name').value = d.name || '';
