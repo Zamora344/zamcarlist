@@ -259,6 +259,10 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
 .saved.err{background:var(--err);white-space:normal;text-align:center}
 #toast-undo{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14px}
 #toast-link{border:1.5px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.resv-plega{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 10px}
+.resv-plega summary{padding:12px 14px;min-height:46px;font-weight:700;color:var(--marino);cursor:pointer}
+.resv-plega>div{border:0;border-radius:0;margin:0;padding:2px 14px 14px;background:transparent;box-shadow:none}
+@media (max-width:480px){.appbar h1{font-size:20px;white-space:nowrap}.tabbar{left:6px;right:6px;gap:2px;padding:6px}.tabbar button{font-size:11px;letter-spacing:-.01em}}
 @media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -427,13 +431,13 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
     <div class="resv-head"><div><h2>Reservas</h2>
     <p class="sub" id="resv-summary">Tus citas en un solo lugar.</p></div>
     <button class="btn btn-ghost btn-sm" id="resv-refresh" type="button">↻ Actualizar</button></div>
-    <div class="resv-flow"><b>Cómo va:</b> llega <b>Nuevo</b> → toca <b>Confirmar y avisar</b> (le llega correo de confirmación al cliente) → al terminar la cita toca <b>Terminar</b> (le llega la encuesta). <b>Cancelar</b> libera el horario y borra el evento; no manda correo, avísale por WhatsApp.</div>
+    <details class="resv-plega"><summary>Cómo funciona</summary><div class="resv-flow"><b>Cómo va:</b> llega <b>Nuevo</b> → toca <b>Confirmar y avisar</b> (le llega correo de confirmación al cliente) → al terminar la cita toca <b>Terminar</b> (le llega la encuesta). <b>Cancelar</b> libera el horario, borra el evento y le avisa por correo. La lista se actualiza sola cada minuto.</div></details>
     <div class="err" id="resv-error" hidden></div>
     <div id="resv-denied" class="card" hidden>
       <p class="note" style="margin:0">Solo el dueño puede ver las reservas.</p>
     </div>
     <div id="resv-body" hidden>
-      <div class="card">
+      <details class="resv-plega"><summary>Buscar por cliente o fecha</summary><div>
         <label class="f" for="resv-search" style="margin-top:0">Buscar</label>
         <input class="inp" id="resv-search" type="search" autocomplete="off" placeholder="Nombre, folio o teléfono">
         <label class="f" for="resv-date">Fecha</label>
@@ -443,9 +447,9 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
           <button class="chip" type="button" data-range="today">Hoy</button>
           <button class="chip" type="button" data-range="7">Próximos 7 días</button>
         </div>
+      </div></details>
         <div class="chips" id="resv-state-chips"></div>
-        <button class="btn btn-ghost btn-sm" id="resv-toggle-done" type="button">Ver terminadas y canceladas</button>
-      </div>
+        <button class="btn btn-ghost btn-sm" id="resv-toggle-done" type="button" style="margin-bottom:12px">Ver terminadas y canceladas</button>
       <div id="resv-loading"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
       <div id="resv-list"></div>
       <button class="btn btn-ghost" id="resv-retry" type="button" hidden>Reintentar</button>
@@ -455,7 +459,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <!-- SERVICIOS -->
   <main class="view" id="view-servicios" hidden>
     <h2>Servicios</h2>
-    <p class="sub">Los precios de aquí son los que ve el cliente en zamcarlist.com.</p>
+    <p class="sub">Esta lista todavía no está conectada a zamcarlist.com: cambiar un precio aquí no cambia el de la página ni el de los correos.</p>
     <div id="svc-skeleton"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
     <div class="err" id="svc-error" hidden></div>
     <div id="svc-list"></div>
@@ -494,7 +498,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
         </div>
         <h3 style="font-size:19px;margin-top:20px">2 · Nombre del servicio *</h3>
         <label class="f" for="ed-name">Nombre <small>(máx. 40 caracteres)</small> <span class="count" id="ed-name-count">0/40</span></label>
-        <input class="inp" id="ed-name" type="text" maxlength="40" placeholder="Ej. Desbloqueo VAG">
+        <input class="inp" id="ed-name" type="text" maxlength="40" placeholder="Ej. Activación VAG">
         <label class="f" for="ed-brand">Marca</label>
         <select class="inp" id="ed-brand"><option value="VAG">Grupo VAG</option><option value="BMW/MINI">BMW / MINI</option></select>
         <h3 style="font-size:19px;margin-top:20px">4 · Tipo de precio *</h3>
@@ -1904,17 +1908,23 @@ function resvFiltered() {
   });
   return list;
 }
-function loadReservas(keepError) {
+function loadReservas(keepError, silent) {
   var denied = $('resv-denied'), body = $('resv-body');
   if (!isOwner) { denied.hidden = false; body.hidden = true; return; }
   denied.hidden = true; body.hidden = false;
-  if (!keepError) hideErr($('resv-error'));
-  $('resv-retry').hidden = true;
-  $('resv-list').innerHTML = '';
-  $('resv-loading').hidden = false;
+  if (!silent) {
+    if (!keepError) hideErr($('resv-error'));
+    $('resv-retry').hidden = true;
+    $('resv-list').innerHTML = '';
+    $('resv-loading').hidden = false;
+  }
   adminReservas('list').then(function (data) {
+    if (silent && (resvBusyRow != null || resvModalOpen())) return;
+    var fresh = (data && data.bookings) ? data.bookings : [];
+    if (silent && JSON.stringify(fresh) === JSON.stringify(resvAll)) return;
     $('resv-loading').hidden = true;
-    resvAll = (data && data.bookings) ? data.bookings : [];
+    $('resv-retry').hidden = true;
+    resvAll = fresh;
     bizKpisReady = true;
     renderBizKpis(bizKpis(resvAll));
     var nNew = resvAll.filter(function (x) { return resvNormEstado(x) === 'Nuevo'; }).length;
@@ -1923,6 +1933,7 @@ function loadReservas(keepError) {
     renderResvChips();
     renderResvList();
   }).catch(function (err) {
+    if (silent) return; /* sin red: se queda la última lista */
     $('resv-loading').hidden = true;
     var msg = (err && err.serverMessage)
       ? '<b>No se pudo cargar las reservas.</b> ' + esc(err.serverMessage)
@@ -1931,6 +1942,14 @@ function loadReservas(keepError) {
     $('resv-retry').hidden = false;
   });
 }
+/* La lista se revisa sola cada minuto y al volver a la app. */
+function resvModalOpen() { return !$('resv-action-modal').hidden || !$('resv-finish-modal').hidden; }
+function resvAutoRefresh() {
+  if (currentView !== 'reservas' || $('app').hidden || document.hidden || resvBusyRow != null || resvModalOpen()) return;
+  loadReservas(true, true);
+}
+setInterval(resvAutoRefresh, 60000);
+document.addEventListener('visibilitychange', resvAutoRefresh);
 function renderResvChips() {
   var counts = { 'Activas': 0, 'Todas': 0, 'Nuevo': 0, 'En proceso': 0, 'Confirmada': 0, 'Terminado': 0, 'Cancelada': 0 };
   resvAll.forEach(function (b) {
@@ -1974,7 +1993,7 @@ function renderResvList() {
     card.className = 'card';
     card.setAttribute('data-row', String(b.row));
     var auto = [b.marca, b.modelo, b.anio, b.version].filter(function (x) { return String(x || '').trim(); }).join(' ');
-    var wa = String(b.whatsapp || '').replace(/\D/g, '');
+    var wa = String(b.whatsapp || '').replace(/\D/g, '').slice(-10);
     var html = '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between">' +
       '<h3 style="word-break:break-all">' + esc(b.bookingId || 'Sin folio') + '</h3>' +
       '<span class="pill ' + resvEstadoClass(e) + '" style="flex:none">' + esc(e) + '</span></div>' +
@@ -2010,7 +2029,11 @@ function renderResvList() {
     if (wa) {
       var waBtn = document.createElement('a');
       waBtn.className = 'btn btn-dark btn-sm';
-      var waMsg = 'Hola ' + (b.nombre || '') + ', soy de Zamcarlist. Tu cita es el ' + (b.fechaHora || '') + '. ¿Me confirmas que sí vienes?';
+      var waMsg = 'Hola ' + (b.nombre || '') + ', soy de Zamcarlist. ' + ({
+        'Confirmada': 'Tu cita es el ' + (b.fechaHora || '') + ' en HEB Sendero. ¿Me confirmas que sí vienes?',
+        'Terminado': 'Gracias por tu visita. ¿Todo bien con tu auto?',
+        'Cancelada': 'Tu cita del ' + (b.fechaHora || '') + ' quedó cancelada. ¿Quieres agendar otra fecha?'
+      }[e] || 'Recibí tu solicitud para el ' + (b.fechaHora || '') + '.');
       waBtn.href = 'https://wa.me/52' + wa + '?text=' + encodeURIComponent(waMsg);
       waBtn.target = '_blank'; waBtn.rel = 'noopener';
       waBtn.textContent = 'WhatsApp';
@@ -2062,8 +2085,8 @@ function openResvAction(b, action, card) {
     $('resv-action-confirm').className = 'btn btn-primary';
   } else {
     $('resv-action-title').textContent = 'Cancelar cita';
-    $('resv-action-body').innerHTML = who + '<br><br>Se borra el evento y <b>se libera el horario</b> para otro cliente. No se manda correo de cancelación: avísale por WhatsApp si hace falta.';
-    $('resv-action-confirm').textContent = 'Sí, cancelar';
+    $('resv-action-body').innerHTML = who + '<br><br>Se borra el evento y <b>se libera el horario</b> para otro cliente. Se le manda un <b>correo de cancelación</b>' + (b.correo ? ' a <b>' + esc(b.correo) + '</b>' : '') + '.';
+    $('resv-action-confirm').textContent = 'Sí, cancelar y avisar';
     $('resv-action-confirm').className = 'btn btn-danger';
   }
   $('resv-action-backdrop').hidden = false;
@@ -2107,7 +2130,7 @@ function resvMutate(b, action, extra, card) {
     } else if (action === 'enproceso') {
       toast('✓ Cita en proceso');
     } else if (action === 'reject') {
-      toast('✓ Cita cancelada');
+      toast('✓ Cita cancelada — se avisó al cliente');
     }
     loadReservas();
   }).catch(function (err) {
@@ -2141,9 +2164,9 @@ function resvMutate(b, action, extra, card) {
 function openResvFinish(b) {
   resvFinishBooking = b;
   $('resv-finish-who').textContent = (b.nombre || '') + ' · ' + (b.fechaHora || ((b.fecha || '') + ' ' + (b.hora || ''))) + ' · ' + (b.bookingId || '');
-  $('resv-finish-monto').value = (b.precio != null ? String(b.precio) : '');
+  $('resv-finish-monto').value = (Number(b.precio) ? String(b.precio) : '');
   $('resv-finish-duracion').value = '50';
-  $('resv-finish-notas').value = '';
+  $('resv-finish-notas').value = b.notas || '';
   hideErr($('resv-finish-error'));
   bindCounter('resv-finish-notas', 'resv-finish-notas-count', 500);
   $('resv-finish-backdrop').hidden = false;
@@ -2162,7 +2185,7 @@ $('resv-finish-confirm').addEventListener('click', function () {
   var monto = Number($('resv-finish-monto').value);
   var duracion = Number($('resv-finish-duracion').value);
   var notas = $('resv-finish-notas').value || '';
-  if (isNaN(monto) || monto < 0) { showErr($('resv-finish-error'), '<b>Escribe el monto cobrado.</b> Puede ser 0 si no se cobró nada.'); return; }
+  if ($('resv-finish-monto').value.trim() === '' || isNaN(monto) || monto < 0) { showErr($('resv-finish-error'), '<b>Escribe el monto cobrado.</b> Puede ser 0 si no se cobró nada.'); return; }
   if (!Number.isInteger(duracion) || duracion < 1 || duracion > 600) { showErr($('resv-finish-error'), '<b>Escribe la duración real en minutos.</b> Debe ser entre 1 y 600.'); return; }
   if (notas.length > 500) { showErr($('resv-finish-error'), '<b>Las notas no pueden pasar de 500 caracteres.</b>'); return; }
   hideErr($('resv-finish-error'));
