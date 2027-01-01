@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>window.addEventListener('load',function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap';document.head.appendChild(l)})</script>
 <style>
 :root{
   --papel:#FFF8EE; --naranja:#D63E00; --azul:#1470C2; --marino:#0E2F52;
@@ -363,6 +363,20 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--marino) 
 </style>
 </head>
 <body>
+
+<!-- ============ ABRIENDO / INTERNET LENTO ============ -->
+<section id="gate-red" class="gate gate-setup">
+  <div class="gate-inner">
+    <div class="gate-top">
+      <div class="brand">Zamcarlist<small>Panel de administración</small></div>
+      <div class="gate-card" role="status">
+        <h2 id="red-titulo">Abriendo tu panel…</h2>
+        <p class="note" id="red-nota">Un momento.</p>
+        <button class="btn btn-primary" type="button" id="red-btn" style="margin-top:14px" hidden>Intentar de nuevo</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ============ CONFIGURACIÓN INICIAL ============ -->
 <section id="gate-setup" class="gate gate-setup" hidden>
@@ -949,7 +963,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--marino) 
 
 <div class="saved" id="saved-toast" hidden><span id="saved-toast-text">✓ Guardado</span><a id="toast-link" href="https://zamcarlist.com/" target="_blank" rel="noopener" hidden>Ver página</a><button type="button" id="toast-undo" hidden>Deshacer</button></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
+<script src="./supabase-2.121.0.min.js"></script>
 <script>
 (function () {
 'use strict';
@@ -1131,7 +1145,16 @@ function photoUrl(path) {
   if (p.indexOf('storage/v1/object/public/') === 0) return base + '/' + p;
   return base + '/storage/v1/object/public/' + p;
 }
+var redTimer = null;
+function avisoRed(falla) {
+  $('red-titulo').textContent = falla ? 'No hay buena conexión' : 'Tu internet está lento';
+  $('red-nota').textContent = falla ? 'Tu llave sigue guardada en este dispositivo. Revisa tu internet e inténtalo de nuevo.' : 'Sigo intentando abrir tu panel. No tienes que volver a poner tu llave.';
+  $('red-btn').hidden = false;
+}
+$('red-btn').addEventListener('click', function () { window.location.reload(); });
 function showGate(which) {
+  clearTimeout(redTimer);
+  $('gate-red').hidden = which !== 'red';
   $('gate-setup').hidden = which !== 'setup';
   $('gate-login').hidden = which !== 'login';
   $('gate-recovery').hidden = which !== 'recovery';
@@ -1165,13 +1188,16 @@ function boot() {
     return;
   }
   sb = makeClient(cfg);
-  if (!sb) {
-    showGate('setup');
-    showErr($('setup-error'), '<b>No se pudo cargar el cliente de Supabase.</b> Revisa tu conexión a internet y vuelve a intentarlo.');
-    return;
-  }
+  if (!sb) { showGate('red'); avisoRed(true); return; }
+  showGate('red');
+  redTimer = setTimeout(function () { avisoRed(false); }, 6000);
   sb.auth.getSession().then(function (res) {
     session = res.data && res.data.session ? res.data.session : null;
+    /* Sin red no se sabe si la sesión sigue viva: no mandar a escribir la contraseña. */
+    if (!session && res.error && res.error.name === 'AuthRetryableFetchError') {
+      if ($('app').hidden) { showGate('red'); avisoRed(true); }
+      return;
+    }
     if (session && !window.__zlRecovery && sessionExpired()) {
       sb.auth.signOut().catch(function () {});
       clearLoginAt();
@@ -1197,7 +1223,7 @@ function boot() {
   sb.auth.onAuthStateChange(function (_evt, s) {
     session = s;
     if (_evt === 'SIGNED_IN') noteLogin();
-    if (!s) clearLoginAt();
+    if (_evt === 'SIGNED_OUT') clearLoginAt();
     if (s && $('app').hidden && $('gate-recovery').hidden) { try { enterApp(); } catch (e) {} }
     if (!s && !$('app').hidden) showGate('login');
   });
@@ -2104,7 +2130,10 @@ function loadReservas(keepError, silent) {
     if (!citasListas) { $('resv-loading').hidden = false; $('hoy-cargando').hidden = false; }
   }
   var turno = ++citasPidiendo;
-  return adminReservas('list').then(function (data) {
+  return adminReservas('list').catch(function (err) {
+    if (err && 'serverMessage' in err) throw err; /* contestó el servidor: no es la red */
+    return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return adminReservas('list'); });
+  }).then(function (data) {
     if (turno !== citasPidiendo) return; /* ya se pidió una lista más nueva */
     if (silent && (resvBusyRow != null || resvModalOpen())) return;
     var fresh = (data && data.bookings) ? data.bookings : [];
