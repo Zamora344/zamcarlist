@@ -343,6 +343,22 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   .modal{top:50%;bottom:auto;transform:translateY(-50%)}
   .saved{bottom:28px}
 }
+.titulo .acc{display:flex;gap:8px;flex:none}
+.btn-mas{margin:0 0 6px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.par>div{min-width:0}
+.par .inp{min-width:0}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--marino) 50%),linear-gradient(135deg,var(--marino) 50%,transparent 50%);background-position:calc(100% - 20px) 23px,calc(100% - 14px) 23px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+.palomita{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;font-size:15px;font-weight:600}
+.palomita input{width:22px;height:22px;accent-color:var(--naranja);flex:none}
+.ayuda{font-size:13.5px;color:var(--muted);margin:6px 0 0!important;line-height:1.4!important}
+.modal.larga{max-width:560px}
+.modal .btn-row{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;margin-bottom:-20px}
+.ped-que{margin:10px 0 0;font-size:15.5px;white-space:pre-line;overflow-wrap:anywhere}
+.ped-seg{display:inline-block;margin:8px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.ped-seg.ya{color:#b23400}
+.pill.pe-cotizar{background:#fff3d6;color:#7a5600}.pill.pe-cotizado{background:#eef5fc;color:var(--marino)}.pill.pe-aceptado{background:#e9f6ee;color:#17683a}.pill.pe-hecho,.pill.pe-no{background:#eef0f2;color:#4f5862}
+@media (max-width:480px){.tabbar button{font-size:11.5px;letter-spacing:-.01em}.tabbar svg.ic{width:22px;height:22px}}
+@media (min-width:700px){.btn-mas{width:auto;min-width:220px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -463,16 +479,28 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <main class="view" id="view-panel">
     <div class="titulo"><div><h2 id="hoy-fecha">Hoy</h2><p class="sub" id="hoy-resumen">Cargando tus citas…</p></div>
       <button class="btn btn-ghost btn-sm" type="button" data-actualizar>Actualizar</button></div>
+    <button class="btn btn-primary btn-mas" type="button" data-nueva-cita>Agregar cita</button>
     <div class="err" id="hoy-error" role="alert" hidden></div>
     <div id="hoy-cargando"><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
     <div id="hoy-citas"></div>
     <div class="bloque-t">Atajos</div>
     <div class="atajos">
-      <a class="atajo" href="https://zamcarlist.com/" target="_blank" rel="noopener">Agendar a un cliente<small>Abre tu página de citas</small></a>
+      <button class="atajo" type="button" data-nuevo-pedido>Anotar un pedido<small>Pantallas, CarPlay y lo que no es coding</small></button>
       <a class="atajo" id="hoy-bloquear" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Ocupado" target="_blank" rel="noopener">Bloquear un horario<small>Lo que pongas en tu calendario ya no se ofrece</small></a>
       <a class="atajo" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">Mi calendario<small>Google Calendar</small></a>
       <button class="atajo" type="button" data-ir="dinero">Mis ganancias<small id="hoy-mes">Este mes</small></button>
     </div>
+  </main>
+
+  <!-- PEDIDOS -->
+  <main class="view" id="view-pedidos" hidden>
+    <h2>Pedidos</h2>
+    <p class="sub" id="ped-resumen">Pantallas, CarPlay y lo que te pidan fuera del coding.</p>
+    <button class="btn btn-primary btn-mas" type="button" data-nuevo-pedido>Anotar un pedido</button>
+    <div class="err" id="ped-error" role="alert" hidden></div>
+    <div class="chips" id="ped-chips"></div>
+    <div id="ped-cargando"><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+    <div id="ped-lista" class="dos"></div>
   </main>
 
   <!-- CLIENTES -->
@@ -518,6 +546,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
     <div class="titulo"><div><h2>Citas</h2>
     <p class="sub" id="resv-summary">Tus citas en un solo lugar.</p></div>
     <button class="btn btn-ghost btn-sm" id="resv-refresh" type="button">Actualizar</button></div>
+    <button class="btn btn-primary btn-mas" type="button" data-nueva-cita>Agregar cita</button>
     <div class="err" id="resv-error" hidden></div>
     <div id="resv-denied" class="card" hidden>
       <p class="note" style="margin:0">Solo el dueño puede ver las reservas.</p>
@@ -808,6 +837,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
   <nav class="tabbar" aria-label="Secciones">
     <button type="button" data-view="panel" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Hoy</button>
     <button type="button" data-view="reservas" id="tab-reservas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Citas<span class="badge" id="badge-citas" hidden></span></button>
+    <button type="button" data-view="pedidos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.500V3.500h6v1M8.500 11l1.500 1.500 2.500-3M8.500 16.500h7"/></svg>Pedidos<span class="badge" id="badge-pedidos" hidden></span></button>
     <button type="button" data-view="clientes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500"/><path d="M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5"/></svg>Clientes</button>
     <button type="button" data-view="dinero"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12.500" rx="2.500"/><circle cx="12" cy="12.250" r="2.750"/><path d="M6.500 9.500v.01M17.500 15v.01"/></svg>Dinero</button>
     <button type="button" data-view="mas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
@@ -834,6 +864,69 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--marino);padding:
       <button type="button" class="btn btn-ghost" id="resv-action-cancel">Volver</button>
       <button type="button" class="btn btn-primary" id="resv-action-confirm">Sí, confirmar</button>
     </div>
+  </div>
+  <!-- Agregar cita a mano -->
+  <div class="modal-backdrop" id="cita-backdrop" hidden></div>
+  <div class="modal larga" id="cita-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cita-titulo">
+    <form id="cita-form" novalidate autocomplete="off">
+    <h3 id="cita-titulo">Agregar cita</h3>
+    <p class="ayuda">Para lo que cierras por WhatsApp o Messenger. Queda confirmada y se aparta en tu calendario, a la hora que sea.</p>
+    <label class="f" for="cita-nombre">Nombre</label>
+    <input class="inp" id="cita-nombre" type="text" maxlength="80" autocapitalize="words">
+    <div class="par">
+      <div><label class="f" for="cita-fecha">Día</label><input class="inp" id="cita-fecha" type="date"></div>
+      <div><label class="f" for="cita-hora">Hora</label><input class="inp" id="cita-hora" type="time" step="900"></div>
+      <div><label class="f" for="cita-marca">Marca</label><select class="inp" id="cita-marca"><option value="">Elige</option><option>BMW</option><option>MINI</option><option>Volkswagen</option><option>Audi</option><option>SEAT</option><option>Cupra</option></select></div>
+      <div><label class="f" for="cita-modelo">Modelo</label><input class="inp" id="cita-modelo" type="text" maxlength="80"></div>
+      <div><label class="f" for="cita-anio">Año</label><input class="inp" id="cita-anio" type="text" inputmode="numeric" maxlength="4"></div>
+      <div><label class="f" for="cita-precio">Precio (MXN)</label><input class="inp" id="cita-precio" type="text" inputmode="numeric" maxlength="9"></div>
+    </div>
+    <p class="ayuda" id="cita-precio-ayuda">El precio se pone solo al elegir marca y año. Cámbialo si acordaste otro.</p>
+    <label class="f" for="cita-tel">WhatsApp <small>(opcional)</small></label>
+    <input class="inp" id="cita-tel" type="tel" inputmode="tel" maxlength="20" placeholder="10 dígitos">
+    <label class="f" for="cita-correo">Correo <small>(opcional)</small></label>
+    <input class="inp" id="cita-correo" type="email" inputmode="email" maxlength="120" autocapitalize="off">
+    <label class="palomita" id="cita-avisar-fila" hidden><input type="checkbox" id="cita-avisar" checked>Mandarle el correo de confirmación</label>
+    <label class="f" for="cita-notas">Nota <small>(opcional)</small></label>
+    <input class="inp" id="cita-notas" type="text" maxlength="300">
+    <div class="err" id="cita-error" role="alert" hidden></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="cita-cancelar" type="button">Volver</button>
+      <button class="btn btn-primary" id="cita-guardar" type="submit">Guardar cita</button>
+    </div>
+    </form>
+  </div>
+
+  <!-- Pedido -->
+  <div class="modal-backdrop" id="ped-backdrop" hidden></div>
+  <div class="modal larga" id="ped-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ped-titulo">
+    <form id="ped-form" novalidate autocomplete="off">
+    <h3 id="ped-titulo">Anotar un pedido</h3>
+    <label class="f" for="ped-nombre">Nombre <small>(como sale en el chat)</small></label>
+    <input class="inp" id="ped-nombre" type="text" maxlength="80" autocapitalize="words">
+    <label class="f" for="ped-que">¿Qué te pidió?</label>
+    <textarea class="inp" id="ped-que" maxlength="500" placeholder="Ej. Conservar su pantalla y ponerle CarPlay"></textarea>
+    <label class="f" for="ped-auto">Auto <small>(opcional)</small></label>
+    <input class="inp" id="ped-auto" type="text" maxlength="80" placeholder="Ej. BMW X7 2021">
+    <div class="par">
+      <div><label class="f" for="ped-canal">Te escribió por</label><select class="inp" id="ped-canal"><option>Messenger</option><option>Instagram</option><option>WhatsApp</option><option>En persona</option><option>Otro</option></select></div>
+      <div><label class="f" for="ped-estado">En qué va</label><select class="inp" id="ped-estado"><option>Por cotizar</option><option>Cotizado</option><option>Aceptado</option><option>Hecho</option><option>No se hizo</option></select></div>
+    </div>
+    <label class="f" for="ped-seg">¿Cuándo le das seguimiento?</label>
+    <input class="inp" id="ped-seg" type="date">
+    <div class="atajos-monto"><button class="chip" type="button" data-dias="0">Hoy</button><button class="chip" type="button" data-dias="1">Mañana</button><button class="chip" type="button" data-dias="3">En 3 días</button><button class="chip" type="button" data-dias="7">En 1 semana</button></div>
+    <div class="par">
+      <div><label class="f" for="ped-precio">Cotizado <small>(MXN)</small></label><input class="inp" id="ped-precio" type="text" inputmode="numeric" maxlength="9"></div>
+      <div><label class="f" for="ped-tel">WhatsApp <small>(opcional)</small></label><input class="inp" id="ped-tel" type="tel" inputmode="tel" maxlength="20"></div>
+    </div>
+    <label class="f" for="ped-notas">Notas <small>(proveedor, costo, lo que falte)</small></label>
+    <textarea class="inp" id="ped-notas" maxlength="500"></textarea>
+    <div class="err" id="ped-form-error" role="alert" hidden></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="ped-cancelar" type="button">Volver</button>
+      <button class="btn btn-primary" id="ped-guardar" type="submit">Guardar pedido</button>
+    </div>
+    </form>
   </div>
   <div class="modal-backdrop" id="resv-finish-backdrop" hidden></div>
   <div class="modal" id="resv-finish-modal" hidden role="dialog" aria-modal="true" aria-labelledby="resv-finish-title">
@@ -1262,7 +1355,7 @@ function enterApp() {
   var tabU = $('tab-usuarios');
   if (tabU) tabU.hidden = !isOwner;
   /* Citas, clientes y dinero son solo del dueño. */
-  ['panel', 'reservas', 'clientes', 'dinero'].forEach(function (v) { document.querySelector('.tabbar [data-view=' + v + ']').hidden = !isOwner; });
+  ['panel', 'reservas', 'pedidos', 'clientes', 'dinero'].forEach(function (v) { document.querySelector('.tabbar [data-view=' + v + ']').hidden = !isOwner; });
   buildSvcPhotoLib();
   try { lastSavedAt = parseInt(localStorage.getItem(LAST_SAVED_KEY) || '0', 10) || 0; } catch (e) { lastSavedAt = 0; }
   try { lastPublishedAt = parseInt(localStorage.getItem(LAST_PUBLISHED_KEY) || '0', 10) || 0; } catch (e) { lastPublishedAt = 0; }
@@ -1287,13 +1380,14 @@ function updateCmdbar() {
 function switchView(v) {
   currentView = v;
   if (sheetOpen) closeSheet(false);
-  ['panel', 'reservas', 'clientes', 'dinero', 'mas', 'servicios', 'contenido', 'tema', 'usuarios'].forEach(function (k) { var el = $('view-' + k); if (el) el.hidden = k !== v; });
+  ['panel', 'reservas', 'pedidos', 'clientes', 'dinero', 'mas', 'servicios', 'contenido', 'tema', 'usuarios'].forEach(function (k) { var el = $('view-' + k); if (el) el.hidden = k !== v; });
   document.querySelectorAll('.tabbar button').forEach(function (b) { var on = b.getAttribute('data-view') === (VISTAS_MAS.indexOf(v) !== -1 ? 'mas' : v); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   updateCmdbar();
   if (v === 'contenido' && dataLoaded) renderContenido();
   if (v === 'tema') loadTheme();
   if (v === 'usuarios') loadUsers();
   if (VISTAS_CITAS.indexOf(v) !== -1 && isOwner) { hideErr($('resv-error')); hideErr($('hoy-error')); if (citasListas) { pintarCitas(); loadReservas(true, true); } else loadReservas(); }
+  if ((v === 'panel' || v === 'pedidos') && isOwner) loadPedidos();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabbar button').forEach(function (b) {
@@ -1922,7 +2016,8 @@ function adminReservas(action, extra) {
     return res.json().catch(function () { return {}; }).then(function (data) {
       if (!res.ok) {
         var e = new Error((data && data.error) || 'No se pudo completar.');
-        e.serverMessage = data && data.error ? String(data.error) : '';
+        e.serverMessage = data && data.error && !/upstream/i.test(data.error) ? String(data.error) : '';
+        e.choque = !!(data && data.choque);
         throw e;
       }
       return data;
@@ -2034,7 +2129,7 @@ function pintarCitas() {
   renderResvChips(); renderResvList(); renderHoy(); renderClientes(); renderDinero();
 }
 /* La lista se revisa sola cada minuto y al volver a la app. */
-function resvModalOpen() { return !$('resv-action-modal').hidden || !$('resv-finish-modal').hidden; }
+function resvModalOpen() { return ['resv-action-modal', 'resv-finish-modal', 'cita-modal', 'ped-modal'].some(function (id) { return !$(id).hidden; }); }
 function resvAutoRefresh() {
   if (VISTAS_CITAS.indexOf(currentView) === -1 || !isOwner || $('app').hidden || document.hidden || resvBusyRow != null || resvModalOpen()) return;
   loadReservas(true, true);
@@ -2124,9 +2219,10 @@ function citaCard(b) {
     kv('Correo', b.correo ? '<a href="mailto:' + esc(b.correo) + '">' + esc(b.correo) + '</a>' : '') +
     (e === 'Terminado' ? kv('Duración', b.duracionMin != null ? esc(b.duracionMin) + ' min' : '') : '') +
     kv('Recibida', esc(b.recibido)) +
-    kv('Correo de confirmación', flag === 'SI' ? 'enviado' : e === 'Cancelada' ? '' : 'todavía no');
+    kv('Correo de confirmación', e === 'Cancelada' ? '' : !b.correo ? 'no hay correo del cliente' : flag === 'SI' ? 'enviado' : 'todavía no');
   var extra = document.createElement('div'); extra.className = 'cita-btns';
   if (e === 'Nuevo') accion(extra, 'En proceso', 'btn-ghost', function () { resvMutate(b, 'enproceso', null, card); });
+  if (e === 'Confirmada' && b.correo && flag !== 'SI') accion(extra, 'Mandar confirmación', 'btn-ghost', function () { openResvAction(b, 'confirm', card); });
   if (resvIsActive(e)) accion(extra, 'Cancelar cita', 'btn-danger', function () { openResvAction(b, 'reject', card); });
   if (e === 'Terminado' && /^https:\/\//i.test(String(b.encuestaUrl || ''))) {
     var enc = document.createElement('a'); enc.className = 'btn btn-ghost'; enc.href = String(b.encuestaUrl); enc.target = '_blank'; enc.rel = 'noopener'; enc.textContent = 'Abrir encuesta';
@@ -2173,6 +2269,12 @@ function renderHoy() {
   if (deHoy.length) bloque('Hoy', deHoy);
   bloque('Falta terminar', term, true);
   bloque('Por confirmar', conf, true);
+  var ped = pedidosDeHoy();
+  if (ped.length) {
+    var ph = document.createElement('div'); ph.className = 'bloque-t alerta'; ph.setAttribute('role', 'heading'); ph.setAttribute('aria-level', '3');
+    ph.innerHTML = 'Pedidos para hoy <span class="n">' + ped.length + '</span>'; caja.appendChild(ph);
+    var pg = document.createElement('div'); pg.className = 'dos'; ped.forEach(function (p) { pg.appendChild(pedidoCard(p)); }); caja.appendChild(pg);
+  }
   bloque('Próximas', luego, false, deHoy.length ? '' : 'No tienes más citas confirmadas.', 4);
   var mes = dineroDe(hoy.slice(0, 7));
   $('hoy-mes').textContent = money(mes.total) + ' este mes';
@@ -2258,14 +2360,14 @@ function openResvAction(b, action, card) {
   var auto = [b.marca, b.modelo, b.anio, b.version].filter(function (x) { return String(x || '').trim(); }).join(' ');
   var who = '<b>' + esc(b.nombre || 'Cliente') + '</b> · ' + esc(b.fechaHora || '') + '<br>' + esc(auto) + ' · ' + esc(resvPriceLabel(b));
   if (action === 'confirm') {
-    $('resv-action-title').textContent = 'Confirmar y avisar';
-    $('resv-action-body').innerHTML = who + '<br><br>Se le manda el <b>correo de confirmación</b>' + (b.correo ? ' a <b>' + esc(b.correo) + '</b>' : '') + ' y la cita queda en tu calendario.';
-    $('resv-action-confirm').textContent = 'Sí, confirmar y mandar correo';
+    $('resv-action-title').textContent = b.correo ? 'Confirmar y avisar' : 'Confirmar cita';
+    $('resv-action-body').innerHTML = who + '<br><br>' + (b.correo ? 'Se le manda el <b>correo de confirmación</b> a <b>' + esc(b.correo) + '</b> y la cita queda en tu calendario.' : 'La cita queda en tu calendario. <b>No tiene correo</b>, así que avísale tú.');
+    $('resv-action-confirm').textContent = b.correo ? 'Sí, confirmar y mandar correo' : 'Sí, confirmar';
     $('resv-action-confirm').className = 'btn btn-primary';
   } else {
     $('resv-action-title').textContent = 'Cancelar cita';
-    $('resv-action-body').innerHTML = who + '<br><br>Se borra el evento y <b>se libera el horario</b> para otro cliente. Se le manda un <b>correo de cancelación</b>' + (b.correo ? ' a <b>' + esc(b.correo) + '</b>' : '') + '.';
-    $('resv-action-confirm').textContent = 'Sí, cancelar y avisar';
+    $('resv-action-body').innerHTML = who + '<br><br>Se borra el evento y <b>se libera el horario</b> para otro cliente. ' + (b.correo ? 'Se le manda un <b>correo de cancelación</b> a <b>' + esc(b.correo) + '</b>.' : '<b>No tiene correo</b>, así que avísale tú.');
+    $('resv-action-confirm').textContent = b.correo ? 'Sí, cancelar y avisar' : 'Sí, cancelar';
     $('resv-action-confirm').className = 'btn btn-danger';
   }
   $('resv-action-backdrop').hidden = false;
@@ -2303,14 +2405,14 @@ function resvMutate(b, action, extra, card) {
     resvBusyRow = null;
     if (action === 'finish') {
       var fb = data && data.feedbackEmailSent === true ? ' · Encuesta enviada al cliente'
-        : (data && data.feedbackEmailSent === false ? ' · La encuesta ya se había enviado antes' : '');
+        : (!b.correo ? ' · Sin correo, no se mandó encuesta' : '');
       toast('✓ Cita terminada — ' + money(data && data.montoCobrado != null ? data.montoCobrado : 0) + ' en ' + (data && data.duracionMin != null ? data.duracionMin : 0) + ' min' + fb, { seconds: 4 });
     } else if (action === 'confirm') {
-      toast('✓ Cita confirmada — se avisó al cliente');
+      toast('✓ Cita confirmada' + (b.correo ? ' — se avisó al cliente' : ''));
     } else if (action === 'enproceso') {
       toast('✓ Cita en proceso');
     } else if (action === 'reject') {
-      toast('✓ Cita cancelada — se avisó al cliente');
+      toast('✓ Cita cancelada' + (b.correo ? ' — se avisó al cliente' : ''));
     }
     loadReservas();
   }).catch(function (err) {
@@ -2325,7 +2427,7 @@ function resvMutate(b, action, extra, card) {
       var now = null;
       rows.forEach(function (x) { if (x.row === b.row) now = x; });
       if (now && expected && resvNormEstado(now) === expected) {
-        toast(action === 'confirm' ? '✓ Cita confirmada — se avisó al cliente'
+        toast(action === 'confirm' ? '✓ Cita confirmada'
           : action === 'reject' ? '✓ Cita cancelada'
           : action === 'enproceso' ? '✓ Cita en proceso' : '✓ Cita terminada');
         loadReservas();
@@ -2385,15 +2487,21 @@ $('resv-finish-confirm').addEventListener('click', function () {
     btn.disabled = false; btn.textContent = 'Terminar cita';
     closeResvFinish();
     var fb = data && data.feedbackEmailSent === true ? ' · Encuesta enviada al cliente'
-      : (data && data.feedbackEmailSent === false ? ' · La encuesta ya se había enviado antes' : '');
+      : (!b.correo ? ' · Sin correo, no se mandó encuesta' : '');
     toast('✓ Cita terminada — ' + money(data && data.montoCobrado != null ? data.montoCobrado : monto) + ' en ' + (data && data.duracionMin != null ? data.duracionMin : duracion) + ' min' + fb, { seconds: 4 });
     loadReservas();
   }).catch(function (err) {
-    btn.disabled = false; btn.textContent = 'Terminar cita';
-    var msg = (err && err.serverMessage)
-      ? '<b>No se pudo terminar la cita.</b> ' + esc(err.serverMessage)
-      : '<b>No se pudo terminar la cita.</b> Inténtalo de nuevo.';
-    showErr($('resv-finish-error'), msg);
+    function falla() {
+      btn.disabled = false; btn.textContent = 'Terminar cita';
+      showErr($('resv-finish-error'), '<b>No se pudo terminar la cita.</b> ' + esc(err && err.serverMessage ? err.serverMessage : 'Inténtalo de nuevo.'));
+    }
+    if (err && err.serverMessage) { falla(); return; }
+    adminReservas('list').then(function (data) {
+      var ya = (data.bookings || []).some(function (x) { return x.row === b.row && x.bookingId === b.bookingId && resvNormEstado(x) === 'Terminado'; });
+      if (!ya) { falla(); return; }
+      btn.disabled = false; btn.textContent = 'Terminar cita';
+      closeResvFinish(); toast('✓ Cita terminada'); loadReservas();
+    }).catch(falla);
   });
 });
 $('resv-search').addEventListener('input', debounce(function () { resvSearch = $('resv-search').value.trim(); renderResvList(); }, 250));
@@ -2418,6 +2526,152 @@ $('resv-retry').addEventListener('click', function () { loadReservas(); });
     b.disabled = true; b.textContent = 'Actualizando…';
     loadReservas().then(function () { b.disabled = false; b.textContent = 'Actualizar'; });
   });
+});
+
+/* ================= AGREGAR CITA A MANO ================= */
+var citaForzar = false, precioTocado = false, regresarA = null;
+function precioLista(marca, anio) {
+  if (marca === 'BMW' || marca === 'MINI') return 1849;
+  if (!marca || !/^\d{4}$/.test(anio)) return null;
+  return +anio >= 2024 ? 0 : marca === 'Audi' ? 1249 : 849;
+}
+function soloNum(v) { return String(v || '').replace(/[^\d]/g, ''); }
+function citaPrecio() {
+  var m = $('cita-marca').value, a = $('cita-anio').value.trim(), p = precioLista(m, a);
+  if (!precioTocado) $('cita-precio').value = p == null ? '' : p;
+  $('cita-precio-ayuda').textContent = p === 0 ? 'En 2024 o más nuevos, $0 quiere decir revisión de $100 y luego según lo que se active.' : 'El precio se pone solo al elegir marca y año. Cámbialo si acordaste otro.';
+}
+function abrirVentana(cual, foco) { regresarA = document.activeElement; $(cual + '-backdrop').hidden = false; $(cual + '-modal').hidden = false; $(cual + '-modal').scrollTop = 0; $(foco).focus(); }
+function cerrarVentana(cual) { $(cual + '-backdrop').hidden = true; $(cual + '-modal').hidden = true; if (regresarA && regresarA.isConnected) regresarA.focus(); regresarA = null; }
+function abrirCita() {
+  $('cita-form').reset(); precioTocado = false; citaForzar = false;
+  $('cita-fecha').value = resvLocalToday(); $('cita-avisar-fila').hidden = true;
+  $('cita-guardar').textContent = 'Guardar cita'; hideErr($('cita-error')); citaPrecio();
+  abrirVentana('cita', 'cita-nombre');
+}
+function citaMal(id, msg) { showErr($('cita-error'), '<b>' + esc(msg) + '</b>'); $(id).focus(); }
+$('cita-form').addEventListener('input', function () { if (!citaForzar) hideErr($('cita-error')); });
+$('ped-form').addEventListener('input', function () { hideErr($('ped-form-error')); });
+document.querySelectorAll('[data-nueva-cita]').forEach(function (b) { b.addEventListener('click', abrirCita); });
+$('cita-cancelar').addEventListener('click', function () { cerrarVentana('cita'); });
+$('cita-marca').addEventListener('change', citaPrecio);
+$('cita-anio').addEventListener('input', citaPrecio);
+$('cita-precio').addEventListener('input', function () { precioTocado = $('cita-precio').value.trim() !== ''; });
+$('cita-correo').addEventListener('input', function () { $('cita-avisar-fila').hidden = !$('cita-correo').value.trim(); });
+['cita-fecha', 'cita-hora'].forEach(function (id) { $(id).addEventListener('input', function () { if (citaForzar) { citaForzar = false; $('cita-guardar').textContent = 'Guardar cita'; hideErr($('cita-error')); } }); });
+$('cita-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var btn = $('cita-guardar'); if (btn.disabled) return;
+  function v(id) { return $(id).value.trim(); }
+  var anio = v('cita-anio'), tel = soloNum(v('cita-tel')), correo = v('cita-correo'), precio = soloNum(v('cita-precio')), lista = precioLista(v('cita-marca'), anio);
+  if (!v('cita-nombre')) return citaMal('cita-nombre', 'Escribe el nombre del cliente.');
+  if (!v('cita-fecha')) return citaMal('cita-fecha', 'Elige el día.');
+  if (!v('cita-hora')) return citaMal('cita-hora', 'Elige la hora.');
+  if (!v('cita-marca')) return citaMal('cita-marca', 'Elige la marca.');
+  if (!v('cita-modelo')) return citaMal('cita-modelo', 'Escribe el modelo.');
+  if (!/^(19[9]\d|20[0-3]\d)$/.test(anio) || +anio > 2030) return citaMal('cita-anio', 'Escribe el año con 4 números.');
+  if (precio === '' || (+precio === 0 && lista !== 0)) return citaMal('cita-precio', 'Escribe el precio acordado.');
+  if (tel && (tel.length < 10 || tel.length > 13)) return citaMal('cita-tel', 'El WhatsApp debe tener 10 dígitos. Si no lo tienes, déjalo vacío.');
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return citaMal('cita-correo', 'Ese correo no es válido. Si no lo tienes, déjalo vacío.');
+  hideErr($('cita-error')); btn.disabled = true; btn.textContent = 'Guardando…'; $('cita-cancelar').disabled = true;
+  var avisar = !!correo && $('cita-avisar').checked;
+  adminReservas('create', { name: v('cita-nombre'), whatsapp: tel, email: correo, brand: v('cita-marca'), model: v('cita-modelo'), year: +anio, version: '', date: v('cita-fecha'), time: v('cita-hora').slice(0, 5), price: +precio, notes: v('cita-notas'), notify: avisar, force: citaForzar }).then(function (d) {
+    cerrarVentana('cita');
+    if (d.emailFailed) toast('La cita quedó guardada, pero el correo no salió. Ábrela en "Ver detalles" y toca Mandar confirmación.', { error: true });
+    else toast(d.already ? '✓ Esa cita ya estaba guardada' : '✓ Cita guardada' + (d.emailSent ? ' y correo enviado' : ''));
+    loadReservas();
+  }).catch(function (err) {
+    if (err && err.choque) {
+      citaForzar = true;
+      showErr($('cita-error'), '<b>' + esc(err.serverMessage) + '</b> Cambia la hora, o guárdala así si te da tiempo.');
+    } else showErr($('cita-error'), '<b>No se pudo guardar.</b> ' + esc(err && err.serverMessage ? err.serverMessage : 'Revisa tu internet y vuelve a intentar; no se duplica.'));
+    $('cita-modal').scrollTop = $('cita-modal').scrollHeight;
+  }).then(function () { btn.disabled = false; $('cita-cancelar').disabled = false; btn.textContent = citaForzar ? 'Guardar de todos modos' : 'Guardar cita'; });
+});
+
+/* ================= PEDIDOS (fuera del coding) ================= */
+var pedidos = [], pedListos = false, pedFiltro = 'Pendientes', pedActual = null, pedTurno = 0;
+var PED_CLASE = { 'Por cotizar': 'pe-cotizar', 'Cotizado': 'pe-cotizado', 'Aceptado': 'pe-aceptado', 'Hecho': 'pe-hecho', 'No se hizo': 'pe-no' };
+function pedActivo(p) { return p.estado !== 'Hecho' && p.estado !== 'No se hizo'; }
+function pedidosDeHoy() { var h = resvLocalToday(); return pedidos.filter(function (p) { return pedActivo(p) && p.seguimiento && p.seguimiento <= h; }).sort(pedOrden); }
+function pedOrden(a, b) { var x = a.seguimiento || '9999', y = b.seguimiento || '9999'; return x < y ? -1 : x > y ? 1 : 0; }
+function loadPedidos() {
+  var turno = ++pedTurno;
+  return adminReservas('pedidos').then(function (d) {
+    if (turno !== pedTurno) return;
+    pedidos = d.pedidos || []; pedListos = true; hideErr($('ped-error')); $('ped-cargando').hidden = true;
+    renderPedidos(); if (citasListas) renderHoy();
+  }).catch(function (err) {
+    if (turno !== pedTurno) return;
+    $('ped-cargando').hidden = true;
+    showErr($('ped-error'), '<b>No se pudieron cargar tus pedidos.</b> ' + esc(err && err.serverMessage ? err.serverMessage : 'Revisa tu internet y vuelve a abrir esta pestaña.'));
+  });
+}
+function renderPedidos() {
+  var act = pedidos.filter(pedActivo), hoy = pedidosDeHoy().length, bd = $('badge-pedidos');
+  bd.hidden = !hoy; bd.textContent = hoy; bd.setAttribute('aria-label', hoy + ' para hoy');
+  $('ped-resumen').textContent = act.length ? act.length + (act.length === 1 ? ' pendiente' : ' pendientes') + (hoy ? ' · ' + hoy + ' para hoy' : '') : 'Pantallas, CarPlay y lo que te pidan fuera del coding.';
+  var ch = $('ped-chips'); ch.innerHTML = '';
+  ['Pendientes', 'Por cotizar', 'Cotizado', 'Aceptado', 'Hecho', 'No se hizo'].forEach(function (f) {
+    var n = f === 'Pendientes' ? act.length : pedidos.filter(function (p) { return p.estado === f; }).length;
+    if (!n && f !== 'Pendientes' && f !== pedFiltro) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (f === pedFiltro ? ' on' : ''); b.textContent = f + ' ' + n; b.setAttribute('aria-pressed', String(f === pedFiltro));
+    b.addEventListener('click', function () { pedFiltro = f; renderPedidos(); }); ch.appendChild(b);
+  });
+  ch.hidden = !pedidos.length;
+  var l = pedidos.filter(function (p) { return pedFiltro === 'Pendientes' ? pedActivo(p) : p.estado === pedFiltro; }).sort(pedOrden), c = $('ped-lista'); c.innerHTML = '';
+  if (!l.length) { c.innerHTML = '<div class="vacio">' + (pedidos.length ? 'No hay pedidos aquí.' : 'Cuando alguien te pida una pantalla, CarPlay o algo fuera del coding, anótalo aquí y te aparece en Hoy el día que le toca seguimiento.') + '</div>'; return; }
+  l.forEach(function (p) { c.appendChild(pedidoCard(p)); });
+}
+function pedidoCard(p) {
+  var d = document.createElement('article'), hoy = resvLocalToday(), ya = pedActivo(p) && p.seguimiento && p.seguimiento <= hoy, tel = resvTel(p);
+  d.className = 'cita' + (ya ? ' urge' : '');
+  d.innerHTML = '<div class="cita-info"><h3>' + esc(p.nombre) + '</h3><p>' + esc([p.auto, p.canal].filter(Boolean).join(' · ')) + '</p>' + (p.precio ? '<p class="pr">Cotizado ' + esc(money(p.precio)) + '</p>' : '') +
+    '<span class="pill ' + PED_CLASE[p.estado] + '">' + esc(p.estado) + '</span></div><p class="ped-que">' + esc(p.que) + '</p>' +
+    (p.notas ? '<p class="resv-kv" style="margin-top:8px"><b>Notas:</b> ' + esc(p.notas) + '</p>' : '') +
+    (pedActivo(p) ? '<p class="ped-seg' + (ya ? ' ya' : '') + '">' + (p.seguimiento ? 'Seguimiento: ' + esc(p.seguimiento < hoy ? 'atrasado, era ' + resvDia({ fecha: p.seguimiento }) : resvDia({ fecha: p.seguimiento }).toLowerCase()) : 'Sin fecha de seguimiento') + '</p>' : '');
+  var f = document.createElement('div'); f.className = 'cita-btns';
+  function bt(x, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = x; b.addEventListener('click', function () { fn(b); }); f.appendChild(b); }
+  if (p.estado === 'Por cotizar') bt('Ya coticé', 'btn-primary', function () { abrirPedido(p, 'Cotizado'); });
+  if (p.estado === 'Cotizado') bt('Aceptó', 'btn-primary', function () { abrirPedido(p, 'Aceptado'); });
+  if (p.estado === 'Aceptado') bt('Ya quedó', 'btn-primary', function () { abrirPedido(p, 'Hecho'); });
+  if (tel) f.appendChild(btnWa(tel, ''));
+  bt('Editar', 'btn-ghost', function () { abrirPedido(p); });
+  d.appendChild(f); return d;
+}
+function abrirPedido(p, estado) {
+  $('ped-form').reset(); hideErr($('ped-form-error')); pedActual = p || null;
+  if (!p) p = { id: 'PED-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), estado: 'Por cotizar', canal: 'Messenger', seguimiento: resvAddDays(resvLocalToday(), 1) };
+  $('ped-form').dataset.id = p.id;
+  $('ped-titulo').textContent = pedActual ? 'Pedido de ' + p.nombre : 'Anotar un pedido';
+  [['nombre', p.nombre], ['que', p.que], ['auto', p.auto], ['canal', p.canal || 'Otro'], ['estado', estado || p.estado], ['precio', p.precio || ''], ['tel', p.whatsapp], ['notas', p.notas],
+    ['seg', estado && estado !== 'Hecho' ? resvAddDays(resvLocalToday(), 3) : p.seguimiento]].forEach(function (x) { $('ped-' + x[0]).value = x[1] || ''; });
+  abrirVentana('ped', estado === 'Cotizado' ? 'ped-precio' : pedActual ? 'ped-estado' : 'ped-nombre');
+}
+document.querySelectorAll('[data-nuevo-pedido]').forEach(function (b) { b.addEventListener('click', function () { abrirPedido(); }); });
+$('ped-cancelar').addEventListener('click', function () { cerrarVentana('ped'); });
+document.querySelectorAll('#ped-modal [data-dias]').forEach(function (b) { b.addEventListener('click', function () { $('ped-seg').value = resvAddDays(resvLocalToday(), +b.getAttribute('data-dias')); }); });
+$('ped-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var btn = $('ped-guardar'); if (btn.disabled) return;
+  function v(id) { return $('ped-' + id).value.trim(); }
+  function mal(id, m) { showErr($('ped-form-error'), '<b>' + esc(m) + '</b>'); $('ped-' + id).focus(); }
+  var tel = soloNum(v('tel'));
+  if (!v('nombre')) return mal('nombre', 'Escribe el nombre, aunque sea como sale en el chat.');
+  if (!v('que')) return mal('que', 'Escribe qué te pidió.');
+  if (tel && (tel.length < 10 || tel.length > 13)) return mal('tel', 'El WhatsApp debe tener 10 dígitos. Si no lo tienes, déjalo vacío.');
+  hideErr($('ped-form-error')); btn.disabled = true; btn.textContent = 'Guardando…'; $('ped-cancelar').disabled = true;
+  adminReservas('pedidoguardar', { id: $('ped-form').dataset.id, nombre: v('nombre'), whatsapp: tel, canal: v('canal'), auto: v('auto'), que: v('que'), estado: v('estado'), seguimiento: v('seg'), precio: +soloNum(v('precio')) || 0, notas: v('notas') }).then(function () {
+    cerrarVentana('ped'); toast('✓ Pedido guardado'); return loadPedidos();
+  }).catch(function (err) {
+    showErr($('ped-form-error'), '<b>No se pudo guardar.</b> ' + esc(err && err.serverMessage ? err.serverMessage : 'Revisa tu internet y vuelve a intentar; no se duplica.'));
+    $('ped-modal').scrollTop = $('ped-modal').scrollHeight;
+  }).then(function () { btn.disabled = false; $('ped-cancelar').disabled = false; btn.textContent = 'Guardar pedido'; });
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Escape') return;
+  if (!$('cita-modal').hidden && !$('cita-guardar').disabled) cerrarVentana('cita');
+  if (!$('ped-modal').hidden && !$('ped-guardar').disabled) cerrarVentana('ped');
 });
 
 /* ================= carga de datos ================= */
