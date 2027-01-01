@@ -895,6 +895,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--marino) 
       <div><label class="f" for="cita-anio">Año</label><input class="inp" id="cita-anio" type="text" inputmode="numeric" maxlength="4"></div>
       <div><label class="f" for="cita-precio">Precio (MXN)</label><input class="inp" id="cita-precio" type="text" inputmode="numeric" maxlength="9"></div>
     </div>
+    <div class="chips"><button type="button" class="chip" id="cita-revision">Solo revisión · $200</button></div>
     <p class="ayuda" id="cita-precio-ayuda">El precio se pone solo al elegir marca y año. Cámbialo si acordaste otro.</p>
     <label class="f" for="cita-tel">WhatsApp <small>(opcional)</small></label>
     <input class="inp" id="cita-tel" type="tel" inputmode="tel" maxlength="20" placeholder="10 dígitos">
@@ -2083,7 +2084,16 @@ function resvNormText(s) {
 function resvPriceLabel(b) {
   var p = Number(b.precio);
   if (!p) return 'Revisión $100';
-  return money(p);
+  return (esRevision(b) ? 'Revisión ' : '') + money(p);
+}
+function esRevision(b) { return /^Revisi/.test(String(b.servicio || '')); }
+/* Montos de un toque al terminar. El total ya incluye lo que pagó de revisión. */
+function montosRevision(b) {
+  var p = Number(b.precio), vag24 = Number(b.anio) >= 2024 && b.marca !== 'BMW' && b.marca !== 'MINI';
+  if (!p) return [[100, 'Solo revisión'], [200, '1 a 3'], [400, '4 a 7'], [600, '8 o más']];
+  if (!esRevision(b)) return [];
+  if (vag24) return [[p, 'Revisión o 1 a 3'], [400, '4 a 7'], [600, '8 o más']];
+  return [[p, 'Solo revisión'], [precioLista(b.marca, String(b.anio)), 'Con el servicio']].filter(function (x) { return x[0]; });
 }
 function resvSortKey(b) {
   return (b.fecha || '') + ' ' + (b.hora || '00:00');
@@ -2480,9 +2490,8 @@ function openResvFinish(b) {
   bindCounter('resv-finish-notas', 'resv-finish-notas-count', 500);
   $('resv-finish-backdrop').hidden = false;
   $('resv-finish-modal').hidden = false;
-  /* 2024+: montos de la revisión ya con los $100 incluidos. */
   var at = $('resv-finish-atajos'); at.innerHTML = '';
-  (Number(b.precio) ? [] : [[100, 'Solo revisión'], [200, '1 a 3'], [400, '4 a 7'], [600, '8 o más']]).forEach(function (x) {
+  montosRevision(b).forEach(function (x) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = x[1] + ' · $' + x[0];
     c.addEventListener('click', function () { $('resv-finish-monto').value = x[0]; }); at.appendChild(c);
   });
@@ -2562,13 +2571,13 @@ var citaForzar = false, precioTocado = false, regresarA = null;
 function precioLista(marca, anio) {
   if (marca === 'BMW' || marca === 'MINI') return 1849;
   if (!marca || !/^\d{4}$/.test(anio)) return null;
-  return +anio >= 2024 ? 0 : marca === 'Audi' ? 1249 : 849;
+  return +anio >= 2024 ? 200 : marca === 'Audi' ? 1249 : 849;
 }
 function soloNum(v) { return String(v || '').replace(/[^\d]/g, ''); }
 function citaPrecio() {
   var m = $('cita-marca').value, a = $('cita-anio').value.trim(), p = precioLista(m, a);
   if (!precioTocado) $('cita-precio').value = p == null ? '' : p;
-  $('cita-precio-ayuda').textContent = p === 0 ? 'En 2024 o más nuevos, $0 quiere decir revisión de $100 y luego según lo que se active.' : 'El precio se pone solo al elegir marca y año. Cámbialo si acordaste otro.';
+  $('cita-precio-ayuda').textContent = p === 200 ? 'En 2024 o más nuevos se empieza con la revisión de $200. Ya con funciones el total es $200, $400 o $600.' : 'El precio se pone solo al elegir marca y año. Cámbialo si acordaste otro.';
 }
 function abrirVentana(cual, foco) { regresarA = document.activeElement; $(cual + '-backdrop').hidden = false; $(cual + '-modal').hidden = false; $(cual + '-modal').scrollTop = 0; $(foco).focus(); }
 function cerrarVentana(cual) { $(cual + '-backdrop').hidden = true; $(cual + '-modal').hidden = true; if (regresarA && regresarA.isConnected) regresarA.focus(); regresarA = null; }
@@ -2586,20 +2595,21 @@ $('cita-cancelar').addEventListener('click', function () { cerrarVentana('cita')
 $('cita-marca').addEventListener('change', citaPrecio);
 $('cita-anio').addEventListener('input', citaPrecio);
 $('cita-precio').addEventListener('input', function () { precioTocado = $('cita-precio').value.trim() !== ''; });
+$('cita-revision').addEventListener('click', function () { $('cita-precio').value = '200'; precioTocado = true; hideErr($('cita-error')); $('cita-notas').focus(); });
 $('cita-correo').addEventListener('input', function () { $('cita-avisar-fila').hidden = !$('cita-correo').value.trim(); });
 ['cita-fecha', 'cita-hora'].forEach(function (id) { $(id).addEventListener('input', function () { if (citaForzar) { citaForzar = false; $('cita-guardar').textContent = 'Guardar cita'; hideErr($('cita-error')); } }); });
 $('cita-form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   var btn = $('cita-guardar'); if (btn.disabled) return;
   function v(id) { return $(id).value.trim(); }
-  var anio = v('cita-anio'), tel = soloNum(v('cita-tel')), correo = v('cita-correo'), precio = soloNum(v('cita-precio')), lista = precioLista(v('cita-marca'), anio);
+  var anio = v('cita-anio'), tel = soloNum(v('cita-tel')), correo = v('cita-correo'), precio = soloNum(v('cita-precio'));
   if (!v('cita-nombre')) return citaMal('cita-nombre', 'Escribe el nombre del cliente.');
   if (!v('cita-fecha')) return citaMal('cita-fecha', 'Elige el día.');
   if (!v('cita-hora')) return citaMal('cita-hora', 'Elige la hora.');
   if (!v('cita-marca')) return citaMal('cita-marca', 'Elige la marca.');
   if (!v('cita-modelo')) return citaMal('cita-modelo', 'Escribe el modelo.');
   if (!/^(19[9]\d|20[0-3]\d)$/.test(anio) || +anio > 2030) return citaMal('cita-anio', 'Escribe el año con 4 números.');
-  if (precio === '' || (+precio === 0 && lista !== 0)) return citaMal('cita-precio', 'Escribe el precio acordado.');
+  if (precio === '' || +precio === 0) return citaMal('cita-precio', 'Escribe el precio acordado.');
   if (tel && (tel.length < 10 || tel.length > 13)) return citaMal('cita-tel', 'El WhatsApp debe tener 10 dígitos. Si no lo tienes, déjalo vacío.');
   if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return citaMal('cita-correo', 'Ese correo no es válido. Si no lo tienes, déjalo vacío.');
   hideErr($('cita-error')); btn.disabled = true; btn.textContent = 'Guardando…'; $('cita-cancelar').disabled = true;
