@@ -72,11 +72,45 @@ h2{font-size:clamp(28px,5.4vw,40px);line-height:1.14;letter-spacing:-.02em;font-
 .tabs{display:inline-flex;background:#f0e5d1;border-radius:12px;padding:4px;margin-top:22px;max-width:100%}
 .tabs button{border:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--mut);padding:8px 16px;min-height:44px;border-radius:9px;cursor:pointer}
 .tabs button[aria-selected=true]{background:#fff;color:var(--marino);box-shadow:0 1px 3px rgba(20,32,46,.16)}
-.fotos{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:22px}
-.fotos img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:12px;background:#dcd0ba}
-.fotos b{display:block;font-size:16px;line-height:1.3;margin-top:8px}
-.lista{list-style:none;margin-top:24px;border-top:1px solid var(--line)}
-.lista li{padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--marino);box-shadow:0 1px 3px rgba(20,32,46,.16)}
+.cabina{margin-top:22px;background:var(--noche);color:#fff;border-radius:18px;overflow:hidden;overflow:clip}
+.cabina :focus-visible{outline-color:var(--amarillo);outline-offset:-3px}
+.vista{position:sticky;top:64px;z-index:2;background:#0a1b30;overflow:hidden}
+#fxImg{aspect-ratio:960/505}
+#fxImg>*{display:block;width:100%;height:100%;object-fit:cover}
+.vista figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 12px;font-weight:700;font-size:16px;line-height:1.3;background:linear-gradient(transparent,rgba(5,15,28,.9))}
+.mandos{padding:8px 20px 8px}
+.temas{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:6px}
+.temas button{border:0;background:none;color:#b9cbdd;font:inherit;font-size:16px;font-weight:700;min-height:52px;padding:0 2px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.temas button[aria-pressed=true]{color:#fff;border-color:var(--naranja)}
+#fxLista button{display:flex;align-items:center;gap:14px;width:calc(100% + 20px);margin:0 -10px;min-height:60px;padding:6px 10px;border:0;border-radius:10px;background:none;color:#d3e0ee;font:inherit;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+#fxLista button:hover{background:rgba(255,255,255,.06)}
+#fxLista button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--amarillo)}
+#fxLista .mini{flex:none;width:76px;height:48px;border-radius:7px;overflow:hidden;background:#12304f}
+#fxLista .mini>*{display:block;width:100%;height:100%;object-fit:cover}
+.cierre{padding:16px 20px 20px;background:#0d2a49}
+.cierre p{font-size:16px;color:#d3e0ee}
+.cierre p b{color:#fff}
+.cierre .btn{width:100%;margin-top:14px}
+.dib{fill:none;stroke:#9dbbd8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.dib .c{fill:#17385a}.dib .v{fill:#0c223b}.dib .n{fill:#050f1c}
+.dib .a{fill:#FFB81C;stroke:none}.dib .al{stroke:#FFB81C;stroke-width:8}.dib .h{fill:#FFB81C;stroke:none;opacity:.28}
+.dib text{fill:#fff;stroke:none;font:700 34px system-ui,sans-serif;text-anchor:middle}
+#fxImg .s1,#fxImg .s2,#fxImg .s3,#fxImg .s4{animation:sec 1.2s 3 both}
+#fxImg .s2{animation-delay:.12s}#fxImg .s3{animation-delay:.24s}#fxImg .s4{animation-delay:.36s}
+@keyframes sec{0%{opacity:.12}8%,55%{opacity:1}70%,99%{opacity:.12}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#fxImg [class^=s]{animation:none}}
+@media(max-width:899px) and (max-height:620px){.vista{position:relative;top:0}#fxImg{max-height:60vh;width:100%}}
+.marca,.pasos a,footer .redes a{min-height:44px}.pasos a,footer .redes a{display:inline-flex;align-items:center}
+@media(max-width:359px){.temas button{font-size:14px}}
+@media(min-width:900px){
+ .cabina{display:grid;grid-template-columns:1.12fr 1fr}
+ .vista{position:relative;top:0}#fxImg{position:absolute;inset:0;aspect-ratio:auto}
+ .mandos{padding:10px 32px 16px;min-height:420px}
+ .cierre{grid-column:1/-1;display:flex;align-items:center;gap:32px;padding:20px 32px}
+ .cierre p{flex:1}.cierre .btn{width:auto;margin:0;flex:none}
+ .vista figcaption{padding:44px 28px 20px;font-size:18px}
+}
 .fino{font-size:14px;color:var(--mut);margin-top:14px;max-width:46em}
 
 #precios{background:#fff;border-block:1px solid var(--line)}
@@ -210,31 +244,24 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
 </div>
 
 <section id="funciones"><div class="wrap">
-  <h2>Esto se le puede activar</h2>
-  <p class="sub">En tu cita revisamos qué acepta tu auto y te mostramos cada función. Si una no te gusta, se desactiva ahí mismo.</p>
-  <div class="tabs" role="tablist" aria-label="Marca del auto">
-    <button type="button" role="tab" id="tabVag" aria-controls="panVag" aria-selected="true">VW, Audi, SEAT, Cupra</button>
-    <button type="button" role="tab" id="tabBmw" aria-controls="panBmw" aria-selected="false" tabindex="-1">BMW, MINI</button>
+  <h2>Mira lo que se le puede activar</h2>
+  <p class="sub">Pícale a cada función para ver una imagen de referencia. Cuáles acepta tu auto lo vemos en tu cita.</p>
+  <div class="tabs" role="group" aria-label="Marca del auto">
+    <button type="button" data-auto="vag" aria-pressed="true">VW, Audi, SEAT, Cupra</button>
+    <button type="button" data-auto="bmw" aria-pressed="false">BMW, MINI</button>
   </div>
-  <div id="panVag" role="tabpanel" aria-labelledby="tabVag">
-    <div class="fotos">
-      <div><img loading="lazy" src="/img/vag-2.jpg" alt="Agujas de un tablero" width="640" height="400"><b>Barrido de agujas al arrancar</b></div>
-      <div><img loading="lazy" src="/img/vag-4.jpg" alt="Tablero digital de Volkswagen" width="640" height="400"><b>Otro diseño de tablero digital</b></div>
-      <div><img loading="lazy" src="/img/vag-8.jpg" alt="Cabina de Audi con luz ambiental" width="640" height="400"><b>Más colores de luz ambiental</b></div>
-      <div><img loading="lazy" src="/img/vag-7.jpg" alt="Luces traseras de un Golf" width="640" height="400"><b>Luces traseras prendidas de día</b></div>
+  <div class="cabina">
+    <figure class="vista"><div id="fxImg"></div><figcaption id="fxPie" aria-live="polite"></figcaption></figure>
+    <div class="mandos">
+      <div class="temas" id="fxTemas" role="group" aria-label="Tipo de función"></div>
+      <div id="fxLista" role="group" aria-label="Funciones"></div>
     </div>
-    <ul class="lista"><li>Otro logo de arranque en la pantalla</li><li>Acelerador con respuesta más directa</li><li>Presión de turbo en el tablero</li><li>Litros que faltan para llenar el tanque</li><li>Start/Stop apagado</li><li>Ventanas con el control de la llave</li></ul>
-  </div>
-  <div id="panBmw" role="tabpanel" aria-labelledby="tabBmw" hidden>
-    <div class="fotos">
-      <div><img loading="lazy" src="/img/bmw-2.jpg" alt="Tablero digital estilo ALPINA" width="640" height="400"><b>Tablero estilo ALPINA</b></div>
-      <div><img loading="lazy" src="/img/bmw-3.jpg" alt="Tablero digital estilo M" width="640" height="400"><b>Tablero estilo M</b></div>
-      <div><img loading="lazy" src="/img/bmw-7.jpg" alt="Medidores Sport en la pantalla central" width="640" height="400"><b>Potencia, torque y fuerza G</b></div>
-      <div><img loading="lazy" src="/img/bmw-9.jpg" alt="Cabina de BMW con luz ambiental" width="640" height="400"><b>Más colores de luz ambiental</b></div>
+    <div class="cierre">
+      <p id="fxMas"></p>
+      <a class="btn btn-cta" href="#agenda">Agendar mi cita</a>
     </div>
-    <ul class="lista"><li>Animación de arranque ALPINA, M o Rolls-Royce</li><li>Modo SPORT+</li><li>Transmisión Sport</li><li>Arranque directo en SPORT</li><li>Tonos Rolls-Royce</li><li>CarPlay en pantalla completa</li></ul>
   </div>
-  <p class="fino">Las funciones dependen del modelo, año y equipamiento; no todos los autos aceptan todas. Imágenes ilustrativas.</p>
+  <p class="fino">Las funciones dependen del modelo, año y equipamiento; no todos los autos aceptan todas. Fotos e ilustraciones de referencia.</p>
 </div></section>
 
 <section id="precios"><div class="wrap">
@@ -345,7 +372,7 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
 </div></footer>
 
 <div class="fija" id="fija">
-  <div>Completo desde<b>$849</b></div>
+  <div id="fijaTxt">Completo desde<b>$849</b></div>
   <a class="btn btn-cta" href="#agenda">Agendar cita</a>
 </div>
 
@@ -376,14 +403,6 @@ $("tarifas").innerHTML=SERVICES.map(function(s){
  return '<div class="tarifa"><div><h3>'+s.title+'</h3><p>'+s.note+'</p></div><div class="precio">'+money(s.price)+
  '</div><a class="btn btn-suave" href="#agenda" data-svc="'+s.id+'" aria-label="Agendar '+s.title+'">Agendar</a></div>';
 }).join("");
-
-/* Pestañas de funciones */
-var tabs=[$("tabVag"),$("tabBmw")];
-function pickTab(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});if(focus)t.focus();}
-tabs.forEach(function(t,i){
- t.addEventListener("click",function(){pickTab(t);});
- t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();pickTab(tabs[1-i],true);}});
-});
 
 /* La barra inferior se esconde mientras se está agendando */
 if("IntersectionObserver" in window)new IntersectionObserver(function(es){$("fija").classList.toggle("fuera",es[0].isIntersecting);}).observe($("agenda"));
@@ -691,6 +710,73 @@ $("wizForm").addEventListener("submit",function(ev){
  });
 });
 renderDays();
+
+/* Dibujos de referencia para las funciones sin foto */
+var DIB=(function(){
+ var frente='<path class="v" d="M345 195L378 112Q384 98 400 98H560Q576 98 582 112L615 195Z"/><path class="n" d="M338 290V326Q338 336 348 336H378Q388 336 388 326V290M572 290V326Q572 336 582 336H612Q622 336 622 326V290"/><rect class="c" x="312" y="190" width="336" height="112" rx="34"/><path class="c" d="M330 172h-26q-10 0-8 12t14 10h22M630 172h26q10 0 8 12t-14 10h-22"/>';
+ var arriba='<rect class="c" x="402" y="62" width="156" height="300" rx="54"/><path class="v" d="M420 158Q480 128 540 158L526 198H434ZM434 290H526L538 324Q480 344 422 324Z"/>';
+ var puerta='<path class="c" d="M222 250H676V330Q676 350 656 350H242Q222 350 222 330Z"/><path d="M575 285h60"/><path class="v" d="M240 250L322 116Q332 100 350 100H632Q648 100 650 114L668 250Z"/>';
+ var pantalla='<rect class="n" x="200" y="80" width="560" height="280" rx="24"/>';
+ var d={
+  offroad:pantalla+'<path d="M260 262H420M340 262L400 232"/><g transform="rotate(-12 340 210)"><path class="c" d="M285 212l16-38h78l16 38v34H285Z"/><path class="n" d="M293 246v16h20v-16M367 246v16h20v-16"/></g><text x="340" y="322">12°</text><circle cx="600" cy="205" r="72"/><path class="a" d="M600 148l16 57h-32Z"/><path d="M600 262l-16-57h32Z"/><text x="600" y="322">N</text>',
+  secuencia:frente+'<rect class="n" x="436" y="246" width="88" height="30" rx="5"/><path class="n" d="M330 212h96v22h-96zM534 212h96v22h-96z"/><rect class="a s1" x="536" y="214" width="20" height="18"/><rect class="a s2" x="560" y="214" width="20" height="18"/><rect class="a s3" x="584" y="214" width="20" height="18"/><rect class="a s4" x="608" y="214" width="20" height="18"/><path class="al" d="M690 200l24 23-24 23M724 200l24 23-24 23"/>',
+  esquina:'<path class="h" d="M536 92L700 20L812 190L556 128Z"/><path d="M424 74L392 6M536 74L568 6" opacity=".5"/>'+arriba+'<circle class="a" cx="534" cy="96" r="12"/><path class="al" d="M640 300Q720 290 730 226M708 246l22-22 20 24"/>',
+  bienvenida:'<path class="h" d="M350 236L190 392H440ZM610 236L520 392H770Z"/>'+frente+'<circle class="a" cx="352" cy="236" r="18"/><circle class="a" cx="608" cy="236" r="18"/><path d="M430 236h100M430 254h100"/>',
+  ventanas:puerta+'<path d="M282 182H659L668 250H240Z" fill="#4f83b3"/><path class="al" d="M460 118v44M442 146l18 18 18-18"/><rect class="c" x="704" y="180" width="76" height="130" rx="26"/><path class="al" d="M728 218h28M728 246h28"/><circle class="a" cx="742" cy="276" r="7"/>',
+  lluvia:puerta+'<path d="M258 222H664L668 250H240Z" fill="#4f83b3"/><path class="al" d="M460 204v-62M438 162l22-22 22 22"/><path d="M250 40l-10 28M350 30l-10 28M450 44l-10 28M550 30l-10 28M650 44l-10 28M750 34l-10 28M210 120l-10 28M730 130l-10 28M770 220l-10 28" stroke="#6fb4f0"/>',
+  espejos:arriba+'<path d="M404 176L336 156Q326 176 336 192L404 190M556 176L624 156Q634 176 624 192L556 190" stroke-dasharray="4 12" opacity=".7"/><path class="a" d="M400 184l-16 4v50l16 4zM560 184l16 4v50l-16 4z"/><path class="al" d="M330 214Q334 250 362 252M346 238l18 14-16 16M630 214Q626 250 598 252M614 238l-18 14 16 16"/>',
+  pitido:'<path d="M400 200V150Q400 84 462 84T524 150V200" stroke-width="18"/><rect class="c" x="366" y="196" width="192" height="146" rx="22"/><circle class="a" cx="462" cy="256" r="17"/><path class="al" d="M462 262v36M606 226q24 40 0 80M644 200q42 66 0 132M318 226q-24 40 0 80M280 200q-42 66 0 132"/>',
+  pantalla:'<rect class="n" x="160" y="90" width="640" height="250" rx="24"/><path d="M232 90V340" opacity=".5"/><g stroke="none"><rect x="270" y="122" width="76" height="76" rx="18" fill="#2f9e6e"/><rect x="390" y="122" width="76" height="76" rx="18" fill="#1470C2"/><rect x="510" y="122" width="76" height="76" rx="18" fill="#FF5A26"/><rect x="630" y="122" width="76" height="76" rx="18" fill="#FFB81C"/><rect x="270" y="232" width="76" height="76" rx="18" fill="#7a68c9"/><rect x="390" y="232" width="76" height="76" rx="18" fill="#54636f"/><rect x="510" y="232" width="76" height="76" rx="18" fill="#c94f6d"/><rect x="630" y="232" width="76" height="76" rx="18" fill="#3b8ea5"/></g>',
+  avisos:pantalla+'<path d="M480 128L566 276H394Z"/><path d="M480 180v44M480 250v1" stroke-width="10"/><path d="M330 312h300" opacity=".6"/><path class="al" d="M330 110L630 330"/>'
+ };
+ Object.keys(d).forEach(function(k){d[k]='<svg class="dib" viewBox="0 0 960 505" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(0 20)">'+d[k]+"</g></svg>";});
+ return d;
+})();
+/* Funciones por marca y tema: [texto, foto o dibujo, encuadre opcional] */
+var FX={
+ vag:{
+  mas:"Estas son de las que más piden. En <b>2023 y anteriores</b> son más de 50 según tu auto, por un solo precio: $849 en VW, SEAT y Cupra, $1,249 en Audi. De <b>2024 en adelante</b> primero se revisa cuáles acepta ($100, a cuenta) y pagas según cuántas actives, de $200 a $600.",
+  temas:{
+   "Manejo":[["Acelerador con respuesta más directa","vag-5"],["Start/Stop que recuerda si lo apagaste","vag-9"],["Presión de turbo en el tablero","vag-6","0%"],["Pantalla Offroad","offroad"]],
+   "Tablero":[["Barrido de agujas al arrancar","vag-2"],["Otro diseño de tablero digital","vag-4"],["Otro logo de arranque","vag-3"],["Litros que faltan para llenar el tanque","vag-6","100%"]],
+   "Luces":[["Luces traseras prendidas de día","vag-7"],["Direccionales traseras en secuencia","secuencia"],["Luz de esquina al dar vuelta","esquina"],["Luces de bienvenida","bienvenida"]],
+   "Comodidad":[["Más colores de luz ambiental","vag-8"],["Ventanas con el control de la llave","ventanas"],["Vidrios que se cierran si llueve","lluvia"],["Espejos que se pliegan al poner seguro","espejos"],["Pitido al poner y quitar seguro","pitido"]]
+  }},
+ bmw:{
+  mas:"Estas son de las que más piden. Son <b>más de 50</b> según tu auto, y los $1,849 incluyen todas las que acepte.",
+  temas:{
+   "Manejo":[["Modo SPORT+","bmw-5"],["Transmisión Sport","bmw-6"],["Arranque directo en SPORT","bmw-sport"],["Start/Stop que recuerda si lo apagaste","bmw-start"]],
+   "Pantalla":[["Tablero estilo ALPINA","bmw-2"],["Tablero estilo M","bmw-3"],["Arranque ALPINA, M o Rolls-Royce","bmw-4"],["Potencia, torque y fuerza G","bmw-7"],["CarPlay completo, si ya traes CarPlay","pantalla"],["Encendido sin avisos legales","avisos"]],
+   "Sonidos":[["Tonos Rolls-Royce","bmw-8"],["Aviso al poner seguro","pitido"]],
+   "Comodidad":[["Más colores de luz ambiental","bmw-9"],["Ventanas y quemacocos desde la llave","ventanas"],["Espejos que se pliegan al poner seguro","espejos"]]
+  }}
+};
+var fxAuto="vag",fxTema="Manejo",fxI=0;
+function fxDibuja(f){return DIB[f[1]]||'<img src="/img/fx/'+f[1]+'.jpg" alt="" width="960" height="505" loading="lazy"'+(f[2]?' style="object-position:'+f[2]+'"':"")+">";}
+function fxVer(i){
+ fxI=i;var f=FX[fxAuto].temas[fxTema][i];
+ $("fxImg").innerHTML=fxDibuja(f);$("fxPie").textContent=f[0];
+ $("fxLista").querySelectorAll("button").forEach(function(b,n){b.setAttribute("aria-pressed",n===i);});
+}
+function fxPinta(){
+ var d=FX[fxAuto];
+ document.querySelectorAll("[data-auto]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-auto")===fxAuto);});
+ $("fxTemas").innerHTML=Object.keys(d.temas).map(function(t){return '<button type="button" aria-pressed="'+(t===fxTema)+'">'+t+"</button>";}).join("");
+ $("fxLista").innerHTML=d.temas[fxTema].map(function(f,i){return '<button type="button" data-i="'+i+'"><span class="mini">'+fxDibuja(f)+"</span>"+f[0]+"</button>";}).join("");
+ $("fxMas").innerHTML=d.mas;
+ $("fijaTxt").innerHTML=fxAuto==="bmw"?"BMW y MINI<b>$1,849</b>":"Completo desde<b>$849</b>";
+ fxVer(0);
+}
+function fxElige(auto){fxAuto=auto;fxTema="Manejo";fxPinta();}
+document.querySelectorAll("[data-auto]").forEach(function(b){b.addEventListener("click",function(){fxElige(b.getAttribute("data-auto"));});});
+$("fxTemas").addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ fxTema=b.textContent;fxPinta();
+ $("fxTemas").querySelector("[aria-pressed=true]").focus({preventScroll:true});
+});
+$("fxLista").addEventListener("click",function(e){var b=e.target.closest("button");if(b)fxVer(+b.getAttribute("data-i"));});
+/* zamcarlist.com/?auto=bmw#funciones abre directo en BMW */
+fxElige(/[?&]auto=bmw\b/.test(location.search)?"bmw":"vag");
 </script>
 </body>
 </html>
