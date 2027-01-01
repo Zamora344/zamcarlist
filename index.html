@@ -220,6 +220,20 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
  .nuevo{display:grid;grid-template-columns:1.1fr 1fr;gap:4px 44px;padding:26px 30px}.nuevo dl{margin:0;align-self:center;grid-row:span 2}
  .dos{display:grid;grid-template-columns:1fr 1.7fr;gap:60px}.dos .preg{margin-top:0}
 }
+.marcas{background:var(--noche);color:#fff;padding:4px 0 30px}
+.marcas h2{font-size:22px;color:#fff}
+.puertas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.puerta{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;text-decoration:none;background:#fff8ee;color:#0e2f52}
+.puerta img{display:block;width:100%;height:96px;object-fit:cover}
+.puerta span{display:flex;flex-direction:column;flex:1;padding:12px 14px 14px}
+.puerta b{font-size:18px;line-height:1.25}.puerta small{font-size:15px;margin:2px 0 10px}
+.puerta em{margin-top:auto;font-style:normal;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.puerta em::after{content:"";width:8px;height:8px;border:solid;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.pbmw em{color:#0f5da3}.pvw{background:#0e2f52;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.pvw em{color:#ffb81c}
+.marcas a:focus-visible{outline:3px solid #ffb81c;outline-offset:3px}
+@media(max-width:899px){#inicio>.hero .foto{display:none}}
+@media(min-width:600px){.puerta img{height:190px}.puerta b{font-size:22px}}
+@media(min-width:900px){.marcas{padding:36px 0 44px}.marcas h2{font-size:28px}.puertas{gap:20px}.puerta{flex-direction:row}.puerta img{width:46%;height:170px}.puerta span{padding:22px 24px}}
 .enlista{margin-top:12px}.enlista[open]{padding-bottom:22px}.enlista summary{justify-content:flex-start;min-height:48px;padding:8px 0;color:#0f5da3}
 .enlista h3{margin-top:22px}.enlista dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 28px;margin-top:14px}.enlista dt{font-weight:700}.enlista dd{margin:5px 0 0;line-height:1.4}
 @media(max-width:400px){.hero .fila .btn{flex:1 1 0;padding:10px 8px;white-space:nowrap}.hero .txt{padding:28px 0 24px}}
@@ -248,6 +262,14 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
   </div></div>
   <div class="foto"><img src="/img/portada-m.jpg" srcset="/img/portada-m.jpg 800w, /img/portada.jpg 1400w" sizes="(min-width:900px) 58vw, 100vw" alt="Tablero digital de un BMW con diseño M" width="1400" height="933" fetchpriority="high"></div>
 </div>
+
+<nav class="marcas" aria-label="Elige tu marca"><div class="wrap">
+  <h2>¿Qué auto traes?</h2>
+  <div class="puertas">
+    <a class="puerta pbmw" href="/bmw/"><img src="/img/portada-m.jpg" alt="" width="800" height="533"><span><b>BMW y MINI</b><small>$1,849</small><em>Ver funciones</em></span></a>
+    <a class="puerta pvw" href="/vw/"><img src="/img/portada-vw-m.jpg" alt="" width="800" height="533"><span><b>VW, Audi, SEAT y Cupra</b><small>Desde $849</small><em>Ver funciones</em></span></a>
+  </div>
+</div></nav>
 
 <section id="funciones"><div class="wrap">
   <h2>Mira lo que se le puede activar</h2>
