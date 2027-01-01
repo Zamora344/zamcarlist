@@ -238,7 +238,7 @@ h1{font-size:clamp(32px,8vw,50px)}
 </head>
 <body>
 <header><div class="wrap hbar">
-  <a class="marca" href="/"><img src="/img/logo.jpg" alt="" width="40" height="40">Zamcarlist</a>
+  <a class="marca" href="/"><img src="/img/logo-120.webp" alt="" width="40" height="40">Zamcarlist</a>
   <nav aria-label="Secciones"><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="#como">Cómo funciona</a><a href="#preguntas">Preguntas</a></nav>
   <a class="btn btn-line" href="https://wa.me/528123884279" target="_blank" rel="noopener">WhatsApp</a>
   <a class="btn btn-cta solo-pc" href="#agenda">Agendar cita</a>
@@ -254,7 +254,7 @@ h1{font-size:clamp(32px,8vw,50px)}
       <a class="btn btn-line" href="#funciones">Ver funciones</a>
     </div>
   </div></div>
-  <div class="foto"><img src="/img/portada-vw-m.jpg" srcset="/img/portada-vw-m.jpg 800w, /img/portada-vw.jpg 1400w" sizes="(min-width:900px) 58vw, 100vw" alt="Volante y tablero digital de un Volkswagen" width="1400" height="933" fetchpriority="high"></div>
+  <div class="foto"><img src="/img/portada-vw-m.webp" srcset="/img/portada-vw-m.webp 800w, /img/portada-vw.webp 1400w" sizes="(min-width:900px) 58vw, 100vw" alt="Volante y tablero digital de un Volkswagen" width="1400" height="933" fetchpriority="high"></div>
 </div>
 
 <section id="funciones"><div class="wrap">
@@ -776,7 +776,7 @@ var FX={
   }}
 };
 var fxAuto="vag",fxTema="Manejo",fxI=0;
-function fxDibuja(f){return DIB[f[1]]||'<img src="/img/fx/'+f[1]+'.jpg" alt="" width="960" height="505" loading="lazy"'+(f[2]?' style="object-position:'+f[2]+'"':"")+">";}
+function fxDibuja(f){return DIB[f[1]]||'<img src="/img/fx/'+f[1]+'.webp" alt="" width="960" height="505" loading="lazy" decoding="async" fetchpriority="low"'+(f[2]?' style="object-position:'+f[2]+'"':"")+">";}
 function fxVer(i){
  fxI=i;var f=FX[fxAuto].temas[fxTema][i];
  $("fxImg").innerHTML=fxDibuja(f);$("fxPie").textContent=f[0];
