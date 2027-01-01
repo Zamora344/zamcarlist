@@ -244,7 +244,7 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
 </head>
 <body>
 <header><div class="wrap hbar">
-  <a class="marca" href="#inicio"><img src="/img/logo.jpg" alt="" width="40" height="40">Zamcarlist</a>
+  <a class="marca" href="#inicio"><img src="/img/logo-120.webp" alt="" width="40" height="40">Zamcarlist</a>
   <nav aria-label="Secciones"><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="#como">Cómo funciona</a><a href="#preguntas">Preguntas</a></nav>
   <a class="btn btn-line" href="https://wa.me/528123884279" target="_blank" rel="noopener">WhatsApp</a>
   <a class="btn btn-cta solo-pc" href="#agenda">Agendar cita</a>
@@ -260,14 +260,14 @@ footer .legal{font-size:14px;max-width:62em;margin-top:12px}
       <a class="btn btn-line" href="#funciones">Ver funciones</a>
     </div>
   </div></div>
-  <div class="foto"><img src="/img/portada-m.jpg" srcset="/img/portada-m.jpg 800w, /img/portada.jpg 1400w" sizes="(min-width:900px) 58vw, 100vw" alt="Tablero digital de un BMW con diseño M" width="1400" height="933" fetchpriority="high"></div>
+  <div class="foto"><img src="/img/portada-m.webp" srcset="/img/portada-m.webp 800w, /img/portada.webp 1400w" sizes="(min-width:900px) 58vw, 100vw" alt="Tablero digital de un BMW con diseño M" width="1400" height="933" fetchpriority="high"></div>
 </div>
 
 <nav class="marcas" aria-label="Elige tu marca"><div class="wrap">
   <h2>¿Qué auto traes?</h2>
   <div class="puertas">
-    <a class="puerta pbmw" href="/bmw/"><img src="/img/portada-m.jpg" alt="" width="800" height="533"><span><b>BMW y MINI</b><small>$1,849</small><em>Ver funciones</em></span></a>
-    <a class="puerta pvw" href="/vw/"><img src="/img/portada-vw-m.jpg" alt="" width="800" height="533"><span><b>VW, Audi, SEAT y Cupra</b><small>Desde $849</small><em>Ver funciones</em></span></a>
+    <a class="puerta pbmw" href="/bmw/"><img src="/img/portada-m.webp" alt="" width="800" height="533"><span><b>BMW y MINI</b><small>$1,849</small><em>Ver funciones</em></span></a>
+    <a class="puerta pvw" href="/vw/"><img src="/img/portada-vw-m.webp" alt="" width="800" height="533"><span><b>VW, Audi, SEAT y Cupra</b><small>Desde $849</small><em>Ver funciones</em></span></a>
   </div>
 </div></nav>
 
@@ -785,7 +785,7 @@ var FX={
   }}
 };
 var fxAuto="vag",fxTema="Manejo",fxI=0;
-function fxDibuja(f){return DIB[f[1]]||'<img src="/img/fx/'+f[1]+'.jpg" alt="" width="960" height="505" loading="lazy"'+(f[2]?' style="object-position:'+f[2]+'"':"")+">";}
+function fxDibuja(f){return DIB[f[1]]||'<img src="/img/fx/'+f[1]+'.webp" alt="" width="960" height="505" loading="lazy" decoding="async" fetchpriority="low"'+(f[2]?' style="object-position:'+f[2]+'"':"")+">";}
 function fxVer(i){
  fxI=i;var f=FX[fxAuto].temas[fxTema][i];
  $("fxImg").innerHTML=fxDibuja(f);$("fxPie").textContent=f[0];
